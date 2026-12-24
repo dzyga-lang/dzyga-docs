@@ -6,6 +6,8 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Tools
 
+- ⚠️ Types are checked before the program starts, in `dzyga run`, `dzyga test` and `dzyga console` too. A program with a wrong type no longer runs. To turn the check off for a file, make `# dynamic` its first line
+- `dzyga check`: finds errors without running anything and lists calls with `!`
 - `dzyga build`: compiles programs with numbers, structs, arrays, constants, functions and loops into machine code and checks their types. Needs `clang`
 - `dzyga console`: type code line by line and see the answer at once
 - `dzyga run --watch`: runs the program again after every change
@@ -14,6 +16,8 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Language
 
+- ⚠️ A function with `?` at the end of its name must return `Bool`
+- ⚠️ A type name with a typo is an error: `Strng` suggests `String`
 - Strings: `text[0]`, `text[1..3]`, `chars`, `split`, `include?`, `start_with?`, `end_with?`, `index`, `empty?`, `sub`, `gsub`, `ljust`, `rjust` and `upcase`. `items.join(", ")` makes a string from an array
 - `"-" * 20` repeats a string
 - Objects that refer to each other are printed as `A(b: B<A(...)>)` even if one of them has its own `to_s`

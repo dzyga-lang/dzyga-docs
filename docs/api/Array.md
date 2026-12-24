@@ -133,7 +133,7 @@ One string out of all the elements, with `separator` between them. The elements 
 
 ```ruby
 ["a", "b"].join(", ")  # => "a, b"
-[1, 2.5].join          # => "12.5"
+[1, 25].join           # => "125"
 ```
 
 An array inside the array is a `panic`.

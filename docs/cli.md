@@ -6,6 +6,7 @@
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
+| [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
 | `dzyga --help`, `-h` | shows the help |
@@ -62,15 +63,7 @@ This is the first part of the compiler. For now it understands:
 
 For anything else the answer is `not supported yet`.
 
-`dzyga build` checks types before compiling, `dzyga run` does not do that yet:
-
-```
-file.dzg:1:13: expected `Float`, but this is `Int`, write `.to_f`
-x : Float = 1 + 2
-            ^^^^^
-```
-
-Only code the program can reach is checked: an error in a function nobody calls is not shown.
+Types are checked first, with the same errors as in `dzyga run`. `not supported yet` is only about the code the program can reach: a function nobody calls does not get in the way.
 
 Changing a copy of a struct is also an error here: `make_point().x = 5`. In `dzyga run` it is a `panic`.
 
@@ -114,6 +107,22 @@ dzyga test            # tests of the whole project, from any of its directories
 ```
 
 The exit code is 0 if all tests passed and 1 if at least one failed. Tests run in parallel, each one has 10 seconds. How to write them: [Tests](language/tests.md).
+
+## `dzyga check`
+
+```bash
+dzyga check file.dzg   # one file, or its whole project
+dzyga check            # the whole project, from any of its directories
+```
+
+Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are.
+
+If everything is fine, it lists all calls with `!` outside tests. These are the places where the program stops if the value turns out to be `nil`:
+
+```
+shop.dzg:12:9: first!
+shop.dzg:40:17: to_i!
+```
 
 ## `dzyga console`
 

@@ -14,7 +14,7 @@ spins += 1
 LIMIT = 10           # a constant, starts with a capital letter
 ```
 
-By the rules of the language a variable cannot change its type: `spins = "three"` is an error. There is no type checking yet, so for now such a program will run.
+A variable cannot change its type: `spins = "three"` is an error, and the program does not start. More: [Types](types.md).
 
 Names are written in Latin letters. Text after `#` is a comment.
 

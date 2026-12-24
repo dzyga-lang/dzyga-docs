@@ -17,7 +17,7 @@ Welcome, Boris!
 Welcome, Vera!
 ```
 
-> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter, only programs with numbers, structs and arrays can be [compiled](docs/cli.md#dzyga-build). You have to write types in signatures, but `dzyga run` cannot check them yet: `add("a", 1)` only fails while the program is running. More: [what works now](#what-works-now).
+> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter, only programs with numbers, structs and arrays can be [compiled](docs/cli.md#dzyga-build). [Types](docs/language/types.md) are checked before the run, but not everywhere yet. More: [what works now](#what-works-now).
 
 ## Installation
 
@@ -34,6 +34,7 @@ Welcome, Vera!
 | Page | What it covers |
 |---|---|
 | [Basics](docs/language/basics.md) | variables, numbers, strings, conditions, loops |
+| [Types](docs/language/types.md) | what is checked before the run, `# dynamic` |
 | [Functions, blocks and lambdas](docs/language/functions.md) | `def`, named arguments, `*parts`, `&block`, `->` |
 | [Classes, structs and modules](docs/language/objects.md) | `class`, `struct`, fields, inheritance, `lazy`, `module` |
 | [`enum` and `in` branches](docs/language/matching.md) | variants with data, `case`, patterns |
@@ -72,7 +73,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 | Stage | What it includes | |
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
-| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: the speed trial is done: `dzyga build` for numbers, structs and arrays |
+| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers, structs and arrays, types of numbers, strings, structs and arrays |
 | 3 | mixins, macros, decorators, `Json`, `Log` | not yet |
 | 4 | actors and contracts | not yet |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
