@@ -2,6 +2,17 @@
 
 Newest first. There are no released versions yet, so the changes are grouped by date. ⚠️ marks changes that may stop an old program from starting or make it work differently.
 
+## 2026-12-25
+
+### Tools
+
+- ⚠️ `Array`, `Hash`, `Set` and tuples are checked before the start: elements of one collection have one type, `[1, "a"]` and `x = {}` without a type are errors. `counts["a"] += 1` is an error too, because the value can be `nil`: write `counts["a"] = (counts["a"] ?? 0) + 1`
+
+### Language
+
+- ⚠️ `prices << 3`, `car.prices[0] = 3` and `prices["a"] = 3` store `3.0` if the elements are `Float`, no matter how the code gets to the collection. In a dynamic file the number stays whole
+- ⚠️ `sum` of an empty `Array(Float)` is `0.0`
+
 ## 2026-12-24
 
 ### Tools

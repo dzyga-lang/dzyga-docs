@@ -96,9 +96,35 @@ A change that would be lost is an error too: a field of a struct that a function
 
 Values that can be `nil` are checked too, see [`nil`](nil.md#checking-for-nil).
 
+## Collections
+
+All elements of an array have one type: `Array(Int)`. `Set(Int)` is the same, `Hash(String, Int)` has a type for keys and a type for values, and a tuple `(String, Int)` has one for each part. An empty collection needs a written type:
+
+```ruby
+class Animal
+end
+class Dog < Animal
+end
+class Cat < Animal
+end
+
+ages : Hash(String, Int) = {}
+ages["Anya"] = 30
+ages[5]                            # error: `[]` looks for `String` in `Hash(String, Int)`, found `Int`
+list = []                          # error: the type of `[]` is not known here
+mixed = [1, "a"]                   # error: elements of an array must have the same type
+pets = [Dog.new, Cat.new]          # error: elements of an array must have the same type
+all : Array(Animal) = [Dog.new, Cat.new]
+```
+
+- `ages[key]`, `first`, `last` and `delete` of a `Hash` can give `nil`, so write `(ages["Anya"] ?? 0) + 1`.
+- `Array(Dog)` does not fit where `Array(Animal)` is needed: somebody could add a `Cat` to it.
+- Whole numbers and symbols written in the code follow the type of the elements: after `prices : Array(Float) = [1]` there is `1.0` in the array.
+- `sort` works only with numbers and strings, `sum` only with numbers.
+
 ## What is not checked yet
 
-`Hash`, `Set`, tuples, blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
+Blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
 
 ## Dynamic files
 

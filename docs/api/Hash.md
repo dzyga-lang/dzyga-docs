@@ -66,7 +66,7 @@ A key can be a number, a string, a symbol, a `Bool`, `nil`, a range, a tuple, an
 points = {(0, 1) => "house"}
 points[(0, 1)]  # => "house"
 
-bad = {[1] => "a"}  # panic: Array
+bad = {[1] => "a"}  # error: `Array(Int)` cannot be a key of `Hash` or a value of `Set`
 ```
 
 If your own type has `==`, `def hash : Int` is written together with it.

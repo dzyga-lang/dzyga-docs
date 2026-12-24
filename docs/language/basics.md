@@ -130,7 +130,7 @@ end
 
 ```ruby
 puts "Hello"       # => Hello
-puts [1, "a", nil] # => [1, "a", nil]
+puts ["a", nil]    # => ["a", nil]
 ```
 
 Reading a line, arguments, `dbg` and the rest: [built-in functions](../api/functions.md).
