@@ -164,7 +164,8 @@ end                                # error: the branch has `String`, but the val
 
 ## What is not checked yet
 
-The lists of errors in `raises`. A mistake there is a `panic` while the program runs.
+- Types from `forall`: `T` can be anything.
+- Writes to a parameter with `borrow Array(Int)`: only `dzyga build` reports them.
 
 ## Dynamic files
 
