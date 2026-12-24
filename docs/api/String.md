@@ -15,6 +15,15 @@ first = "a"
 "#{first}b"  # => "ab"
 ```
 
+### `text * count → String`
+
+The string repeated `count` times. The number goes second: `3 * "-"` is a `panic`. A negative or fractional number is a `panic` too.
+
+```ruby
+"-" * 5   # => "-----"
+"ab" * 0  # => ""
+```
+
 ### `text[i] → String`
 
 The character with this index, counted from zero. There is no type for a single character. If there is no such character or the index is negative, `panic`.

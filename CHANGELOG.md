@@ -15,6 +15,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 ### Language
 
 - Strings: `text[0]`, `text[1..3]`, `chars`, `split`, `include?`, `start_with?`, `end_with?`, `index`, `empty?`, `sub`, `gsub`, `ljust`, `rjust` and `upcase`. `items.join(", ")` makes a string from an array
+- `"-" * 20` repeats a string
 - Objects that refer to each other are printed as `A(b: B<A(...)>)` even if one of them has its own `to_s`
 - An array of more than 100,000,000 elements from a range is a `panic` at once and does not take all the memory
 - A typo in a variant in `case self.status` is found before the program runs
