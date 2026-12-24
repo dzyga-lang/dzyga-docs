@@ -7,10 +7,12 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 ### Tools
 
 - ⚠️ `Array`, `Hash`, `Set` and tuples are checked before the start: elements of one collection have one type, `[1, "a"]` and `x = {}` without a type are errors. `counts["a"] += 1` is an error too, because the value can be `nil`: write `counts["a"] = (counts["a"] ?? 0) + 1`
+- ⚠️ Blocks, lambdas and `let` are checked before the start: `&block` needs a type, and so does a parameter of a lambda if nothing around says it. `x = items.each { |n| break n }` is an error, because `each` can also return `items`
 
 ### Language
 
 - ⚠️ `prices << 3`, `car.prices[0] = 3` and `prices["a"] = 3` store `3.0` if the elements are `Float`, no matter how the code gets to the collection. In a dynamic file the number stays whole
+- ⚠️ A lambda `Int -> Int` that got into a place with the type `Int -> nil` gives `nil` there
 - ⚠️ `sum` of an empty `Array(Float)` is `0.0`
 
 ## 2026-12-24

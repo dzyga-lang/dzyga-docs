@@ -122,9 +122,37 @@ all : Array(Animal) = [Dog.new, Cat.new]
 - Whole numbers and symbols written in the code follow the type of the elements: after `prices : Array(Float) = [1]` there is `1.0` in the array.
 - `sort` works only with numbers and strings, `sum` only with numbers.
 
+## Blocks and lambdas
+
+The type of a block or a lambda is written as `Int -> Int`, `(Int, String) -> Bool` or `() -> nil`. A block takes the types of its parameters from the function or the method it is given to, and its last line must fit the result. If the result is `nil`, any value is allowed.
+
+```ruby
+class User
+  name : String
+end
+def repeat(start : Int, &block : Int -> Int) : Int
+  try block.call(start)
+end
+
+users = [User.new(name: "Anya")]
+repeat(1) { |x| "a" }              # error: expected `Int`, but this is `String`
+users.map { |u| u.nmae }           # error: `User` has no method `nmae`
+users.map(&:nmae)                  # error: `User` has no method `nmae`
+double = ->(x) { x * 2 }           # error: parameter `x` has no type
+half = ->(x : Float) { x / 2 }
+half.call("a")                     # error: expected `Float`, but this is `String`
+x = [1, 2].each { |n| break n }    # error: branches have different types: `Array(Int)` and `Int`
+```
+
+- `&block` needs a type too: `&block : Int -> nil`.
+- A parameter of a lambda needs a type only if nothing around says it: `apply_twice(5, ->(x) { x + 1 })` is fine when the parameter is `change : Int -> Int`.
+- `select` needs `Bool` or a value that can be `nil`.
+- `each` returns the collection itself, so a value after `break` must have the same type. This does not apply to `loop`, to `(1..).each` and to a call whose value nobody uses.
+- `let` in tests has the type of its value, and a `let` in an inner group must fit the outer one.
+
 ## What is not checked yet
 
-Blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
+The lists of errors in `raises`. A mistake there is a `panic` while the program runs.
 
 ## Dynamic files
 
