@@ -82,8 +82,6 @@ greet("Аня")
 ## Для разработчиков языка
 
 - [dzyga](https://github.com/dzyga-lang/dzyga): компилятор
-- [dzyga-specs](https://github.com/dzyga-lang/dzyga-specs): спеки, точное поведение языка
-- [prototype-docs](https://github.com/dzyga-lang/prototype-docs): решения и открытые вопросы
 
 ## Как устроена эта документация
 
