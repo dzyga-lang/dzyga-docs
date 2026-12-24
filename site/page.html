@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="stylesheet" href="{{root}}style.css">
+<script>
+  const saved = localStorage.getItem("theme");
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+</head>
+<body data-root="{{root}}">
+<header>
+  <button id="menu-button" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+  <a class="brand" href="{{root}}index.html">Документация Dzyga</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Поиск (/): тип, метод, раздел" aria-label="Поиск" autocomplete="off">
+    <ul id="results" hidden></ul>
+  </div>
+  <button id="theme-button" type="button" aria-label="Сменить тему">◐</button>
+</header>
+<nav id="menu" aria-label="Разделы">{{menu}}</nav>
+<main>{{badge}}{{body}}</main>
+<aside aria-label="На этой странице"><h2>На этой странице</h2><ul>{{contents}}</ul></aside>
+<script src="{{root}}search.js"></script>
+<script src="{{root}}script.js"></script>
+</body>
+</html>

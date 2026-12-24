@@ -85,4 +85,14 @@ greet("Аня")
 - [dzyga-specs](https://github.com/dzyga-lang/dzyga-specs): спеки, точное поведение языка
 - [prototype-docs](https://github.com/dzyga-lang/prototype-docs): решения и открытые вопросы
 
-Проверить примеры в этой документации: `python3 check.py путь/к/dzyga`.
+## Как устроена эта документация
+
+Страницы пишут в Markdown, `build.py` собирает из них сайт. После отправки в `main` его выкладывает GitHub Actions.
+
+```bash
+pip install -r requirements.txt
+python3 build.py               # сайт в папке _site
+python3 check.py путь/к/dzyga  # запустить все примеры и проверить ссылки
+```
+
+Новую страницу добавляют в `GROUPS` в `build.py`.
