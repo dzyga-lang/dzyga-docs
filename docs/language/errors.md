@@ -33,6 +33,21 @@ try title(1)  # => "Name: user1"
 - `raise Timeout` is the same as `raise Timeout.new` if all fields have values.
 - `raises` and `try` are not checked before running yet, that is stage 2.
 
+`raise` can also go after `??`, `||`, `&&` and in `?:`:
+
+```ruby
+error Invalid
+end
+
+def check(age : Int) : String raises Invalid
+  age > 0 || raise Invalid
+  age < 150 ? "age #{age}" : raise Invalid
+end
+
+try check(30)                # => "age 30"
+check(200) rescue "invalid"  # => "invalid"
+```
+
 ## Catch
 
 ```ruby

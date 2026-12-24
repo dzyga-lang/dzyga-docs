@@ -11,6 +11,7 @@ A range of integers.
 | `1..5` | from 1 to 5 |
 | `1...5` | from 1 to 4 |
 | `1..` | from 1, with no end |
+| `..5` | up to 5, with no beginning |
 
 A range is used in `for`, in an [array slice](Array.md#operators), in an [`in` branch](../language/matching.md#patterns) and as an ordinary value:
 
@@ -19,7 +20,11 @@ week = 1..7
 week  # => 1..7
 ```
 
+At the start of a line and after an operator, a range with no beginning needs parentheses: `(..5)`.
+
 ## Methods
+
+A range with no beginning only has `include?`, the other methods cause a `panic`.
 
 For a range with no end `size`, `sum` and `to_a` cause a `panic`, while `each`, `map` and `select` go on until they are interrupted.
 
@@ -39,6 +44,7 @@ Whether the number lies between the bounds. The number can also be a `Float`.
 (1..7).include?(7)     # => true
 (1...7).include?(7)    # => false
 (1...3).include?(2.5)  # => true
+(..5).include?(-100)   # => true
 ```
 
 ### `map { |number| ... } → Array`

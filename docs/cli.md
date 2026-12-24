@@ -4,6 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
@@ -37,6 +38,36 @@ dzyga run --watch file.dzg args
 - When the program ends, it waits for the next change.
 - `--watch` goes before the file name. After the name it is an argument of the program.
 - To stop: Ctrl+C.
+
+## `dzyga build`
+
+```bash
+dzyga build numbers.dzg          # makes ./numbers
+dzyga build -o fib numbers.dzg   # makes ./fib
+```
+
+Makes an executable file. It runs without `dzyga` and works the same as in `dzyga run`: the same output, the same `panic` and exit code.
+
+You need `clang` 15 or newer: `xcode-select --install` on macOS, the package `clang` on Linux. To use another one, write its path in `DZYGA_CLANG`.
+
+This is the first part of the compiler. For now it understands:
+
+- `Int`, `Float` and `Bool` with all their operators, `to_f`, `to_i`, `floor`, `round` and `abs`;
+- functions, the type of every parameter must be written;
+- `if`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
+- `puts` and `panic`, strings only right inside them.
+
+For anything else the answer is `not supported yet`.
+
+`dzyga build` checks types before compiling, `dzyga run` does not do that yet:
+
+```
+file.dzg:1:13: expected `Float`, but this is `Int`, write `.to_f`
+x : Float = 1 + 2
+            ^^^^^
+```
+
+Only code the program can reach is checked: an error in a function nobody calls is not shown.
 
 ## `dzyga test`
 

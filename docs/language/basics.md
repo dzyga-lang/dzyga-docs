@@ -28,7 +28,12 @@ Names are written in Latin letters. Text after `#` is a comment.
 7 % 2      # => 1
 7 / 2.0    # => 3.5
 1_000_000  # => 1000000
+0xFF       # => 255
+0b1010     # => 10
+0o17       # => 15
 ```
+
+A number cannot start with an extra zero: `010` is an error.
 
 On overflow and on division of an integer by zero the program stops. The operators `+%`, `-%` and `*%` wrap around:
 
@@ -38,7 +43,7 @@ max +% 1  # => -9223372036854775808
 max + 1   # panic: overflow
 ```
 
-Methods: [`Int`](../api/Int.md), [`Float`](../api/Float.md).
+Methods and bitwise operators: [`Int`](../api/Int.md), [`Float`](../api/Float.md).
 
 ## Strings
 

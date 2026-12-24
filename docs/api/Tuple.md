@@ -47,4 +47,4 @@ Tuples are equal if all their values are equal:
 (1, "a") == (1, "a")  # => true
 ```
 
-A tuple can be spread over arguments: `add(*pair)`.
+A tuple can be spread over arguments: `add(*pair)`. `first, *rest = t` puts the rest into an [array](Array.md#unpacking).

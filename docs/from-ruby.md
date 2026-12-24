@@ -42,6 +42,8 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 | `<<~TEXT` | `"""` |
 | `a, b = 1, 2` | `a, b = (1, 2)` |
 | `def self.f` in a module | `def f` |
+| `x =~ /re/` | no regular expressions yet |
+| `010` | `0o10` |
 | `items[-1]` | `items.last` |
 | `items[1, 2]` | `items[1..2]` |
 | `items.sort!` | `items.sort_in_place` |
@@ -80,6 +82,6 @@ name ?? "guest"    # => "Anya"
 
 ## What is the same
 
-Interpolation `#{}`, `if` at the end of a line, `?:`, blocks `{ }` and `do ... end`, `&:name`, `*args`, ranges `1..5` and `1...5`, `private` on its own line, `super`, operators with `def +(other)`.
+Interpolation `#{}`, `if` at the end of a line, `?:`, blocks `{ }` and `do ... end`, `&:name`, `*args`, `first, *rest = items`, `[*a, *b]`, ranges `1..5`, `1...5` and `..5`, bitwise operators, `x || raise Invalid`, `private` on its own line, `super`, operators with `def +(other)`.
 
 There are currently no regular expressions, `include`, `require`, `method_missing`, `send` or `eval`.

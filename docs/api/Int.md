@@ -44,6 +44,28 @@ The same as `+`, `-` and `*`, but without the overflow check: the extra bits are
 9223372036854775807 +% 1  # => -9223372036854775808
 ```
 
+### `a & b, a | b, a ^ b, ~a → Int`
+
+Bitwise "and", "or", "exclusive or" and "not". Both sides are `Int`. Unlike in C, `&` binds tighter than `==`.
+
+```ruby
+6 & 3       # => 2
+6 | 3       # => 7
+6 ^ 3       # => 5
+~5          # => -6
+6 & 2 == 2  # => true
+```
+
+### `a << n, a >> n → Int`
+
+Shifts the bits to the left or to the right. `>>` keeps the sign. If the result of `<<` does not fit in an `Int` or `n` is negative, `panic`.
+
+```ruby
+1 << 10  # => 1024
+-5 >> 1  # => -3
+1 << 63  # panic: 1 << 63
+```
+
 ### `a == b → Bool`
 
 Whether the numbers are equal. You can also compare with a `Float`.

@@ -65,7 +65,7 @@ fib(10)  # => 55
 | `x` | anything, puts the value into `x` |
 | `0`, `"network"`, `:ok`, `nil` | the same value |
 | `1 \| 2` | any of the patterns |
-| `3..9`, `10..` | a number in the range |
+| `3..9`, `10..`, `..0` | a number in the range |
 | `:paid(sum)` | the variant, puts its data into `sum` |
 | `Point(x: 0, y:)` | the field `x` is 0, `y` goes into a variable |
 | `d : Dog` | an object of class `Dog` or its subclass |

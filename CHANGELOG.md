@@ -6,6 +6,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Tools
 
+- `dzyga build`: compiles programs with numbers, functions and loops into machine code and checks their types. Needs `clang`
 - `dzyga console`: type code line by line and see the answer at once
 - `dzyga run --watch`: runs the program again after every change
 - `dzyga test`: runs tests in parallel and prints a report
@@ -13,6 +14,10 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Language
 
+- Bitwise operators `&`, `|`, `^`, `~`, `<<`, `>>` for `Int`, and `|=`, `<<=` and the like. Numbers `0b1010` and `0o17`
+- `first, *rest = items`, `[*a, *b]` and ranges with no beginning: `..5`
+- `raise` after `||`, `&&` and in `?:`
+- For `unless`, `until`, `and`, `or`, `not`, `yield`, `ensure` and `when` the error says what to write instead
 - Tests: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
 - `assert_raises` checks that a block raised an error, and returns it
 - `lazy` fields, `exit`, `ARGS`, `gets` and `dbg`
@@ -25,6 +30,9 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 ### ⚠️ Breaks old programs
 
 - All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
+- A number with an extra zero at the start, like `010`, is an error
+- `items.map & f` with spaces on both sides is now a bitwise "and". Write `items.map &f`
+- Your own functions `unless` and `until` need parentheses when called with an argument
 - A file with a `Spinfile` next to it or above it sees the other files of the project. An error or a repeated name in any of them stops it from running
 - `dzyga run a.dzg b.dzg` runs `a.dzg` with the argument `b.dzg`
 - An unknown option before the file name gives exit code 2. To run a file whose name starts with `-`, write `./-a.dzg`

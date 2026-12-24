@@ -33,6 +33,7 @@ A slice, a new array. The end can be past the last element, the start cannot.
 items = [5, 2, 8, 1]
 items[1..2]   # => [2, 8]
 items[2..]    # => [8, 1]
+items[..1]    # => [5, 2]
 items[3..10]  # => [1]
 ```
 
@@ -62,6 +63,28 @@ Whether all elements are equal.
 
 ```ruby
 [1, 2] == [1, 2]  # => true
+```
+
+## Unpacking
+
+`*rest` takes everything the other names did not. It can be at the end, at the beginning or in the middle, but only once. `*_` skips the values.
+
+```ruby
+first, *rest = [1, 2, 3]
+first  # => 1
+rest   # => [2, 3]
+
+*start, last = [1, 2, 3]
+start  # => [1, 2]
+```
+
+If there are too few elements for the names without `*`, it is a `panic`. Without `*` an array is not unpacked at all.
+
+`*` inside `[ ]` and `Set[ ]` inserts the elements of an array, `Set`, range or tuple:
+
+```ruby
+items = [1, 2]
+[0, *items, *8..9]  # => [0, 1, 2, 8, 9]
 ```
 
 ## Methods
