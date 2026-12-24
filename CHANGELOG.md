@@ -37,6 +37,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### ⚠️ Breaks old programs
 
+- A line of only spaces inside `"""` keeps the spaces after the common indentation. They used to be removed
 - Built-in methods do not take named arguments: `[1].include?(x: 1)` is a `panic`. The name used to be ignored
 - All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
 - A number with an extra zero at the start, like `010`, is an error
