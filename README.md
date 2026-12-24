@@ -17,7 +17,7 @@ Welcome, Boris!
 Welcome, Vera!
 ```
 
-> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter, only programs with numbers can be [compiled](docs/cli.md#dzyga-build). You have to write types in signatures, but `dzyga run` cannot check them yet: `add("a", 1)` only fails while the program is running. More: [what works now](#what-works-now).
+> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter, only programs with numbers and structs can be [compiled](docs/cli.md#dzyga-build). You have to write types in signatures, but `dzyga run` cannot check them yet: `add("a", 1)` only fails while the program is running. More: [what works now](#what-works-now).
 
 ## Installation
 
@@ -72,7 +72,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 | Stage | What it includes | |
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
-| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers |
+| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers and structs |
 | 3 | mixins, macros, decorators, `Json`, `Log` | not yet |
 | 4 | actors and contracts | not yet |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |

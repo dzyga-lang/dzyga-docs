@@ -6,7 +6,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Tools
 
-- `dzyga build`: compiles programs with numbers, functions and loops into machine code and checks their types. Needs `clang`
+- `dzyga build`: compiles programs with numbers, structs, constants, functions and loops into machine code and checks their types. Needs `clang`
 - `dzyga console`: type code line by line and see the answer at once
 - `dzyga run --watch`: runs the program again after every change
 - `dzyga test`: runs tests in parallel and prints a report
@@ -18,6 +18,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - `first, *rest = items`, `[*a, *b]` and ranges with no beginning: `..5`
 - `raise` after `||`, `&&` and in `?:`
 - For `unless`, `until`, `and`, `or`, `not`, `yield`, `ensure` and `when` the error says what to write instead
+- `p.x = f.call` and `p.move(f.call)` no longer lose the change if `f` replaces the struct in `p`. The same for fields, array elements and `Hash` values
 - Tests: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
 - `assert_raises` checks that a block raised an error, and returns it
 - `lazy` fields, `exit`, `ARGS`, `gets` and `dbg`

@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers and structs into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
@@ -55,7 +55,9 @@ This is the first part of the compiler. For now it understands:
 - `Int`, `Float` and `Bool` with all their operators, `to_f`, `to_i`, `floor`, `round` and `abs`;
 - functions, the type of every parameter must be written;
 - `if`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
-- `puts` and `panic`, strings only right inside them.
+- `puts` and `panic`, strings only right inside them;
+- `struct` with fields of these types and of other such structs: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
+- constants with numbers, `Bool` and structs, only in the file you run.
 
 For anything else the answer is `not supported yet`.
 
@@ -68,6 +70,10 @@ x : Float = 1 + 2
 ```
 
 Only code the program can reach is checked: an error in a function nobody calls is not shown.
+
+Changing a copy of a struct is also an error here: `make_point().x = 5`. In `dzyga run` it is a `panic`.
+
+A function that calls itself can use up to 48 KB for its variables, all the others 16 MB together. If they need more, the program does not compile.
 
 ## `dzyga test`
 
