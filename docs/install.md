@@ -1,16 +1,18 @@
 # Установка
 
-Готовых сборок пока нет, `dzyga` собирают из исходников. Нужны Git и [Rust](https://www.rust-lang.org/tools/install) 1.96 или новее.
+Готовые сборки есть для macOS и Linux, на ARM и x86-64.
 
-1. Скачать и собрать:
+1. Поставить через Homebrew:
 
    ```bash
-   git clone git@github.com:dzyga-lang/dzyga.git
-   cd dzyga
-   cargo install --path crates/dzyga
+   brew install dzyga-lang/tap/dzyga
    ```
 
-   Команда ляжет в `~/.cargo/bin`, эта папка должна быть в `PATH`.
+   или через [mise](https://mise.jdx.dev):
+
+   ```bash
+   mise use -g github:dzyga-lang/dzyga
+   ```
 
 2. Проверить:
 
@@ -27,6 +29,18 @@
    ```bash
    dzyga run hello.dzg
    ```
+
+## Из исходников
+
+Нужны Git и [Rust](https://www.rust-lang.org/tools/install) 1.96 или новее.
+
+```bash
+git clone https://github.com/dzyga-lang/dzyga.git
+cd dzyga
+cargo install --path crates/dzyga
+```
+
+Команда ляжет в `~/.cargo/bin`, эта папка должна быть в `PATH`.
 
 ## Редактор
 
