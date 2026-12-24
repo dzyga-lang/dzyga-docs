@@ -13,7 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
+DZYGA = Path(sys.argv[1]).resolve()
 FAILS = re.compile(r"^(.*?)\s*# (panic|ошибка): (.+)$")
 VALUE = re.compile(r"^(.*?)\s*# => (.*)$")
 BLOCK = re.compile(r"^( *)```ruby\n(.*?)^ *```$(?:\n\n```text\n(.*?)^```$)?", re.M | re.S)
@@ -24,7 +25,7 @@ def run(command, lines):
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder, "a.dzg")
         file.write_text("\n".join(lines) + "\n")
-        args = [sys.argv[1], command, "a.dzg"]
+        args = [DZYGA, command, "a.dzg"]
         return subprocess.run(args, cwd=folder, input="", capture_output=True, text=True, timeout=60)
 
 
