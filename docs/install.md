@@ -1,38 +1,38 @@
-# Установка
+# Installation
 
-Готовые сборки есть для macOS и Linux, на ARM и x86-64.
+Prebuilt binaries are available for macOS and Linux, on ARM and x86-64.
 
-1. Поставить через Homebrew:
+1. Install with Homebrew:
 
    ```bash
    brew install dzyga-lang/tap/dzyga
    ```
 
-   или через [mise](https://mise.jdx.dev):
+   or with [mise](https://mise.jdx.dev):
 
    ```bash
    mise use -g github:dzyga-lang/dzyga
    ```
 
-2. Проверить:
+2. Check:
 
    ```bash
    dzyga --version
    ```
 
-3. Запустить первую программу. В файле `hello.dzg`:
+3. Run your first program. In the file `hello.dzg`:
 
    ```ruby
-   puts "Привет, Dzyga!"  # => Привет, Dzyga!
+   puts "Hello, Dzyga!"  # => Hello, Dzyga!
    ```
 
    ```bash
    dzyga run hello.dzg
    ```
 
-## Из исходников
+## From source
 
-Нужны Git и [Rust](https://www.rust-lang.org/tools/install) 1.96 или новее.
+You need Git and [Rust](https://www.rust-lang.org/tools/install) 1.96 or newer.
 
 ```bash
 git clone https://github.com/dzyga-lang/dzyga.git
@@ -40,10 +40,10 @@ cd dzyga
 cargo install --path crates/dzyga
 ```
 
-Команда ляжет в `~/.cargo/bin`, эта папка должна быть в `PATH`.
+The command goes to `~/.cargo/bin`, this directory must be in your `PATH`.
 
-## Редактор
+## Editor
 
-Для VS Code есть [расширение](https://github.com/dzyga-lang/dzyga-vscode): подсветка, переход к объявлению, запуск файла кнопкой ▶. Как поставить, написано в его README.
+There is an [extension](https://github.com/dzyga-lang/dzyga-vscode) for VS Code: highlighting, go to definition, running a file with the ▶ button. Its README explains how to install it.
 
-Дальше: [Dzyga за 20 минут](quickstart.md).
+Next: [Dzyga in 20 minutes](quickstart.md).

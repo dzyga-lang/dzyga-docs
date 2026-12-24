@@ -1,34 +1,34 @@
-# Лямбда
+# Lambda
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Функция как значение. Как писать и передавать: [Функции, блоки и лямбды](../language/functions.md#лямбды).
+A function as a value. How to write and pass one: [Functions, blocks and lambdas](../language/functions.md#lambdas).
 
-| Тип | Что это |
+| Type | What it is |
 |---|---|
-| `Int -> Int` | один аргумент |
-| `(Int, Int) -> Int` | два аргумента |
-| `String -> nil` | ничего не возвращает |
+| `Int -> Int` | one argument |
+| `(Int, Int) -> Int` | two arguments |
+| `String -> nil` | returns nothing |
 
 ```ruby
 double = ->(x : Int) { x * 2 }
 puts double  # => <lambda>
 ```
 
-Лямбда равна только самой себе.
+A lambda is equal only to itself.
 
-## Методы
+## Methods
 
-### `call(...) → результат`
+### `call(...) → result`
 
-Вызывает лямбду.
+Calls the lambda.
 
 ```ruby
 double = ->(x : Int) { x * 2 }
 double.call(5)  # => 10
 ```
 
-Лямбда видит переменные снаружи и может их менять:
+A lambda sees the variables around it and can change them:
 
 ```ruby
 total = 0

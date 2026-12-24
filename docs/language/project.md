@@ -1,8 +1,8 @@
-# Проект из нескольких файлов
+# A project with several files
 
-[Документация](../../README.md) · назад: [Тесты](tests.md)
+[Documentation](../../README.md) · previous: [Tests](tests.md)
 
-Корень проекта это папка с файлом `Spinfile`:
+The project root is the directory with a `Spinfile`:
 
 ```
 shop/
@@ -15,22 +15,22 @@ shop/
     item.dzg
 ```
 
-В `Spinfile` пока может быть только версия языка:
+For now a `Spinfile` can only contain the language version:
 
 ```
 dzyga "0.1"
 ```
 
 ```bash
-dzyga run main.dzg   # запустить
-dzyga test           # тесты всего проекта
+dzyga run main.dzg   # run
+dzyga test           # tests of the whole project
 ```
 
-- `dzyga` ищет `Spinfile` от папки файла вверх. Без него файл работает сам по себе.
-- Все файлы `.dzg` проекта видят функции, константы, классы и модули друг друга. Подключать ничего не нужно, порядок файлов не важен.
-- Повтор имени в двух файлах это ошибка. Но `module Shop` можно разложить по нескольким файлам, это один модуль.
-- Выполняются команды только запущенного файла. В остальных могут быть объявления, константы и тесты.
+- `dzyga` looks for a `Spinfile` from the directory of the file upwards. Without one the file works on its own.
+- All `.dzg` files of a project see each other's functions, constants, classes and modules. Nothing needs to be imported, and the order of files does not matter.
+- The same name in two files is an error. But `module Shop` can be split over several files, it is one module.
+- Only the commands of the file you run are executed. The others can contain declarations, constants and tests.
 
-Готовый проект: [examples/project](https://github.com/dzyga-lang/dzyga/tree/main/examples/project).
+A complete project: [examples/project](https://github.com/dzyga-lang/dzyga/tree/main/examples/project).
 
-Пакетов пока нет.
+There are no packages yet.

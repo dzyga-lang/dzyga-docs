@@ -1,26 +1,26 @@
-# Основы
+# Basics
 
-[Документация](../../README.md) · дальше: [Функции, блоки и лямбды](functions.md)
+[Documentation](../../README.md) · next: [Functions, blocks and lambdas](functions.md)
 
-В примерах `# =>` показывает значение или то, что напечатает `puts`, `# panic:` остановку программы, `# ошибка:` отказ ещё до запуска.
+In the examples `# =>` shows the value, or what `puts` prints, `# panic:` shows that the program stops, and `# error:` that it is rejected before it runs.
 
-## Переменные и константы
+## Variables and constants
 
 ```ruby
-spins = 3            # тип Int выводится сам
-speed : Float = 1.5  # или пишем его явно
+spins = 3            # the type Int is inferred
+speed : Float = 1.5  # or we write it ourselves
 spins += 1
 
-LIMIT = 10           # константа, с большой буквы
+LIMIT = 10           # a constant, starts with a capital letter
 ```
 
-По правилам языка тип переменной менять нельзя: `spins = "три"` это ошибка. Проверки типов ещё нет, поэтому сейчас такая программа запустится.
+By the rules of the language a variable cannot change its type: `spins = "three"` is an error. There is no type checking yet, so for now such a program will run.
 
-Имена пишут латиницей. Текст после `#` это комментарий.
+Names are written in Latin letters. Text after `#` is a comment.
 
-## Числа
+## Numbers
 
-`Int` это целое в 64 бита, `Float` дробное.
+`Int` is a 64-bit integer, `Float` is a number with a fractional part.
 
 ```ruby
 7 / 2      # => 3
@@ -30,38 +30,38 @@ LIMIT = 10           # константа, с большой буквы
 1_000_000  # => 1000000
 ```
 
-При переполнении и делении целого на ноль программа останавливается. Операторы `+%`, `-%` и `*%` считают по кругу:
+On overflow and on division of an integer by zero the program stops. The operators `+%`, `-%` and `*%` wrap around:
 
 ```ruby
 max = 9223372036854775807
 max +% 1  # => -9223372036854775808
-max + 1   # panic: переполнение
+max + 1   # panic: overflow
 ```
 
-Методы: [`Int`](../api/Int.md), [`Float`](../api/Float.md).
+Methods: [`Int`](../api/Int.md), [`Float`](../api/Float.md).
 
-## Строки
+## Strings
 
-Только в двойных кавычках. `#{}` вставляет значение, `+` строки не складывает. Работают `\n`, `\t`, `\"`, `\\` и `\#`.
+Only in double quotes. `#{}` inserts a value, `+` does not join strings. `\n`, `\t`, `\"`, `\\` and `\#` work.
 
 ```ruby
-name = "Аня"
-"Привет, #{name}!"  # => "Привет, Аня!"
+name = "Anya"
+"Hello, #{name}!"  # => "Hello, Anya!"
 ```
 
-Длинный текст пишут в `"""`, общий отступ убирается:
+Long text is written in `"""`, the common indentation is removed:
 
 ```ruby
 text = """
-  Первая строка
-    вторая
+  First line
+    second
   """
 puts text
 ```
 
-Методы: [`String`](../api/String.md).
+Methods: [`String`](../api/String.md).
 
-## Символы и логика
+## Symbols and logic
 
 ```ruby
 :ok == :ok     # => true
@@ -69,33 +69,33 @@ puts text
 1 < 2 && 2 < 3 # => true
 ```
 
-Ложны только `false` и `nil`. У `&&` и `||` результат всегда `Bool`.
+Only `false` and `nil` are falsy. The result of `&&` and `||` is always `Bool`.
 
-## Условия
+## Conditions
 
 ```ruby
 def size(n : Int) : String
   if n > 10
-    "много"
+    "many"
   elsif n > 3
-    "средне"
+    "some"
   else
-    "мало"
+    "few"
   end
 end
 
-size(5)  # => "средне"
+size(5)  # => "some"
 
 n = 5
-text = if n > 3 then "больше" else "меньше" end
-text                         # => "больше"
-n > 3 ? "больше" : "меньше"  # => "больше"
-puts "пять" if n == 5        # => пять
+text = if n > 3 then "more" else "less" end
+text                     # => "more"
+n > 3 ? "more" : "less"  # => "more"
+puts "five" if n == 5    # => five
 ```
 
-`if` возвращает значение. Без `else` при ложном условии это `nil`. Вокруг `?` и `:` нужны пробелы.
+`if` returns a value. Without `else`, it is `nil` when the condition is false. Spaces are needed around `?` and `:`.
 
-## Циклы
+## Loops
 
 ```ruby
 for n in 1..3        # 1, 2, 3
@@ -119,13 +119,13 @@ loop do
 end
 ```
 
-`for` обходит диапазон, массив, `Set` и `Hash`: `for name, age in ages`. `break` выходит из цикла, `next` начинает следующий проход.
+`for` goes over a range, an array, a `Set` or a `Hash`: `for name, age in ages`. `break` leaves the loop, `next` starts the next pass.
 
-## Вывод и ввод
+## Output and input
 
 ```ruby
-puts "Привет"      # => Привет
+puts "Hello"       # => Hello
 puts [1, "a", nil] # => [1, "a", nil]
 ```
 
-Чтение строки, аргументы, `dbg` и остальное: [встроенные функции](../api/functions.md).
+Reading a line, arguments, `dbg` and the rest: [built-in functions](../api/functions.md).

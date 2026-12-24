@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,17 +12,17 @@
 </head>
 <body data-root="{{root}}">
 <header>
-  <button id="menu-button" type="button" aria-label="Меню" aria-expanded="false">☰</button>
-  <a class="brand" href="{{root}}index.html">Документация Dzyga</a>
+  <button id="menu-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="{{root}}index.html">Dzyga documentation</a>
   <div class="search">
-    <input id="search" type="search" placeholder="Поиск (/): тип, метод, раздел" aria-label="Поиск" autocomplete="off">
+    <input id="search" type="search" placeholder="Search (/): type, method, section" aria-label="Search" autocomplete="off">
     <ul id="results" hidden></ul>
   </div>
-  <button id="theme-button" type="button" aria-label="Сменить тему">◐</button>
+  <button id="theme-button" type="button" aria-label="Change theme">◐</button>
 </header>
-<nav id="menu" aria-label="Разделы">{{menu}}</nav>
+<nav id="menu" aria-label="Sections">{{menu}}</nav>
 <main>{{badge}}{{body}}</main>
-<aside aria-label="На этой странице"><h2>На этой странице</h2><ul>{{contents}}</ul></aside>
+<aside aria-label="On this page"><h2>On this page</h2><ul>{{contents}}</ul></aside>
 <script src="{{root}}search.js"></script>
 <script src="{{root}}script.js"></script>
 </body>

@@ -1,8 +1,8 @@
-# Кортеж
+# Tuple
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Несколько значений вместе, типы могут быть разными. Тип пишут как `(String, Int)`. Своих методов и индексов у кортежа нет, его разбирают по именам.
+Several values together, their types can be different. The type is written as `(String, Int)`. A tuple has no methods of its own and no indexes, it is unpacked into names.
 
 ```ruby
 def stats(items : Array(Int)) : (Int, Int)
@@ -16,17 +16,17 @@ count  # => 2
 sum    # => 9
 ```
 
-`_` пропускает значение:
+`_` skips a value:
 
 ```ruby
-_, name = (1, "Аня")
-name  # => "Аня"
+_, name = (1, "Anya")
+name  # => "Anya"
 ```
 
-В блоке и в `for` кортеж разбирают в скобках:
+In a block and in `for` a tuple is unpacked in parentheses:
 
 ```ruby
-pairs = [("Аня", 30), ("Борис", 25)]
+pairs = [("Anya", 30), ("Boris", 25)]
 pairs.each { |(name, age)| puts "#{name}: #{age}" }
 
 for (name, _) in pairs
@@ -35,16 +35,16 @@ end
 ```
 
 ```text
-Аня: 30
-Борис: 25
-Аня
-Борис
+Anya: 30
+Boris: 25
+Anya
+Boris
 ```
 
-Кортежи равны, если равны все их значения:
+Tuples are equal if all their values are equal:
 
 ```ruby
 (1, "a") == (1, "a")  # => true
 ```
 
-Кортеж можно разложить по аргументам: `add(*pair)`.
+A tuple can be spread over arguments: `add(*pair)`.

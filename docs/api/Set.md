@@ -1,10 +1,10 @@
 # `Set`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Хранит каждое значение один раз, в порядке добавления. Тип пишут как `Set(Int)`. Передаётся по ссылке. Что можно положить: то же, что в [ключ `Hash`](Hash.md#ключи).
+Keeps every value once, in the order they were added. The type is written as `Set(Int)`. It is passed by reference. It can hold the same things as a [`Hash` key](Hash.md#keys).
 
-**Методы:** [`delete`](#deletex--bool) · [`each`](#each--значение----set) · [`empty?`](#empty--bool) · [`include?`](#includex--bool) · [`size`](#size--int)
+**Methods:** [`delete`](#deletex--bool) · [`each`](#each--value----set) · [`empty?`](#empty--bool) · [`include?`](#includex--bool) · [`size`](#size--int)
 
 ```ruby
 ids = Set[1, 2, 2]
@@ -16,11 +16,11 @@ seen : Set(Int) = Set[]
 seen  # => Set[]
 ```
 
-## Операторы
+## Operators
 
 ### `ids << x → Set`
 
-Добавляет значение и возвращает этот же `Set`. Если оно уже есть, ничего не меняется.
+Adds a value and returns the same `Set`. If the value is already there, nothing changes.
 
 ```ruby
 ids = Set[1]
@@ -29,17 +29,17 @@ ids << 2 << 1  # => Set[1, 2]
 
 ### `a == b → Bool`
 
-Одинаковые ли значения.
+Whether the values are the same.
 
 ```ruby
 Set[1, 2] == Set[1, 2]  # => true
 ```
 
-## Методы
+## Methods
 
 ### `delete(x) → Bool`
 
-Убирает значение. `true`, если оно было.
+Removes a value. `true` if it was there.
 
 ```ruby
 ids = Set[1, 2]
@@ -47,9 +47,9 @@ ids.delete(2)  # => true
 ids.delete(2)  # => false
 ```
 
-### `each { |значение| ... } → Set`
+### `each { |value| ... } → Set`
 
-Вызывает блок для каждого значения. То же через цикл: `for id in ids`. `map` и `select` у `Set` пока нет.
+Calls the block for every value. The same with a loop: `for id in ids`. `Set` has no `map` and `select` yet.
 
 ```ruby
 Set[3, 1].each { |id| puts id }
@@ -62,7 +62,7 @@ Set[3, 1].each { |id| puts id }
 
 ### `empty? → Bool`
 
-`true`, если значений нет.
+`true` if there are no values.
 
 ```ruby
 Set[1].empty?  # => false
@@ -70,7 +70,7 @@ Set[1].empty?  # => false
 
 ### `include?(x) → Bool`
 
-Есть ли такое значение.
+Whether there is such a value.
 
 ```ruby
 Set[1, 2].include?(2)  # => true
@@ -78,7 +78,7 @@ Set[1, 2].include?(2)  # => true
 
 ### `size → Int`
 
-Сколько значений.
+The number of values.
 
 ```ruby
 Set[1, 2, 2].size  # => 2

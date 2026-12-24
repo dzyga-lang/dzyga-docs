@@ -1,6 +1,6 @@
-# Dzyga за 20 минут
+# Dzyga in 20 minutes
 
-Сначала [установи](install.md) `dzyga`. Код можно вводить прямо в консоли:
+First [install](install.md) `dzyga`. You can type code right in the console:
 
 ```bash
 dzyga console
@@ -11,25 +11,25 @@ dzyga 1> 1 + 2
 => 3
 ```
 
-Выйти: `exit` или Ctrl+D. Длинные куски удобнее писать в файл и запускать через `dzyga run --watch файл.dzg`: программа перезапустится после каждой правки.
+To leave: `exit` or Ctrl+D. Longer pieces are easier to write in a file and run with `dzyga run --watch file.dzg`: the program runs again after every change.
 
-В примерах `# =>` показывает значение или то, что напечатает `puts`.
+In the examples `# =>` shows the value, or what `puts` prints.
 
-## Переменные и строки
+## Variables and strings
 
-Тип переменной выводится сам.
+The type of a variable is inferred.
 
 ```ruby
-name = "Дзиґа"
+name = "Dzyga"
 spins = 3
 speed : Float = 1.5
 
-puts "#{name}: #{spins}, скорость #{speed}"  # => Дзиґа: 3, скорость 1.5
+puts "#{name}: #{spins}, speed #{speed}"  # => Dzyga: 3, speed 1.5
 ```
 
-## Функции
+## Functions
 
-Типы аргументов и результата обязательны. Результат это последнее выражение.
+Types of arguments and results are required. The result is the last expression.
 
 ```ruby
 def add(a : Int, b : Int) : Int
@@ -40,21 +40,21 @@ add(2, 3)        # => 5
 add(a: 2, b: 3)  # => 5
 ```
 
-## Условия и циклы
+## Conditions and loops
 
 ```ruby
 for n in 1..3
-  puts n % 2 == 0 ? "#{n} чётное" : "#{n} нечётное"
+  puts n % 2 == 0 ? "#{n} even" : "#{n} odd"
 end
 ```
 
 ```text
-1 нечётное
-2 чётное
-3 нечётное
+1 odd
+2 even
+3 odd
 ```
 
-## Коллекции и блоки
+## Collections and blocks
 
 ```ruby
 numbers = [5, 2, 8, 1]
@@ -63,14 +63,14 @@ numbers.map { |n| n * 10 }     # => [50, 20, 80, 10]
 numbers.select { |n| n > 1 }   # => [5, 2, 8]
 numbers.sort                   # => [1, 2, 5, 8]
 
-ages = {"Аня" => 30, "Борис" => 25}
-ages["Аня"]   # => 30
-ages["Вера"]  # => nil
+ages = {"Anya" => 30, "Boris" => 25}
+ages["Anya"]  # => 30
+ages["Vera"]  # => nil
 ```
 
-## Классы
+## Classes
 
-Поля объявляют с типом, `new` создаётся сам. Внутри поле пишут без `@`.
+Fields are declared with a type, and `new` is created for you. Inside the class a field is written without `@`.
 
 ```ruby
 class Counter
@@ -82,13 +82,13 @@ class Counter
   end
 end
 
-clicks = Counter.new(name: "Клики")
+clicks = Counter.new(name: "Clicks")
 clicks.increment
 clicks.increment(by: 4)
-puts clicks  # => Counter(name: "Клики", count: 5)
+puts clicks  # => Counter(name: "Clicks", count: 5)
 ```
 
-## Варианты и ветки
+## Variants and branches
 
 ```ruby
 enum Payment
@@ -97,31 +97,31 @@ enum Payment
 end
 
 def text(payment : Payment) : String
-  in :pending   then "ждём оплату"
-  in :paid(sum) then "получили #{sum}"
+  in :pending   then "waiting for payment"
+  in :paid(sum) then "received #{sum}"
 end
 
-text(:pending)          # => "ждём оплату"
-text(Payment.paid(70))  # => "получили 70"
+text(:pending)          # => "waiting for payment"
+text(Payment.paid(70))  # => "received 70"
 ```
 
 ## `nil`
 
-`nil` бывает только там, где в типе есть `?`.
+`nil` is only possible where the type has a `?`.
 
 ```ruby
 def find(id : Int) : String?
-  id == 1 ? "Аня" : nil
+  id == 1 ? "Anya" : nil
 end
 
-find(1) ?? "гость"  # => "Аня"
-find(2) ?? "гость"  # => "гость"
+find(1) ?? "guest"  # => "Anya"
+find(2) ?? "guest"  # => "guest"
 find(2)?.size       # => nil
 ```
 
-## Ошибки
+## Errors
 
-По `raises` в сигнатуре видно, что может пойти не так. `try` передаёт ошибку дальше, `rescue` ловит.
+`raises` in the signature shows what can go wrong. `try` passes the error on, `rescue` catches it.
 
 ```ruby
 error NotFound
@@ -137,31 +137,31 @@ begin
   puts try load(1)
   puts try load(7)
 rescue e : NotFound
-  puts "нет такого: #{e.id}"
+  puts "not found: #{e.id}"
 end
 ```
 
 ```text
 user1
-нет такого: 7
+not found: 7
 ```
 
-## Тесты
+## Tests
 
-Тесты пишут рядом с кодом и запускают командой `dzyga test файл.dzg`.
+Tests are written next to the code and run with `dzyga test file.dzg`.
 
 ```ruby
 def double(n : Int) : Int
   n * 2
 end
 
-test "удваивает" do
+test "doubles" do
   assert double(4) == 8
 end
 ```
 
-## Что дальше
+## What next
 
-- разделы о языке: [основы](language/basics.md), [функции](language/functions.md), [классы](language/objects.md), [ветки](language/matching.md), [`nil`](language/nil.md), [ошибки](language/errors.md), [тесты](language/tests.md), [проект](language/project.md)
-- [справочник по типам](api/README.md)
-- [команда `dzyga`](cli.md)
+- the language: [basics](language/basics.md), [functions](language/functions.md), [classes](language/objects.md), [branches](language/matching.md), [`nil`](language/nil.md), [errors](language/errors.md), [tests](language/tests.md), [projects](language/project.md)
+- [type reference](api/README.md)
+- [the `dzyga` command](cli.md)

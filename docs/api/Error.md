@@ -1,8 +1,8 @@
 # `Error`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Общий тип для всех ошибок, которые объявили через `error`. Как бросать и ловить: [Ошибки](../language/errors.md).
+The common type for all errors declared with `error`. How to raise and catch them: [Errors](../language/errors.md).
 
 ```ruby
 error Invalid
@@ -14,13 +14,13 @@ e.field  # => "name"
 puts e   # => Invalid
 ```
 
-`rescue e : Error` ловит любую ошибку. `puts` печатает `message`. Поля ошибки после создания менять нельзя.
+`rescue e : Error` catches any error. `puts` prints the `message`. The fields of an error cannot be changed after it is created.
 
-## Поля
+## Fields
 
 ### `message : String`
 
-Текст ошибки. По умолчанию это её полное имя, своё значение задают в объявлении или в `new`.
+The text of the error. By default it is the full name of the error, your own value is set in the declaration or in `new`.
 
 ```ruby
 error Timeout
@@ -28,10 +28,10 @@ end
 
 error NotFound
   id : Int
-  message : String = "нет пользователя #{id}"
+  message : String = "no user #{id}"
 end
 
 Timeout.new.message                # => "Timeout"
-Timeout.new(message: "ой").message # => "ой"
-NotFound.new(id: 7).message        # => "нет пользователя 7"
+Timeout.new(message: "oh").message # => "oh"
+NotFound.new(id: 7).message        # => "no user 7"
 ```

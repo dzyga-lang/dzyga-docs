@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Собирает из Markdown сайт в папку _site: python3 build.py
+"""Builds the site from Markdown into the _site directory: python3 build.py
 
-Нужен markdown-it-py: pip install -r requirements.txt
+Needs markdown-it-py: pip install -r requirements.txt
 """
 import html
 import json
@@ -17,16 +17,16 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "_site"
 
 GROUPS = {
-    "Страницы": ["README.md", "docs/install.md", "docs/quickstart.md", "docs/from-ruby.md", "docs/cli.md", "CHANGELOG.md"],
-    "Язык": [f"docs/language/{name}.md" for name in
+    "Pages": ["README.md", "docs/install.md", "docs/quickstart.md", "docs/from-ruby.md", "docs/cli.md", "CHANGELOG.md"],
+    "Language": [f"docs/language/{name}.md" for name in
              ["basics", "functions", "objects", "matching", "nil", "errors", "tests", "project"]],
-    "Типы": [f"docs/api/{name}.md" for name in
+    "Types": [f"docs/api/{name}.md" for name in
              ["README", "Int", "Float", "String", "Array", "Hash", "Set", "Range", "Tuple", "Lambda", "Error", "functions"]],
 }
-SHORT = {"README.md": "Главная", "docs/api/README.md": "Все типы"}
-BADGES = {"docs/api/Tuple.md": "тип", "docs/api/Lambda.md": "тип", "docs/api/functions.md": "функции", "docs/api/README.md": ""}
-# Эти строки нужны на GitHub, на сайте их заменяет меню.
-MENU_LINE = re.compile(r"^(\[(Документация|Справочник)\]\(|\*\*(Методы|Функции):\*\*).*\n\n?", re.M)
+SHORT = {"README.md": "Home", "docs/api/README.md": "All types"}
+BADGES = {"docs/api/Tuple.md": "type", "docs/api/Lambda.md": "type", "docs/api/functions.md": "functions", "docs/api/README.md": ""}
+# These lines are needed on GitHub, on the site the menu replaces them.
+MENU_LINE = re.compile(r"^(\[(Documentation|Reference)\]\(|\*\*(Methods|Functions):\*\*).*\n\n?", re.M)
 
 KEYWORDS = set("""def end class struct enum module error if elsif else then while for in case begin rescue finally
     raise raises try return break next do self super private writable lazy and test describe context it let before
@@ -50,12 +50,12 @@ def highlight(code):
 
 
 def slug(title):
-    """Якорь заголовка, как его делает GitHub."""
+    """The anchor of a heading, the way GitHub makes it."""
     return re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
 
 
 def method_name(signature):
-    """`first → T?` это `first`, `items[i] = x` это `[]=`, `a < b, a <= b → Bool` это `<, <=`."""
+    """`first → T?` is `first`, `items[i] = x` is `[]=`, `a < b, a <= b → Bool` is `<, <=`."""
     call = signature.split(" → ")[0]
     if index := re.match(r"\w+\[[^\]]*\](?: (\S*=))?", call):
         return ("[..]" if ".." in index[0] else "[]") + (index[1] or "")
@@ -109,7 +109,7 @@ def resolve(page, pages, href):
     if file:
         target = pages[os.path.normpath(os.path.join(os.path.dirname(page.source), file))]
     if anchor and anchor not in target.ids:
-        raise SystemExit(f"{page.source}: нет заголовка {href}")
+        raise SystemExit(f"{page.source}: no heading {href}")
     anchor = target.ids[anchor] if anchor else ""
     return f"#{anchor}" if not file else page.link(target, anchor)
 
@@ -133,9 +133,9 @@ def render(page, pages):
         if token.type == "fence":
             flush()
             code = highlight(token.content) if token.info == "ruby" else html.escape(token.content, quote=False)
-            label = '<span class="label">Вывод</span>' if token.info == "text" else ""
+            label = '<span class="label">Output</span>' if token.info == "text" else ""
             result.append(f'<div class="code">{label}<pre><code>{code}</code></pre>'
-                          '<button class="copy" type="button" aria-label="Скопировать код">Копировать</button></div>\n')
+                          '<button class="copy" type="button" aria-label="Copy code">Copy</button></div>\n')
             continue
         if token.type == "heading_open":
             flush()
@@ -146,7 +146,7 @@ def render(page, pages):
             if method:
                 next(tokens), next(tokens)
                 in_method = True
-                result.append(f'<section class="method" id="{anchor}"><h3><a href="#{anchor}" title="Ссылка на метод">'
+                result.append(f'<section class="method" id="{anchor}"><h3><a href="#{anchor}" title="Link to this method">'
                               f"{html.escape(title)}</a></h3><div class=\"about\">\n")
                 continue
         chunk.append(token)
@@ -167,11 +167,11 @@ def menu(page, pages):
     parts = []
     methods = [(method, f"#{anchor}", "") for _, _, anchor, method in page.headings if method]
     for title, sources in GROUPS.items():
-        if title == "Типы" and methods:
-            parts.append(section("Функции" if page.source.endswith("functions.md") else "Методы", methods, True))
+        if title == "Types" and methods:
+            parts.append(section("Functions" if page.source.endswith("functions.md") else "Methods", methods, True))
         items = [(pages[s].name, page.link(pages[s]), ' aria-current="page"' if s == page.source else "") for s in sources]
         here = page.source in sources or page.source == "README.md"
-        parts.append(section(title, items, here or title == "Типы"))
+        parts.append(section(title, items, here or title == "Types"))
     return "".join(parts)
 
 
@@ -188,7 +188,7 @@ def search_index(pages):
             if method:
                 rows.append({"name": method, "where": page.title, "text": title, "url": f"{page.url}#{anchor}", "kind": 0})
             elif level == 1:
-                rows.append({"name": page.name, "where": "страница", "text": "", "url": page.url, "kind": 1})
+                rows.append({"name": page.name, "where": "page", "text": "", "url": page.url, "kind": 1})
             else:
                 rows.append({"name": title, "where": page.name, "text": "", "url": f"{page.url}#{anchor}", "kind": 2})
     return "window.SEARCH = " + json.dumps(rows, ensure_ascii=False) + ";\n"
@@ -198,13 +198,13 @@ def main():
     pages = {source: Page(source) for sources in GROUPS.values() for source in sources}
     lost = {str(path.relative_to(ROOT)) for path in [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md")]} - pages.keys()
     if lost:
-        raise SystemExit(f"нет в меню, добавь в GROUPS: {', '.join(sorted(lost))}")
+        raise SystemExit(f"not in the menu, add to GROUPS: {', '.join(sorted(lost))}")
     template = (ROOT / "site/page.html").read_text()
     shutil.rmtree(OUT, ignore_errors=True)
     for page in pages.values():
-        badge = BADGES.get(page.source, "класс" if page.is_api else "") if page.source.startswith("docs/api/") else ""
+        badge = BADGES.get(page.source, "class" if page.is_api else "") if page.source.startswith("docs/api/") else ""
         values = {
-            "title": "Документация Dzyga" if page.source == "README.md" else f"{html.escape(page.title)} · Dzyga",
+            "title": "Dzyga documentation" if page.source == "README.md" else f"{html.escape(page.title)} · Dzyga",
             "root": "../" * page.url.count("/"),
             "menu": menu(page, pages),
             "badge": f'<span class="badge">{badge}</span>' if badge else "",
@@ -217,7 +217,7 @@ def main():
     for name in ("style.css", "script.js"):
         shutil.copy(ROOT / "site" / name, OUT / name)
     (OUT / "search.js").write_text(search_index(pages))
-    print(f"Страниц: {len(pages)}, папка {OUT.relative_to(ROOT)}")
+    print(f"Pages: {len(pages)}, directory {OUT.relative_to(ROOT)}")
 
 
 main()

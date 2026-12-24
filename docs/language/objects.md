@@ -1,8 +1,8 @@
-# Классы, структуры и модули
+# Classes, structs and modules
 
-[Документация](../../README.md) · назад: [Функции, блоки и лямбды](functions.md) · дальше: [`enum` и ветки `in`](matching.md)
+[Documentation](../../README.md) · previous: [Functions, blocks and lambdas](functions.md) · next: [`enum` and `in` branches](matching.md)
 
-## Классы
+## Classes
 
 ```ruby
 class Counter
@@ -18,24 +18,24 @@ class Counter
   end
 end
 
-clicks = Counter.new(name: "Клики")
+clicks = Counter.new(name: "Clicks")
 same = clicks
 same.increment(by: 5)
-puts clicks  # => Клики: 5
+puts clicks  # => Clicks: 5
 ```
 
-- `new` создаётся сам, поля передают по имени. Поле без значения по умолчанию обязательно.
-- Объект передаётся по ссылке: `clicks` и `same` это один счётчик.
-- Без своего `to_s` объект выводится как `Counter(name: "Клики", count: 5)`.
+- `new` is created for you, the fields are passed by name. A field without a default value is required.
+- An object is passed by reference: `clicks` and `same` are one counter.
+- Without its own `to_s` an object is printed as `Counter(name: "Clicks", count: 5)`.
 
-## Поля
+## Fields
 
-| Запись | Читать снаружи | Менять снаружи |
+| Code | Read from outside | Change from outside |
 |---|---|---|
-| `name : String` | да | нет |
-| `writable name : String` | да | да |
-| `private name : String` | нет | нет |
-| `lazy total : Int = sum` | да | нет |
+| `name : String` | yes | no |
+| `writable name : String` | yes | yes |
+| `private name : String` | no | no |
+| `lazy total : Int = sum` | yes | no |
 
 ```ruby
 class User
@@ -52,18 +52,18 @@ class User
   end
 end
 
-user = User.new(name: "Аня", email: " Anya@Example.com ")
+user = User.new(name: "Anya", email: " Anya@Example.com ")
 user.theme = "dark"
-user.rename("Анна")
-user.name           # => "Анна"
+user.rename("Anna")
+user.name           # => "Anna"
 user.email          # => "anya@example.com"
-user.name = "Оля"   # panic: name
+user.name = "Olya"  # panic: name
 ```
 
-- Геттер это `def email : String`, сеттер `def email=(value : String)`. `new` тоже пишет через сеттер.
-- Если параметр назван как поле, поле пишут через `self`.
+- A getter is `def email : String`, a setter is `def email=(value : String)`. `new` also writes through the setter.
+- If a parameter has the same name as a field, the field is written with `self`.
 
-`lazy` считается при первом чтении и запоминается:
+`lazy` is computed on the first read and remembered:
 
 ```ruby
 class Report
@@ -89,30 +89,30 @@ class Account
   balance : Int = 100
 
   def state : String
-    balance > 0 ? "есть деньги" : "пусто"
+    balance > 0 ? "has money" : "empty"
   end
 end
 
-Account.new(owner: "Аня").show  # => "Аня: есть деньги"
+Account.new(owner: "Anya").show  # => "Anya: has money"
 ```
 
-Всё ниже `private` видно только внутри класса, наследнику тоже не видно. Можно закрыть и одно: `private def state : String`.
+Everything below `private` is visible only inside the class, not even in a subclass. You can also hide a single thing: `private def state : String`.
 
-## Методы класса
+## Class methods
 
 ```ruby
 class User
   name : String
 
   def self.guest : User
-    new(name: "гость")
+    new(name: "guest")
   end
 end
 
-User.guest.name  # => "гость"
+User.guest.name  # => "guest"
 ```
 
-## Наследование
+## Inheritance
 
 ```ruby
 class Animal
@@ -127,18 +127,18 @@ class Dog < Animal
   tricks : Int = 0
 
   def voice : String
-    "гав#{super}"
+    "woof#{super}"
   end
 end
 
-Dog.new(name: "Рекс", tricks: 3).voice  # => "гав..."
+Dog.new(name: "Rex", tricks: 3).voice  # => "woof..."
 ```
 
-`super` без скобок вызывает метод родителя с теми же аргументами, `super(...)` с другими.
+`super` without parentheses calls the parent's method with the same arguments, `super(...)` with other ones.
 
-## Структуры
+## Structs
 
-`struct` объявляют как класс, но он копируется при присваивании и передаче, а сравнивается по полям.
+A `struct` is declared like a class, but it is copied when assigned or passed, and compared by its fields.
 
 ```ruby
 struct Point
@@ -160,11 +160,11 @@ start.with(x: 5)                  # => Point(x: 5, y: 2)
 start == Point.new(x: 1, y: 2)    # => true
 ```
 
-`with` возвращает копию, где другие только названные поля.
+`with` returns a copy where only the named fields are different.
 
-## Свои операторы
+## Your own operators
 
-В `class` и `struct` можно определить `+`, `-`, `*`, `/`, `%`, `==`, `<=>`, `[]`, `[]=` и `<<`. `!=` получается из `==`, а `<`, `<=`, `>`, `>=` из `<=>`. Вместе с `==` нужно написать и `hash`.
+In a `class` or `struct` you can define `+`, `-`, `*`, `/`, `%`, `==`, `<=>`, `[]`, `[]=` and `<<`. `!=` comes from `==`, and `<`, `<=`, `>`, `>=` come from `<=>`. Together with `==` you also have to write `hash`.
 
 ```ruby
 struct Version
@@ -178,13 +178,13 @@ end
 Version.new(major: 1) < Version.new(major: 2)  # => true
 ```
 
-## Модули
+## Modules
 
-`module` группирует функции, константы и типы. В модуле пишут просто `def`, без `self`.
+A `module` groups functions, constants and types. In a module you write just `def`, without `self`.
 
 ```ruby
 module Shop
-  CURRENCY = "грн"
+  CURRENCY = "UAH"
 
   def format(price : Int) : String
     "#{price} #{CURRENCY}"
@@ -200,9 +200,9 @@ module Shop
   end
 end
 
-Shop::CURRENCY                               # => "грн"
-Shop.format(50)                              # => "50 грн"
-puts Shop::Item.new(name: "Чай", price: 120) # => Чай: 120 грн
+Shop::CURRENCY                               # => "UAH"
+Shop.format(50)                              # => "50 UAH"
+puts Shop::Item.new(name: "Tea", price: 120) # => Tea: 120 UAH
 ```
 
-Константы и типы берут через `::`, функции через точку. Имя ищется изнутри наружу, поэтому внутри `Item` видны и `format`, и `CURRENCY`. Подмешать модуль в класс пока нельзя: миксины будут на этапе 3.
+Constants and types are taken with `::`, functions with a dot. A name is looked up from the inside out, so both `format` and `CURRENCY` are visible inside `Item`. A module cannot be mixed into a class yet: mixins will come at stage 3.

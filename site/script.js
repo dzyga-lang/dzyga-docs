@@ -20,12 +20,12 @@ menu.addEventListener("click", (event) => event.target.closest("a") && openMenu(
 document.querySelectorAll(".copy").forEach((button) => {
   button.onclick = async () => {
     await navigator.clipboard.writeText(button.parentElement.querySelector("code").textContent);
-    button.textContent = "Скопировано";
-    setTimeout(() => (button.textContent = "Копировать"), 1500);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
   };
 });
 
-// Поиск: сначала точное имя, потом начало имени, потом середина. `Array#map` ищет метод у типа.
+// Search: an exact name first, then the start of a name, then the middle. `Array#map` looks for a method of the type.
 let active = 0;
 function find(query) {
   const score = (row) => {
@@ -67,7 +67,7 @@ function show() {
   if (!results.children.length) {
     const item = document.createElement("li");
     item.className = "empty";
-    item.textContent = "Ничего не нашлось";
+    item.textContent = "Nothing found";
     results.append(item);
   }
   mark(0);
@@ -99,7 +99,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Отмечаем справа раздел, до которого долистали.
+// Marks on the right the section the reader has scrolled to.
 const links = [...document.querySelectorAll("aside a")];
 const titles = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
 function spy() {

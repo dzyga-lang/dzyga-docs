@@ -1,51 +1,51 @@
-# Команда `dzyga`
+# The `dzyga` command
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| [`dzyga run файл.dzg`](#dzyga-run) | запускает программу |
-| [`dzyga run --watch файл.dzg`](#dzyga-run---watch) | запускает заново после каждой правки |
-| [`dzyga test`](#dzyga-test) | выполняет тесты |
-| [`dzyga console`](#dzyga-console) | выполняет код по строкам |
-| `dzyga --version`, `-V` | показывает версию |
-| `dzyga --help`, `-h` | показывает справку |
+| [`dzyga run file.dzg`](#dzyga-run) | runs a program |
+| [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
+| [`dzyga test`](#dzyga-test) | runs tests |
+| [`dzyga console`](#dzyga-console) | runs code line by line |
+| `dzyga --version`, `-V` | shows the version |
+| `dzyga --help`, `-h` | shows the help |
 
 ## `dzyga run`
 
 ```bash
-dzyga run файл.dzg аргументы
+dzyga run file.dzg args
 ```
 
-Всё, что после имени файла, программа получает в [`ARGS`](api/functions.md#args--arraystring).
+The program gets everything after the file name in [`ARGS`](api/functions.md#args--arraystring).
 
-| Код выхода | Когда |
+| Exit code | When |
 |---|---|
-| 0 | программа дошла до конца |
-| 1 | ошибка в программе, непойманная ошибка или `panic` |
-| 2 | команду вызвали неверно |
-| свой | программа вызвала [`exit код`](api/functions.md#exitкод--0) |
+| 0 | the program reached the end |
+| 1 | an error in the program, an uncaught error or a `panic` |
+| 2 | the command was called incorrectly |
+| your own | the program called [`exit code`](api/functions.md#exitcode--0) |
 
-Если рядом с файлом или выше лежит `Spinfile`, программа видит остальные файлы [проекта](language/project.md).
+If there is a `Spinfile` next to the file or above it, the program sees the other files of the [project](language/project.md).
 
 ## `dzyga run --watch`
 
 ```bash
-dzyga run --watch файл.dzg аргументы
+dzyga run --watch file.dzg args
 ```
 
-- Следит за `Spinfile` и всеми файлами `.dzg` проекта, а без `Spinfile` только за одним файлом.
-- Если в правке ошибка, показывает её, а старая программа работает дальше.
-- Когда программа закончилась, ждёт следующей правки.
-- `--watch` пишут до имени файла, после имени это аргумент программы.
-- Остановить: Ctrl+C.
+- Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`.
+- If a change has an error, the error is shown and the old program keeps running.
+- When the program ends, it waits for the next change.
+- `--watch` goes before the file name. After the name it is an argument of the program.
+- To stop: Ctrl+C.
 
 ## `dzyga test`
 
 ```bash
-dzyga test файл.dzg   # тесты из одного файла
-dzyga test            # тесты всего проекта, из любой его папки
+dzyga test file.dzg   # tests from one file
+dzyga test            # tests of the whole project, from any of its directories
 ```
 
-Код выхода 0, если все прошли, и 1, если упал хотя бы один. Тесты идут параллельно, на каждый даётся 10 секунд. Как их писать: [Тесты](language/tests.md).
+The exit code is 0 if all tests passed and 1 if at least one failed. Tests run in parallel, each one has 10 seconds. How to write them: [Tests](language/tests.md).
 
 ## `dzyga console`
 
@@ -57,8 +57,8 @@ dzyga 2> twice(4)
 => 8
 ```
 
-- `*` в приглашении значит, что ввод не закончен. Ctrl+D его отменяет.
-- Функцию, класс и константу можно объявить заново.
-- В папке проекта видны все его имена, но команды из его файлов не выполняются.
-- Выйти: `exit`, Ctrl+D на пустом приглашении или Ctrl+C.
-- Стрелок и истории пока нет. Их даёт `rlwrap`, если он установлен: `rlwrap dzyga console`.
+- `*` in the prompt means that the input is not finished yet. Ctrl+D cancels it.
+- A function, class or constant can be declared again.
+- In a project directory all project names are visible, but the commands in its files are not executed.
+- To leave: `exit`, Ctrl+D on an empty prompt, or Ctrl+C.
+- There are no arrow keys or history yet. You get them with `rlwrap` if it is installed: `rlwrap dzyga console`.

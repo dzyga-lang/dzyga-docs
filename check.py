@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Проверяет документацию: python3 check.py путь/к/dzyga
+"""Checks the documentation: python3 check.py path/to/dzyga
 
-- каждый блок ```ruby запускается;
-- `выражение  # => значение` и `puts x  # => текст` сверяются с выводом;
-- `# panic: текст` и `# ошибка: текст`: строка должна упасть с этим текстом;
-- блок ```text сразу после ```ruby это весь вывод программы, а у тестов отчёт;
-- ссылки ведут на существующие файлы и заголовки.
+- every ```ruby block is run;
+- `expression  # => value` and `puts x  # => text` are compared with the output;
+- `# panic: text` and `# error: text`: the line must fail with this text;
+- a ```text block right after ```ruby is the whole output of the program, or the report for tests;
+- links lead to existing files and headings.
 """
 import re
 import subprocess
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DZYGA = Path(sys.argv[1]).resolve()
-FAILS = re.compile(r"^(.*?)\s*# (panic|ошибка): (.+)$")
+FAILS = re.compile(r"^(.*?)\s*# (panic|error): (.+)$")
 VALUE = re.compile(r"^(.*?)\s*# => (.*)$")
 BLOCK = re.compile(r"^( *)```ruby\n(.*?)^ *```$(?:\n\n```text\n(.*?)^```$)?", re.M | re.S)
 problems = []
@@ -42,20 +42,20 @@ def check_block(place, code, output):
             lines.append(line)
     result = run("run", lines)
     if result.returncode:
-        problems.append(f"{place}: не запустилось\n{result.stderr}")
+        problems.append(f"{place}: did not run\n{result.stderr}")
     printed = result.stdout.splitlines()
     if output is not None:
         if re.search(r"^(test|describe) ", code, re.M):
             printed = run("test", lines).stdout.splitlines()
         expected = output.splitlines()
-    # Блок может печатать и то, что в тексте не показано, поэтому сверяем по порядку.
+    # A block may also print things the text does not show, so we compare in order.
     rest = iter(printed)
     if output is not None and printed != expected or not all(e in rest for e in expected):
-        problems.append(f"{place}: ждали {expected}, получили {printed}")
+        problems.append(f"{place}: expected {expected}, got {printed}")
     for before, line, text in falls:
         result = run("run", before + [line])
         if result.returncode != 1 or text not in result.stderr:
-            problems.append(f"{place}: `{line}` должна упасть с «{text}»\n{result.stderr}")
+            problems.append(f"{place}: `{line}` must fail with '{text}'\n{result.stderr}")
 
 
 def anchors(path):
@@ -78,10 +78,10 @@ for path in sorted(ROOT.rglob("*.md")):
         file, _, anchor = target.partition("#")
         page = (path.parent / file).resolve() if file else path
         if not page.exists():
-            problems.append(f"{name}: нет файла {target}")
+            problems.append(f"{name}: no file {target}")
         elif anchor and anchor not in anchors(page):
-            problems.append(f"{name}: нет заголовка {target}")
+            problems.append(f"{name}: no heading {target}")
 
 print("\n".join(problems))
-print(f"Блоков: {blocks}, ссылок: {links}, проблем: {len(problems)}")
+print(f"Blocks: {blocks}, links: {links}, problems: {len(problems)}")
 sys.exit(bool(problems))

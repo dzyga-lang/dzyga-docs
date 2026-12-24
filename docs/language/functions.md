@@ -1,43 +1,43 @@
-# Функции, блоки и лямбды
+# Functions, blocks and lambdas
 
-[Документация](../../README.md) · назад: [Основы](basics.md) · дальше: [Классы, структуры и модули](objects.md)
+[Documentation](../../README.md) · previous: [Basics](basics.md) · next: [Classes, structs and modules](objects.md)
 
-## Функции
+## Functions
 
-Типы аргументов и результата обязательны. Если функция ничего не возвращает, тип результата не пишут.
+Types of arguments and results are required. If a function returns nothing, the result type is left out.
 
 ```ruby
-def greet(name : String, greeting : String = "Привет") : String
+def greet(name : String, greeting : String = "Hello") : String
   "#{greeting}, #{name}!"
 end
 
-greet("Аня")                           # => "Привет, Аня!"
-greet("Борис", greeting: "Здравствуй") # => "Здравствуй, Борис!"
+greet("Anya")                        # => "Hello, Anya!"
+greet("Boris", greeting: "Welcome")  # => "Welcome, Boris!"
 
-name = "Вера"
-greet(name:)                           # => "Привет, Вера!"
+name = "Vera"
+greet(name:)                         # => "Hello, Vera!"
 ```
 
-- Результат это последнее выражение или `return`.
-- Любой аргумент можно передать по имени. `name:` это то же, что `name: name`.
-- Функцию можно вызвать выше, чем она объявлена.
+- The result is the last expression or `return`.
+- Any argument can be passed by name. `name:` is the same as `name: name`.
+- A function can be called above the place where it is declared.
 
-## Любое число аргументов
+## Any number of arguments
 
 ```ruby
 def log(level : Symbol, *parts : String, mark : String = "-") : String
   "#{mark} #{level}: #{parts.size}"
 end
 
-log(:info, "старт", "порт 80")   # => "- info: 2"
+log(:info, "start", "port 80")   # => "- info: 2"
 
-items = ["два", "три"]
-log(:warn, "один", *items, mark: "*")  # => "* warn: 3"
+items = ["two", "three"]
+log(:warn, "one", *items, mark: "*")  # => "* warn: 3"
 ```
 
-Внутри `parts` это `Array(String)`. Параметр после него передают по имени. `*items` в вызове раскладывает массив, `Set`, диапазон или кортеж.
+Inside the function `parts` is an `Array(String)`. A parameter after it is passed by name. `*items` in a call spreads an array, a `Set`, a range or a tuple.
 
-## Блоки
+## Blocks
 
 ```ruby
 [1, 2, 3].map { |n| n * 2 }  # => [2, 4, 6]
@@ -46,14 +46,14 @@ log(:warn, "один", *items, mark: "*")  # => "* warn: 3"
   puts n
 end
 
-["Аня", "Вера"].map(&:size)  # => [3, 4]
+["Anya", "Boris"].map(&:size)  # => [4, 5]
 ```
 
-- Блок видит переменные снаружи и может их менять.
-- `next` заканчивает один вызов блока, `break` весь обход, `return` выходит из функции вокруг. У `break` и `next` может быть значение.
-- `&:size` это то же, что `{ |s| s.size }`.
+- A block sees the variables around it and can change them.
+- `next` ends one call of the block, `break` ends the whole iteration, `return` leaves the function around it. `break` and `next` can have a value.
+- `&:size` is the same as `{ |s| s.size }`.
 
-Своя функция с блоком. `Int -> Int` это тип блока, `try` перед `block.call` обязателен, потому что блок может бросить ошибку:
+Your own function with a block. `Int -> Int` is the type of the block. `try` before `block.call` is required, because the block can raise an error:
 
 ```ruby
 def repeat(times : Int, start : Int, &block : Int -> Int) : Int
@@ -67,9 +67,9 @@ end
 repeat(3, 1) { |x| x * 2 }  # => 8
 ```
 
-Сохранить блок в переменную нельзя, для этого есть лямбды.
+A block cannot be saved in a variable, lambdas are for that.
 
-## Лямбды
+## Lambdas
 
 ```ruby
 double = ->(x : Int) { x * 2 }
@@ -89,9 +89,9 @@ end
 combine(3, 4, ->(a, b) { a * b })  # => 12
 ```
 
-- Лямбда это обычное значение: её можно вернуть, положить в массив, передать.
-- Если тип известен из сигнатуры, у параметров его не пишут.
-- `return` выходит только из лямбды.
-- В несколько строк: `->(x : Int) do ... end` или `{ ... }`.
+- A lambda is an ordinary value: you can return it, put it in an array, pass it on.
+- If the type is known from the signature, the parameters are written without it.
+- `return` only leaves the lambda.
+- On several lines: `->(x : Int) do ... end` or `{ ... }`.
 
-Подробнее: [лямбда](../api/Lambda.md).
+More: [lambda](../api/Lambda.md).

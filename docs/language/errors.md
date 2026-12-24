@@ -1,18 +1,18 @@
-# Ошибки
+# Errors
 
-[Документация](../../README.md) · назад: [`nil`](nil.md) · дальше: [Тесты](tests.md)
+[Documentation](../../README.md) · previous: [`nil`](nil.md) · next: [Tests](tests.md)
 
-Ошибок два вида:
+There are two kinds of errors:
 
-- ожидаемые: `error`, `raise`, `raises` в сигнатуре. Их ловят;
-- поломки: `panic`. Программа останавливается, `rescue` их не ловит.
+- expected ones: `error`, `raise`, `raises` in the signature. You catch them;
+- failures: `panic`. The program stops, `rescue` does not catch them.
 
-## Объявить и бросить
+## Declare and raise
 
 ```ruby
 error NotFound
   id : Int
-  message : String = "нет пользователя #{id}"
+  message : String = "no user #{id}"
 end
 
 def find(id : Int) : String raises NotFound
@@ -21,19 +21,19 @@ def find(id : Int) : String raises NotFound
 end
 
 def title(id : Int) : String raises NotFound
-  "Имя: #{try find(id)}"
+  "Name: #{try find(id)}"
 end
 
-try title(1)  # => "Имя: user1"
+try title(1)  # => "Name: user1"
 ```
 
-- `message` есть у каждой ошибки, по умолчанию это её имя.
-- `raises` пишут в сигнатуре, ошибок может быть несколько: `raises NotFound, Invalid`.
-- `try` передаёт ошибку тому, кто вызвал функцию.
-- `raise Timeout` это то же, что `raise Timeout.new`, если у всех полей есть значения.
-- `raises` и `try` пока не сверяются до запуска, это этап 2.
+- Every error has a `message`, by default it is the name of the error.
+- `raises` goes in the signature and can list several errors: `raises NotFound, Invalid`.
+- `try` passes the error to whoever called the function.
+- `raise Timeout` is the same as `raise Timeout.new` if all fields have values.
+- `raises` and `try` are not checked before running yet, that is stage 2.
 
-## Поймать
+## Catch
 
 ```ruby
 error NotFound
@@ -52,39 +52,39 @@ end
 def report(id : Int)
   puts try load(id)
 rescue e : NotFound
-  puts "нет #{e.id}"
+  puts "no #{e.id}"
 rescue e : Error
-  puts "ошибка: #{e.message}"
+  puts "error: #{e.message}"
 finally
-  puts "готово"
+  puts "done"
 end
 
 report(1)
 report(5)
 report(0)
 
-guest = load(5) rescue "гость"
+guest = load(5) rescue "guest"
 puts guest
 ```
 
 ```text
 user1
-готово
-нет 5
-готово
-ошибка: Timeout
-готово
-гость
+done
+no 5
+done
+error: Timeout
+done
+guest
 ```
 
-- `rescue` проверяются сверху вниз. `Error` ловит любую ошибку, `rescue NotFound, Timeout` несколько.
-- `finally` выполняется всегда, даже после `return` и `panic`.
-- `rescue` и `finally` можно писать в `def` и в блоке `do ... end`, а в другом месте нужен `begin ... end`. `begin` возвращает значение.
-- `x = load(5) rescue "гость"` подставляет значение вместо ошибки, `try` не нужен.
+- `rescue` branches are checked from top to bottom. `Error` catches any error, `rescue NotFound, Timeout` catches several.
+- `finally` always runs, even after `return` and `panic`.
+- `rescue` and `finally` can be written in a `def` and in a `do ... end` block, anywhere else you need `begin ... end`. `begin` returns a value.
+- `x = load(5) rescue "guest"` gives a value instead of the error, `try` is not needed.
 
-## Ошибка в блоке
+## An error in a block
 
-Если ошибка выходит из блока, `try` нужен и внутри, и перед вызовом:
+If an error leaves a block, `try` is needed both inside it and before the call:
 
 ```ruby
 error NotFound
@@ -96,21 +96,21 @@ def find(id : Int) : String raises NotFound
 end
 
 try [1, 2].map { |id| try find(id) }        # => ["user1", "user2"]
-[1, 5].map { |id| find(id) rescue "гость" } # => ["user1", "гость"]
+[1, 5].map { |id| find(id) rescue "guest" } # => ["user1", "guest"]
 ```
 
 ## `panic`
 
-Останавливает программу с местом в файле и кодом 1. Для того, чего быть не должно.
+Stops the program, shows the place in the file and exits with code 1. It is for things that must never happen.
 
 ```ruby
 def half(n : Int) : Int
-  panic "нужно чётное" if n % 2 == 1
+  panic "an even number is needed" if n % 2 == 1
   n / 2
 end
 
 half(4)  # => 2
-half(3)  # panic: нужно чётное
+half(3)  # panic: an even number is needed
 ```
 
-`!` после имени превращает ошибку в `panic`: `find!(1)`, тогда `try` не нужен.
+`!` after a name turns an error into a `panic`: `find!(1)`, then `try` is not needed.

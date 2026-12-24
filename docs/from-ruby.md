@@ -1,55 +1,55 @@
-# Dzyga для тех, кто знает Ruby
+# Dzyga for Ruby programmers
 
-Синтаксис похож, но это другой язык. Здесь то, на чём рубист споткнётся первым.
+The syntax is similar, but this is a different language. Here is what a Ruby programmer will trip over first.
 
-## Главное
+## The main points
 
-- Типы полей, аргументов и результата обязательны: `def add(a : Int, b : Int) : Int`.
-- `nil` бывает только в типах с `?`: `String?`.
-- Ошибки видны в сигнатуре (`raises NotFound`) и в месте вызова (`try load(1)`).
-- Поля без `@`. Снаружи поле только читают, запись открывает `writable`.
-- `new` создаётся сам и принимает поля по имени, `initialize` не нужен.
-- Любой аргумент функции можно передать по имени.
-- `struct` копируется, `class` передаётся по ссылке.
-- Объявленные классы нельзя открыть и дописать.
+- Types of fields, arguments and results are required: `def add(a : Int, b : Int) : Int`.
+- `nil` is only possible in types with `?`: `String?`.
+- Errors are visible in the signature (`raises NotFound`) and at the call (`try load(1)`).
+- Fields have no `@`. From outside a field is read-only, `writable` allows writing.
+- `new` is created for you and takes the fields by name, `initialize` is not needed.
+- Any function argument can be passed by name.
+- A `struct` is copied, a `class` is passed by reference.
+- Declared classes cannot be reopened and extended.
 
-## Что писать вместо привычного
+## What to write instead
 
 | Ruby | Dzyga |
 |---|---|
-| `'текст'` | `"текст"` |
+| `'text'` | `"text"` |
 | `"a" + b` | `"a#{b}"` |
-| `a; b` | каждая команда на своей строке |
-| `@name` | `name`, а если так же назван параметр, `self.name` |
+| `a; b` | each command on its own line |
+| `@name` | `name`, or `self.name` if a parameter has the same name |
 | `attr_accessor :name` | `writable name : String` |
 | `attr_reader :name` | `name : String` |
 | `x \|\|= 1` | `x ??= 1` |
-| `user&.name` | `user?.name`, при `nil` пропускается вся цепочка |
+| `user&.name` | `user?.name`, on `nil` the whole chain is skipped |
 | `and`, `or`, `not` | `&&`, `\|\|`, `!` |
 | `unless x` | `if !x` |
 | `until x` | `while !x` |
-| `case x when 1, 2` | `case x` и `in 1 \| 2` |
-| `else` в `case` | `in _` |
-| `yield x` | `try block.call(x)` и `&block : Int -> Int` в сигнатуре |
+| `case x when 1, 2` | `case x` and `in 1 \| 2` |
+| `else` in `case` | `in _` |
+| `yield x` | `try block.call(x)` and `&block : Int -> Int` in the signature |
 | `-> { 5 }`, `-> x { x }` | `->() { 5 }`, `->(x : Int) { x }` |
 | `lambda.(1)`, `lambda[1]` | `lambda.call(1)` |
-| `raise "текст"` | `panic "текст"` или своя `error` |
+| `raise "text"` | `panic "text"` or your own `error` |
 | `class NotFound < StandardError` | `error NotFound` |
 | `rescue NotFound => e` | `rescue e : NotFound` |
 | `ensure` | `finally` |
-| `{a: 1}` | `{"a" => 1}` или `struct` |
+| `{a: 1}` | `{"a" => 1}` or a `struct` |
 | `%w[a b]` | `["a", "b"]` |
 | `<<~TEXT` | `"""` |
 | `a, b = 1, 2` | `a, b = (1, 2)` |
-| `def self.f` в модуле | `def f` |
+| `def self.f` in a module | `def f` |
 | `items[-1]` | `items.last` |
 | `items[1, 2]` | `items[1..2]` |
 | `items.sort!` | `items.sort_in_place` |
 | `ARGV` | `ARGS` |
 
-## Похоже, но работает иначе
+## Looks similar, works differently
 
-`!` в конце вызова не значит «меняет сам объект». Он превращает `nil` или ошибку в `panic`:
+`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into a `panic`:
 
 ```ruby
 "42".to_i!   # => 42
@@ -57,29 +57,29 @@
 "abc".to_i!  # panic: to_i!
 ```
 
-`to_i` не угадывает число из начала строки:
+`to_i` does not guess a number from the start of a string:
 
 ```ruby
 "42abc".to_i  # => nil
 ```
 
-Массив не растёт от записи за конец, а чтение за концом это `panic`:
+An array does not grow when you write past the end, and reading past the end is a `panic`:
 
 ```ruby
 items = [1, 2]
 items[5] = 1  # panic: 5
 ```
 
-У `&&` и `||` результат всегда `Bool`, для значения по умолчанию есть `??`:
+The result of `&&` and `||` is always `Bool`. For a default value there is `??`:
 
 ```ruby
-name : String? = "Аня"
+name : String? = "Anya"
 name && name.size  # => true
-name ?? "гость"    # => "Аня"
+name ?? "guest"    # => "Anya"
 ```
 
-## Что совпадает
+## What is the same
 
-Интерполяция `#{}`, `if` в конце строки, `?:`, блоки `{ }` и `do ... end`, `&:name`, `*args`, диапазоны `1..5` и `1...5`, `private` отдельной строкой, `super`, операторы через `def +(other)`.
+Interpolation `#{}`, `if` at the end of a line, `?:`, blocks `{ }` and `do ... end`, `&:name`, `*args`, ranges `1..5` and `1...5`, `private` on its own line, `super`, operators with `def +(other)`.
 
-Регулярных выражений, `include`, `require`, `method_missing`, `send` и `eval` сейчас нет.
+There are currently no regular expressions, `include`, `require`, `method_missing`, `send` or `eval`.

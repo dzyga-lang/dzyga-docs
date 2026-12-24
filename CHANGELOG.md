@@ -1,61 +1,62 @@
-# Список изменений
+# Changelog
 
-Новое сверху. Выпущенных версий пока нет, поэтому изменения собраны по датам. ⚠️ отмечает то, из-за чего старая программа может не запуститься или работать иначе.
+Newest first. There are no released versions yet, so the changes are grouped by date. ⚠️ marks changes that may stop an old program from starting or make it work differently.
 
 ## 2026-12-24
 
-### Инструменты
+### Tools
 
-- `dzyga console`: ввод по строкам с ответом сразу
-- `dzyga run --watch`: перезапуск программы после правки
-- `dzyga test`: параллельный запуск тестов и отчёт
-- Проект из нескольких файлов со `Spinfile`, `dzyga test` без файла выполняет тесты всего проекта
+- `dzyga console`: type code line by line and see the answer at once
+- `dzyga run --watch`: runs the program again after every change
+- `dzyga test`: runs tests in parallel and prints a report
+- Projects with several files and a `Spinfile`. `dzyga test` without a file runs the tests of the whole project
 
-### Язык
+### Language
 
-- Тесты: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
-- `assert_raises` проверяет, что блок бросил ошибку, и возвращает её
-- Поля `lazy`, `exit`, `ARGS`, `gets` и `dbg`
-- `*parts` в `def` и `*items` в вызове, `|` и диапазоны в ветках `in`, `rescue A, B`, `private` отдельной строкой, `условие ? a : b`, `raise NotFound` без `new`
-- `&:name` вместо блока, диапазон как значение типа `Range`, срезы `items[1..2]`
-- Ошибки: `error`, `raise`, `try`, `begin`, `rescue`, `finally`
-- `Hash`, `Set`, кортежи и свой `hash`
-- `?.`, `??`, `??=` и вызовы с `!`. У строк появился `size`
+- Tests: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
+- `assert_raises` checks that a block raised an error, and returns it
+- `lazy` fields, `exit`, `ARGS`, `gets` and `dbg`
+- `*parts` in `def` and `*items` in a call, `|` and ranges in `in` branches, `rescue A, B`, `private` on its own line, `condition ? a : b`, `raise NotFound` without `new`
+- `&:name` instead of a block, a range as a value of type `Range`, slices `items[1..2]`
+- Errors: `error`, `raise`, `try`, `begin`, `rescue`, `finally`
+- `Hash`, `Set`, tuples and your own `hash`
+- `?.`, `??`, `??=` and calls with `!`. Strings now have `size`
 
-### ⚠️ Ломает старые программы
+### ⚠️ Breaks old programs
 
-- Файл, у которого рядом или выше лежит `Spinfile`, видит остальные файлы проекта. Ошибка или повтор имени в любом из них не даст ему запуститься
-- `dzyga run a.dzg b.dzg` запускает `a.dzg` с аргументом `b.dzg`
-- Незнакомая опция до имени файла это код выхода 2. Файл с `-` в начале имени запускают как `./-a.dzg`
-- Если ошибка выходит из блока, `try` нужен и перед вызовом с этим блоком
-- `def ==` без `def hash` в том же типе это ошибка
-- Имя с `!` на конце нельзя объявить
-- `describe "a" do` прямо в файле это группа тестов, даже если есть своя функция `describe`
-- Заняты имена `Hash`, `Set`, `Error`, `Range` и `ARGS`
+- All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
+- A file with a `Spinfile` next to it or above it sees the other files of the project. An error or a repeated name in any of them stops it from running
+- `dzyga run a.dzg b.dzg` runs `a.dzg` with the argument `b.dzg`
+- An unknown option before the file name gives exit code 2. To run a file whose name starts with `-`, write `./-a.dzg`
+- If an error leaves a block, `try` is also needed before the call with that block
+- `def ==` without `def hash` in the same type is an error
+- A name ending with `!` cannot be declared
+- `describe "a" do` at the top level of a file is a test group, even if you have your own function `describe`
+- The names `Hash`, `Set`, `Error`, `Range` and `ARGS` are taken
 
 ## 2026-12-22
 
-Первый день языка: программы запускаются через интерпретатор.
+The first day of the language: programs run in an interpreter.
 
-### Инструменты
+### Tools
 
-- `dzyga run файл.dzg`
-- [Расширение для VS Code](https://github.com/dzyga-lang/dzyga-vscode): подсветка, переход к объявлению, поиск использований, запуск файла
+- `dzyga run file.dzg`
+- [VS Code extension](https://github.com/dzyga-lang/dzyga-vscode): highlighting, go to definition, find references, running a file
 
-### Язык
+### Language
 
-- `enum` с данными, `case` и ветки `in`
-- `module`, `def self.`, константы и типы внутри класса
-- Наследование и `super`
-- `struct`, `with` и свои операторы
-- `class` с полями, геттерами и сеттерами
-- Лямбды
-- Массивы, блоки и `loop`
-- Строки сравниваются через `<`, `<=`, `>`, `>=`
-- Переменные, числа, строки, функции, условия и циклы
+- `enum` with data, `case` and `in` branches
+- `module`, `def self.`, constants and types inside a class
+- Inheritance and `super`
+- `struct`, `with` and your own operators
+- `class` with fields, getters and setters
+- Lambdas
+- Arrays, blocks and `loop`
+- Strings are compared with `<`, `<=`, `>`, `>=`
+- Variables, numbers, strings, functions, conditions and loops
 
-### ⚠️ Ломает старые программы
+### ⚠️ Breaks old programs
 
-- Если из обычных `Float` получилась бесконечность, это `panic`
-- `return 5` в функции без типа результата и пустой `return` в функции с типом это ошибка
-- `puts`, `panic`, `exit`, `gets`, `loop` и `dbg` нельзя объявить своими функциями прямо в файле
+- If ordinary `Float` numbers give infinity, it is a `panic`
+- `return 5` in a function without a result type and an empty `return` in a function with one are errors
+- `puts`, `panic`, `exit`, `gets`, `loop` and `dbg` cannot be declared as your own functions at the top level of a file

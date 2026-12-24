@@ -1,65 +1,65 @@
 # `String`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Строка Unicode. Как писать: [Основы](../language/basics.md#строки). Методы не меняют строку, а возвращают новую.
+A Unicode string. How to write one: [Basics](../language/basics.md#strings). Methods do not change the string, they return a new one.
 
-**Методы:** [`downcase`](#downcase--string) · [`size`](#size--int) · [`strip`](#strip--string) · [`to_f`](#to_f--float) · [`to_i`](#to_i--int)
+**Methods:** [`downcase`](#downcase--string) · [`size`](#size--int) · [`strip`](#strip--string) · [`to_f`](#to_f--float) · [`to_i`](#to_i--int)
 
-## Операторы
+## Operators
 
-Оператора `+` нет, строки склеивают через `#{}`:
+There is no `+` operator, strings are joined with `#{}`:
 
 ```ruby
-first = "а"
-"#{first}б"  # => "аб"
+first = "a"
+"#{first}b"  # => "ab"
 ```
 
 ### `a == b → Bool`
 
-Одинаковый ли текст.
+Whether the text is the same.
 
 ```ruby
-"а" == "а"  # => true
+"a" == "a"  # => true
 ```
 
 ### `a < b, a <= b, a > b, a >= b → Bool`
 
-Сравнение по кодам символов.
+Compares by character codes.
 
 ```ruby
-"а" < "б"  # => true
+"a" < "b"  # => true
 ```
 
 ### `a <=> b → Int`
 
-`-1`, `0` или `1` в том же порядке, что у `<`.
+`-1`, `0` or `1`, in the same order as `<`.
 
 ```ruby
 "b" <=> "a"  # => 1
 ```
 
-## Методы
+## Methods
 
 ### `downcase → String`
 
-Все буквы маленькие, не только латинские.
+All letters become lowercase, not only Latin ones.
 
 ```ruby
-"Anya АНЯ".downcase  # => "anya аня"
+"Anya ΩΜΕΓΑ".downcase  # => "anya ωμεγα"
 ```
 
 ### `size → Int`
 
-Число символов Unicode, а не байт.
+The number of Unicode characters, not bytes.
 
 ```ruby
-"Киев".size  # => 4
+"café".size  # => 4
 ```
 
 ### `strip → String`
 
-Без пробелов, табуляций и переносов строки по краям.
+Without spaces, tabs and line breaks at both ends.
 
 ```ruby
 "  a b\n".strip  # => "a b"
@@ -67,7 +67,7 @@ first = "а"
 
 ### `to_f → Float?`
 
-Дробное число, а если строка не число, `nil`.
+A number with a fractional part, or `nil` if the string is not a number.
 
 ```ruby
 "1.5".to_f  # => 1.5
@@ -76,7 +76,7 @@ first = "а"
 
 ### `to_i → Int?`
 
-Целое число, а если вся строка не целое число, `nil`. Пробелы и `_` тоже дают `nil`.
+An integer, or `nil` if the whole string is not an integer. Spaces and `_` also give `nil`.
 
 ```ruby
 "42".to_i     # => 42

@@ -1,50 +1,50 @@
-# Документация Dzyga
+# Dzyga documentation
 
-Dzyga это язык программирования с синтаксисом в духе Ruby и строгими типами. Компилятор написан на Rust, файлы называются `.dzg`.
+Dzyga is a programming language with Ruby-like syntax and strict types. The compiler is written in Rust, and the files have the extension `.dzg`.
 
 ```ruby
-def greet(name : String, greeting : String = "Привет")
+def greet(name : String, greeting : String = "Hello")
   puts "#{greeting}, #{name}!"
 end
 
-greet("Аня")
-["Борис", "Вера"].each { |name| greet(name, greeting: "Здравствуй") }
+greet("Anya")
+["Boris", "Vera"].each { |name| greet(name, greeting: "Welcome") }
 ```
 
 ```text
-Привет, Аня!
-Здравствуй, Борис!
-Здравствуй, Вера!
+Hello, Anya!
+Welcome, Boris!
+Welcome, Vera!
 ```
 
-> Язык в начале пути, выпущенных версий ещё нет. Программы выполняет интерпретатор. Типы в сигнатурах писать нужно, но сверять их `dzyga` ещё не умеет: `add("а", 1)` упадёт только во время работы. Подробнее: [что готово](#что-готово).
+> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter. You have to write types in signatures, but `dzyga` cannot check them yet: `add("a", 1)` only fails while the program is running. More: [what works now](#what-works-now).
 
-## Установка
+## Installation
 
-- [Установка](docs/install.md): поставить `dzyga` и запустить первую программу
+- [Installation](docs/install.md): install `dzyga` and run your first program
 
-## С чего начать
+## Where to start
 
-- [Dzyga за 20 минут](docs/quickstart.md): короткий проход по языку
-- [Dzyga для тех, кто знает Ruby](docs/from-ruby.md): чем отличается и что писать вместо привычного
-- [Примеры программ](https://github.com/dzyga-lang/dzyga/tree/main/examples): программы и их вывод
+- [Dzyga in 20 minutes](docs/quickstart.md): a quick tour of the language
+- [Dzyga for Ruby programmers](docs/from-ruby.md): what is different and what to write instead of the usual things
+- [Example programs](https://github.com/dzyga-lang/dzyga/tree/main/examples): programs and their output
 
-## Язык
+## Language
 
-| Страница | О чём |
+| Page | What it covers |
 |---|---|
-| [Основы](docs/language/basics.md) | переменные, числа, строки, условия, циклы |
-| [Функции, блоки и лямбды](docs/language/functions.md) | `def`, именованные аргументы, `*parts`, `&block`, `->` |
-| [Классы, структуры и модули](docs/language/objects.md) | `class`, `struct`, поля, наследование, `lazy`, `module` |
-| [`enum` и ветки `in`](docs/language/matching.md) | варианты с данными, `case`, образцы |
-| [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, вызовы с `!` |
-| [Ошибки](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
-| [Тесты](docs/language/tests.md) | `test`, `describe`, `let`, `assert` |
-| [Проект из нескольких файлов](docs/language/project.md) | `Spinfile`, какие имена видны |
+| [Basics](docs/language/basics.md) | variables, numbers, strings, conditions, loops |
+| [Functions, blocks and lambdas](docs/language/functions.md) | `def`, named arguments, `*parts`, `&block`, `->` |
+| [Classes, structs and modules](docs/language/objects.md) | `class`, `struct`, fields, inheritance, `lazy`, `module` |
+| [`enum` and `in` branches](docs/language/matching.md) | variants with data, `case`, patterns |
+| [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
+| [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
+| [Tests](docs/language/tests.md) | `test`, `describe`, `let`, `assert` |
+| [A project with several files](docs/language/project.md) | `Spinfile`, which names are visible |
 
-## Справочник
+## Reference
 
-Встроенные типы и их методы, по странице на тип: [весь список](docs/api/README.md).
+Built-in types and their methods, one page per type: [the full list](docs/api/README.md).
 
 [`Int`](docs/api/Int.md) ·
 [`Float`](docs/api/Float.md) ·
@@ -53,44 +53,44 @@ greet("Аня")
 [`Hash`](docs/api/Hash.md) ·
 [`Set`](docs/api/Set.md) ·
 [`Range`](docs/api/Range.md) ·
-[кортеж](docs/api/Tuple.md) ·
-[лямбда](docs/api/Lambda.md) ·
+[tuple](docs/api/Tuple.md) ·
+[lambda](docs/api/Lambda.md) ·
 [`Error`](docs/api/Error.md) ·
-[встроенные функции](docs/api/functions.md)
+[built-in functions](docs/api/functions.md)
 
-## Инструменты
+## Tools
 
-- [Команда `dzyga`](docs/cli.md): `run`, `run --watch`, `test`, `console`
-- [Расширение для VS Code](https://github.com/dzyga-lang/dzyga-vscode): подсветка, переходы к объявлению, запуск файла
+- [The `dzyga` command](docs/cli.md): `run`, `run --watch`, `test`, `console`
+- [VS Code extension](https://github.com/dzyga-lang/dzyga-vscode): highlighting, go to definition, running a file
 
-## Что нового
+## What's new
 
-- [Список изменений](CHANGELOG.md)
+- [Changelog](CHANGELOG.md)
 
-## Что готово
+## What works now
 
-| Этап | Что в нём | |
+| Stage | What it includes | |
 |---|---|---|
-| 1 | интерпретатор: функции, классы, модули, коллекции, `nil`, ошибки, тесты, проект, консоль | работает |
-| 2 | проверка типов до запуска, проба скорости на LLVM, потом LSP | ещё нет |
-| 3 | миксины, макросы, декораторы, `Json`, `Log` | ещё нет |
-| 4 | акторы и контракты | ещё нет |
-| 5 | машинный код для всего языка, пакеты `spin`, форматтер | ещё нет |
+| 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
+| 2 | type checking before running, a speed trial on LLVM, then the LSP | not yet |
+| 3 | mixins, macros, decorators, `Json`, `Log` | not yet |
+| 4 | actors and contracts | not yet |
+| 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
 
-На то, чего ещё нет, `dzyga` обычно отвечает «пока не умею …».
+If something does not exist yet, `dzyga` usually answers `not supported yet: …`.
 
-## Для разработчиков языка
+## For developers of the language
 
-- [dzyga](https://github.com/dzyga-lang/dzyga): компилятор
+- [dzyga](https://github.com/dzyga-lang/dzyga): the compiler
 
-## Как устроена эта документация
+## How this documentation works
 
-Страницы пишут в Markdown, `build.py` собирает из них сайт. После отправки в `main` его выкладывает GitHub Actions.
+The pages are written in Markdown, and `build.py` builds the site from them. After a push to `main`, GitHub Actions publishes it.
 
 ```bash
 pip install -r requirements.txt
-python3 build.py               # сайт в папке _site
-python3 check.py путь/к/dzyga  # запустить все примеры и проверить ссылки
+python3 build.py                # the site, in the _site directory
+python3 check.py path/to/dzyga  # run all the examples and check the links
 ```
 
-Новую страницу добавляют в `GROUPS` в `build.py`.
+A new page has to be added to `GROUPS` in `build.py`.

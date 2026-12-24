@@ -1,8 +1,8 @@
-# Тесты
+# Tests
 
-[Документация](../../README.md) · назад: [Ошибки](errors.md) · дальше: [Проект из нескольких файлов](project.md)
+[Documentation](../../README.md) · previous: [Errors](errors.md) · next: [A project with several files](project.md)
 
-Тесты пишут в любом файле `.dzg` и запускают командой [`dzyga test`](../cli.md#dzyga-test). `dzyga run` их проверяет, но не выполняет.
+Tests can be in any `.dzg` file and are run with [`dzyga test`](../cli.md#dzyga-test). `dzyga run` checks them but does not run them.
 
 ```ruby
 class Account
@@ -13,26 +13,26 @@ class Account
   end
 end
 
-test "новый счёт пустой" do
+test "a new account is empty" do
   assert Account.new.balance == 0
 end
 
 describe Account do
   let acc = Account.new(balance: 100)
 
-  it "пополняется" do
+  it "accepts a deposit" do
     acc.deposit(50)
     assert acc.balance == 150
   end
 
-  context "пустой" do
+  context "empty" do
     let acc = Account.new
 
     before do
       acc.deposit(1)
     end
 
-    it "считает с нуля" do
+    it "counts from zero" do
       assert acc.balance == 1
     end
   end
@@ -40,42 +40,42 @@ end
 ```
 
 ```text
-✓ новый счёт пустой
+✓ a new account is empty
 Account
-  ✓ пополняется
-  пустой
-    ✓ считает с нуля
+  ✓ accepts a deposit
+  empty
+    ✓ counts from zero
 
-Тестов: 3, все прошли
+Tests: 3, all passed
 ```
 
-| Запись | Что делает |
+| Code | What it does |
 |---|---|
-| `test "..." do` | один тест |
-| `describe`, `context` | группа, их можно вкладывать |
-| `it "..." do` | тест в группе |
-| `let acc = ...` | значение для тестов группы. Во вложенной группе его можно заменить |
-| `before do`, `after do` | код до и после каждого теста группы |
+| `test "..." do` | one test |
+| `describe`, `context` | a group, groups can be nested |
+| `it "..." do` | a test in a group |
+| `let acc = ...` | a value for the tests of the group. A nested group can replace it |
+| `before do`, `after do` | code before and after every test of the group |
 
-Каждый тест начинает с нуля и не видит изменений из других. Команды файла вне тестов не выполняются. Тест, который не закончился за 10 секунд, падает.
+Every test starts from scratch and does not see changes made by others. Commands of the file outside tests are not executed. A test that does not finish in 10 seconds fails.
 
 ## `assert`
 
-Если проверка не прошла, отчёт показывает обе стороны:
+If the check fails, the report shows both sides:
 
 ```text
-examples/tests.dzg:61:14: assert не прошёл
-  слева:  50
-  справа: 40
+examples/tests.dzg:61:14: assert failed
+  left:  50
+  right: 40
       assert acc.balance == 40
              ^^^^^^^^^^^^^^^^^
 ```
 
-`assert` работает и в обычной программе, там это `panic`.
+`assert` also works in an ordinary program, there it is a `panic`.
 
 ## `assert_raises`
 
-Проверяет, что блок бросил ошибку, и возвращает её:
+Checks that the block raised an error, and returns it:
 
 ```ruby
 error NotFound
@@ -90,4 +90,4 @@ e = assert_raises(NotFound) { try find(8) }
 e.id  # => 8
 ```
 
-Заглушек (`stub`), меток и своего времени на тест пока нет.
+There are no stubs (`stub`), tags or custom time limits for a test yet.

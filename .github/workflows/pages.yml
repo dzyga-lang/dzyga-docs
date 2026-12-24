@@ -1,4 +1,4 @@
-name: Сайт
+name: Site
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    # На бесплатном тарифе Pages работает только у публичного репозитория.
+    # On the free plan, Pages only works for public repositories.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:

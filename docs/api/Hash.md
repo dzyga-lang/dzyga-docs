@@ -1,104 +1,104 @@
 # `Hash`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Значения по ключам. Тип пишут как `Hash(String, Int)`. Порядок такой, в каком ключи добавляли. Передаётся по ссылке, пустому нужен тип.
+Values by key. The type is written as `Hash(String, Int)`. The keys stay in the order they were added. It is passed by reference, an empty one needs a type.
 
-**Методы:** [`delete`](#deletekey--v) · [`each`](#each--key-value----hash) · [`empty?`](#empty--bool) · [`key?`](#keykey--bool) · [`keys`](#keys--arrayk) · [`size`](#size--int) · [`values`](#values--arrayv)
+**Methods:** [`delete`](#deletekey--v) · [`each`](#each--key-value----hash) · [`empty?`](#empty--bool) · [`key?`](#keykey--bool) · [`keys`](#keys--arrayk) · [`size`](#size--int) · [`values`](#values--arrayv)
 
 ```ruby
-ages = {"Аня" => 30, "Борис" => 25}
+ages = {"Anya" => 30, "Boris" => 25}
 counts : Hash(String, Int) = {}
 counts  # => {}
 ```
 
-После `puts` фигурная скобка открыла бы блок, поэтому пишут `puts({"a" => 1})`.
+After `puts` a curly brace would open a block, so write `puts({"a" => 1})`.
 
-## Операторы
+## Operators
 
 ### `ages[key] → V?`
 
-Значение, а если ключа нет, `nil`.
+The value, or `nil` if there is no such key.
 
 ```ruby
-ages = {"Аня" => 30}
-ages["Аня"]        # => 30
-ages["Вера"]       # => nil
-ages["Вера"] ?? 0  # => 0
+ages = {"Anya" => 30}
+ages["Anya"]       # => 30
+ages["Vera"]       # => nil
+ages["Vera"] ?? 0  # => 0
 ```
 
 ### `ages[key] = x`
 
-Записывает значение. Новый ключ становится последним, старый остаётся на своём месте.
+Writes a value. A new key becomes the last one, an old key stays in its place.
 
 ```ruby
 counts : Hash(String, Int) = {}
-for word in ["да", "нет", "да"]
+for word in ["yes", "no", "yes"]
   counts[word] = (counts[word] ?? 0) + 1
 end
-counts  # => {"да" => 2, "нет" => 1}
+counts  # => {"yes" => 2, "no" => 1}
 ```
 
 ### `ages[key] ??= x`
 
-Записывает значение, только если там `nil`.
+Writes a value only if there is `nil`.
 
 ```ruby
-ages = {"Аня" => 30}
-ages["Аня"] ??= 1
-ages["Вера"] ??= 41
-ages  # => {"Аня" => 30, "Вера" => 41}
+ages = {"Anya" => 30}
+ages["Anya"] ??= 1
+ages["Vera"] ??= 41
+ages  # => {"Anya" => 30, "Vera" => 41}
 ```
 
 ### `a == b → Bool`
 
-Одинаковые ли ключи и значения.
+Whether the keys and values are the same.
 
 ```ruby
 {"a" => 1} == {"a" => 1}  # => true
 ```
 
-## Ключи
+## Keys
 
-Ключом может быть число, строка, символ, `Bool`, `nil`, диапазон, кортеж, вариант `enum`, структура, ошибка и объект класса. Массив, `Hash`, `Set` и лямбда не могут, в том числе внутри кортежа или структуры.
+A key can be a number, a string, a symbol, a `Bool`, `nil`, a range, a tuple, an `enum` variant, a struct, an error or an object of a class. An array, a `Hash`, a `Set` and a lambda cannot, not even inside a tuple or a struct.
 
 ```ruby
-points = {(0, 1) => "дом"}
-points[(0, 1)]  # => "дом"
+points = {(0, 1) => "house"}
+points[(0, 1)]  # => "house"
 
 bad = {[1] => "a"}  # panic: Array
 ```
 
-Если у своего типа есть `==`, вместе с ним пишут `def hash : Int`.
+If your own type has `==`, `def hash : Int` is written together with it.
 
-## Методы
+## Methods
 
 ### `delete(key) → V?`
 
-Убирает ключ и возвращает его значение, а если ключа нет, `nil`.
+Removes the key and returns its value, or `nil` if there is no such key.
 
 ```ruby
-ages = {"Аня" => 30}
-ages.delete("Аня")  # => 30
-ages.delete("Аня")  # => nil
+ages = {"Anya" => 30}
+ages.delete("Anya")  # => 30
+ages.delete("Anya")  # => nil
 ```
 
 ### `each { |key, value| ... } → Hash`
 
-Вызывает блок для каждой пары. То же через цикл: `for name, age in ages`. Размер во время обхода менять нельзя.
+Calls the block for every pair. The same with a loop: `for name, age in ages`. The size cannot be changed during the iteration.
 
 ```ruby
-{"Аня" => 30, "Борис" => 25}.each { |name, age| puts "#{name}: #{age}" }
+{"Anya" => 30, "Boris" => 25}.each { |name, age| puts "#{name}: #{age}" }
 ```
 
 ```text
-Аня: 30
-Борис: 25
+Anya: 30
+Boris: 25
 ```
 
 ### `empty? → Bool`
 
-`true`, если ключей нет.
+`true` if there are no keys.
 
 ```ruby
 {"a" => 1}.empty?  # => false
@@ -106,7 +106,7 @@ ages.delete("Аня")  # => nil
 
 ### `key?(key) → Bool`
 
-Есть ли ключ, даже если в нём `nil`.
+Whether the key is there, even if it holds `nil`.
 
 ```ruby
 {"a" => 1}.key?("a")  # => true
@@ -114,7 +114,7 @@ ages.delete("Аня")  # => nil
 
 ### `keys → Array(K)`
 
-Новый массив ключей.
+A new array of the keys.
 
 ```ruby
 {"a" => 1, "b" => 2}.keys  # => ["a", "b"]
@@ -122,7 +122,7 @@ ages.delete("Аня")  # => nil
 
 ### `size → Int`
 
-Сколько ключей.
+The number of keys.
 
 ```ruby
 {"a" => 1, "b" => 2}.size  # => 2
@@ -130,7 +130,7 @@ ages.delete("Аня")  # => nil
 
 ### `values → Array(V)`
 
-Новый массив значений.
+A new array of the values.
 
 ```ruby
 {"a" => 1, "b" => 2}.values  # => [1, 2]

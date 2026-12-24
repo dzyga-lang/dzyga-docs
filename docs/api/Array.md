@@ -1,10 +1,10 @@
 # `Array`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Массив: элементы по порядку, счёт с нуля. Тип пишут как `Array(Int)`. Массив передаётся по ссылке, пустому нужен тип.
+An array: elements in order, counted from zero. The type is written as `Array(Int)`. An array is passed by reference, an empty one needs a type.
 
-**Методы:** [`each`](#each--элемент----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`last`](#last--t) · [`map`](#map--элемент----array) · [`select`](#select--элемент----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--число)
+**Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`last`](#last--t) · [`map`](#map--element----array) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
 
 ```ruby
 numbers = [5, 2, 8]
@@ -12,11 +12,11 @@ empty : Array(Int) = []
 empty  # => []
 ```
 
-## Операторы
+## Operators
 
 ### `items[i] → T`
 
-Элемент с этим номером. Если его нет или индекс отрицательный, `panic`.
+The element with this index. If there is no such element or the index is negative, `panic`.
 
 ```ruby
 items = [5, 2, 8]
@@ -27,7 +27,7 @@ items[-1]  # panic: -1
 
 ### `items[from..to] → Array`
 
-Срез, новый массив. Конец может быть дальше последнего элемента, начало нет.
+A slice, a new array. The end can be past the last element, the start cannot.
 
 ```ruby
 items = [5, 2, 8, 1]
@@ -38,7 +38,7 @@ items[3..10]  # => [1]
 
 ### `items[i] = x`
 
-Заменяет элемент, который уже есть. Массив от этого не растёт.
+Replaces an element that already exists. The array does not grow.
 
 ```ruby
 items = [1, 2]
@@ -49,7 +49,7 @@ items[2] = 1  # panic: 2
 
 ### `items << x → Array`
 
-Добавляет элемент в конец и возвращает этот же массив.
+Adds an element to the end and returns the same array.
 
 ```ruby
 items = [1]
@@ -58,17 +58,17 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `a == b → Bool`
 
-Равны ли все элементы.
+Whether all elements are equal.
 
 ```ruby
 [1, 2] == [1, 2]  # => true
 ```
 
-## Методы
+## Methods
 
-### `each { |элемент| ... } → Array`
+### `each { |element| ... } → Array`
 
-Вызывает блок для каждого элемента и возвращает этот же массив. Размер массива во время обхода менять нельзя.
+Calls the block for every element and returns the same array. The size of the array cannot be changed during the iteration.
 
 ```ruby
 [1, 2].each { |n| puts n }
@@ -81,7 +81,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `empty? → Bool`
 
-`true`, если элементов нет.
+`true` if there are no elements.
 
 ```ruby
 [1].empty?  # => false
@@ -89,7 +89,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `first → T?`
 
-Первый элемент, у пустого массива `nil`.
+The first element, `nil` for an empty array.
 
 ```ruby
 [3, 4].first   # => 3
@@ -98,7 +98,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `include?(x) → Bool`
 
-Есть ли элемент, равный `x`.
+Whether there is an element equal to `x`.
 
 ```ruby
 [1, 2].include?(2)  # => true
@@ -106,24 +106,24 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `last → T?`
 
-Последний элемент, у пустого массива `nil`.
+The last element, `nil` for an empty array.
 
 ```ruby
 [3, 4].last  # => 4
 ```
 
-### `map { |элемент| ... } → Array`
+### `map { |element| ... } → Array`
 
-Новый массив из результатов блока.
+A new array of the block's results.
 
 ```ruby
 [1, 2].map { |n| n * 10 }  # => [10, 20]
-["Аня"].map(&:size)        # => [3]
+["Anya"].map(&:size)       # => [4]
 ```
 
-### `select { |элемент| ... } → Array`
+### `select { |element| ... } → Array`
 
-Новый массив из элементов, для которых блок вернул не `false` и не `nil`.
+A new array of the elements for which the block returned neither `false` nor `nil`.
 
 ```ruby
 [5, 2, 8].select { |n| n > 2 }  # => [5, 8]
@@ -131,7 +131,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `size → Int`
 
-Сколько элементов.
+The number of elements.
 
 ```ruby
 [5, 2, 8].size  # => 3
@@ -139,7 +139,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `sort → Array`
 
-Новый массив по возрастанию. Сортирует числа и строки, структуры со своим `<=>` пока нет.
+A new array in ascending order. It sorts numbers and strings, but not structs with their own `<=>` yet.
 
 ```ruby
 [3, 1, 2].sort  # => [1, 2, 3]
@@ -147,7 +147,7 @@ items << 2 << 3  # => [1, 2, 3]
 
 ### `sort_in_place → Array`
 
-Сортирует сам массив и возвращает его.
+Sorts the array itself and returns it.
 
 ```ruby
 items = [3, 1, 2]
@@ -155,9 +155,9 @@ items.sort_in_place
 items  # => [1, 2, 3]
 ```
 
-### `sum → число`
+### `sum → number`
 
-Сумма чисел, у пустого массива 0.
+The sum of the numbers, 0 for an empty array.
 
 ```ruby
 [1, 2, 3].sum  # => 6

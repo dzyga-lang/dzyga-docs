@@ -1,10 +1,10 @@
 # `Float`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Дробное число, 64 бита. Цифры нужны с обеих сторон точки: `0.5`, `2.0`. Целое число в коде само становится `Float` там, где написан этот тип.
+A number with a fractional part, 64 bits. Digits are needed on both sides of the point: `0.5`, `2.0`. An integer in the code becomes a `Float` by itself where this type is written.
 
-**Методы:** [`abs`](#abs--float) · [`floor`](#floor--int) · [`round`](#round--int) · [`to_i`](#to_i--int)
+**Methods:** [`abs`](#abs--float) · [`floor`](#floor--int) · [`round`](#round--int) · [`to_i`](#to_i--int)
 
 ```ruby
 speed : Float = 3
@@ -12,15 +12,15 @@ speed    # => 3.0
 7 / 2.0  # => 3.5
 ```
 
-Операторы те же, что у [`Int`](Int.md#операторы), кроме `+%`, `-%` и `*%`.
+The operators are the same as for [`Int`](Int.md#operators), except `+%`, `-%` and `*%`.
 
-## Методы
+## Methods
 
-`floor`, `round` и `to_i` вызывают `panic`, если результат не помещается в `Int`.
+`floor`, `round` and `to_i` cause a `panic` if the result does not fit in an `Int`.
 
 ### `abs → Float`
 
-Число без знака.
+The number without its sign.
 
 ```ruby
 -2.5.abs  # => 2.5
@@ -28,7 +28,7 @@ speed    # => 3.0
 
 ### `floor → Int`
 
-Округляет вниз.
+Rounds down.
 
 ```ruby
 2.7.floor   # => 2
@@ -37,7 +37,7 @@ speed    # => 3.0
 
 ### `round → Int`
 
-Округляет до ближайшего целого, половину от нуля.
+Rounds to the nearest integer, halves go away from zero.
 
 ```ruby
 2.5.round   # => 3
@@ -46,7 +46,7 @@ speed    # => 3.0
 
 ### `to_i → Int`
 
-Отбрасывает дробную часть.
+Drops the fractional part.
 
 ```ruby
 2.7.to_i   # => 2

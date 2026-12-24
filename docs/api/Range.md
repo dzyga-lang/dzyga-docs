@@ -1,31 +1,31 @@
 # `Range`
 
-[Справочник](README.md)
+[Reference](README.md)
 
-Диапазон целых чисел.
+A range of integers.
 
-**Методы:** [`each`](#each--число----range) · [`include?`](#includex--bool) · [`map`](#map--число----array) · [`select`](#select--число----array) · [`size`](#size--int) · [`sum`](#sum--int) · [`to_a`](#to_a--arrayint)
+**Methods:** [`each`](#each--number----range) · [`include?`](#includex--bool) · [`map`](#map--number----array) · [`select`](#select--number----array) · [`size`](#size--int) · [`sum`](#sum--int) · [`to_a`](#to_a--arrayint)
 
-| Запись | Что это |
+| Code | What it is |
 |---|---|
-| `1..5` | от 1 до 5 |
-| `1...5` | от 1 до 4 |
-| `1..` | от 1 без конца |
+| `1..5` | from 1 to 5 |
+| `1...5` | from 1 to 4 |
+| `1..` | from 1, with no end |
 
-Диапазон нужен в `for`, в [срезе массива](Array.md#операторы), в [ветке `in`](../language/matching.md#образцы) и как обычное значение:
+A range is used in `for`, in an [array slice](Array.md#operators), in an [`in` branch](../language/matching.md#patterns) and as an ordinary value:
 
 ```ruby
 week = 1..7
 week  # => 1..7
 ```
 
-## Методы
+## Methods
 
-У диапазона без конца `size`, `sum` и `to_a` вызывают `panic`, а `each`, `map` и `select` идут, пока их не прервут.
+For a range with no end `size`, `sum` and `to_a` cause a `panic`, while `each`, `map` and `select` go on until they are interrupted.
 
-### `each { |число| ... } → Range`
+### `each { |number| ... } → Range`
 
-Вызывает блок для каждого числа.
+Calls the block for every number.
 
 ```ruby
 (1..).each { |n| break n if n * n > 50 }  # => 8
@@ -33,7 +33,7 @@ week  # => 1..7
 
 ### `include?(x) → Bool`
 
-Лежит ли число между границами. Число может быть и `Float`.
+Whether the number lies between the bounds. The number can also be a `Float`.
 
 ```ruby
 (1..7).include?(7)     # => true
@@ -41,17 +41,17 @@ week  # => 1..7
 (1...3).include?(2.5)  # => true
 ```
 
-### `map { |число| ... } → Array`
+### `map { |number| ... } → Array`
 
-Массив из результатов блока.
+An array of the block's results.
 
 ```ruby
 (1...4).map { |n| n * n }  # => [1, 4, 9]
 ```
 
-### `select { |число| ... } → Array`
+### `select { |number| ... } → Array`
 
-Массив чисел, для которых блок вернул не `false` и не `nil`.
+An array of the numbers for which the block returned neither `false` nor `nil`.
 
 ```ruby
 (1..7).select { |n| n % 3 == 0 }  # => [3, 6]
@@ -59,7 +59,7 @@ week  # => 1..7
 
 ### `size → Int`
 
-Сколько чисел.
+How many numbers there are.
 
 ```ruby
 (1..7).size  # => 7
@@ -68,7 +68,7 @@ week  # => 1..7
 
 ### `sum → Int`
 
-Сумма чисел.
+The sum of the numbers.
 
 ```ruby
 (1..100).sum  # => 5050
@@ -76,7 +76,7 @@ week  # => 1..7
 
 ### `to_a → Array(Int)`
 
-Массив чисел.
+An array of the numbers.
 
 ```ruby
 (1..3).to_a  # => [1, 2, 3]

@@ -1,38 +1,38 @@
-# Справочник по типам
+# Type reference
 
-[Документация](../../README.md)
+[Documentation](../../README.md)
 
-| Тип | Что это | Пример |
+| Type | What it is | Example |
 |---|---|---|
-| [`Int`](Int.md) | целое число, 64 бита | `42` |
-| [`Float`](Float.md) | дробное число | `1.5` |
-| [`String`](String.md) | строка | `"текст"` |
-| `Bool` | да или нет | `true` |
-| `Symbol` | имя как значение | `:ok` |
-| [`Array(T)`](Array.md) | массив | `[1, 2]` |
-| [`Hash(K, V)`](Hash.md) | значения по ключам | `{"a" => 1}` |
-| [`Set(T)`](Set.md) | значения без повторов | `Set[1, 2]` |
-| [`Range`](Range.md) | диапазон целых | `1..5` |
-| [`(A, B)`](Tuple.md) | кортеж | `(1, "a")` |
-| [`A -> B`](Lambda.md) | лямбда | `->(x : Int) { x }` |
-| [`Error`](Error.md) | любая ошибка | `error NotFound` |
+| [`Int`](Int.md) | integer, 64 bits | `42` |
+| [`Float`](Float.md) | number with a fractional part | `1.5` |
+| [`String`](String.md) | string | `"text"` |
+| `Bool` | yes or no | `true` |
+| `Symbol` | a name as a value | `:ok` |
+| [`Array(T)`](Array.md) | array | `[1, 2]` |
+| [`Hash(K, V)`](Hash.md) | values by key | `{"a" => 1}` |
+| [`Set(T)`](Set.md) | values without repeats | `Set[1, 2]` |
+| [`Range`](Range.md) | range of integers | `1..5` |
+| [`(A, B)`](Tuple.md) | tuple | `(1, "a")` |
+| [`A -> B`](Lambda.md) | lambda | `->(x : Int) { x }` |
+| [`Error`](Error.md) | any error | `error NotFound` |
 
-`T?` значит «`T` или [`nil`](../language/nil.md)».
+`T?` means "`T` or [`nil`](../language/nil.md)".
 
-Функции без точки (`puts`, `gets`, `exit` и другие): [встроенные функции](functions.md).
+Functions called without a dot (`puts`, `gets`, `exit` and others): [built-in functions](functions.md).
 
-## Как читать страницы
+## How to read the pages
 
-`first → T?` значит, что метод `first` возвращает элемент или `nil`. `# =>` в примерах показывает значение, `# panic:` остановку программы.
+`first → T?` means that the method `first` returns an element or `nil`. In the examples `# =>` shows the value, `# panic:` shows that the program stops.
 
-Методов пока мало: в справочнике все, какие есть. Общих `Enumerable` и `Comparable` ещё нет.
+There are few methods yet: the reference lists all of them. The shared `Enumerable` and `Comparable` do not exist yet.
 
-## Что есть у всех
+## What every value has
 
-| Метод | Что делает |
+| Method | What it does |
 |---|---|
-| `to_s → String` | текст, такой же печатает `puts` |
-| `==`, `!=` | сравнение. Объекты классов без своего `==` равны, только если это один объект |
-| `hash → Int` | число для ключей `Hash` и `Set`. Только у того, что может быть [ключом](Hash.md#ключи) |
+| `to_s → String` | text, the same as `puts` prints |
+| `==`, `!=` | comparison. Objects of classes without their own `==` are equal only if they are the same object |
+| `hash → Int` | a number for the keys of `Hash` and `Set`. Only for values that can be a [key](Hash.md#keys) |
 
-У структур ещё есть [`with`](../language/objects.md#структуры).
+Structs also have [`with`](../language/objects.md#structs).
