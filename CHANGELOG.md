@@ -8,6 +8,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 - ⚠️ `Array`, `Hash`, `Set` and tuples are checked before the start: elements of one collection have one type, `[1, "a"]` and `x = {}` without a type are errors. `counts["a"] += 1` is an error too, because the value can be `nil`: write `counts["a"] = (counts["a"] ?? 0) + 1`
 - ⚠️ Blocks, lambdas and `let` are checked before the start: `&block` needs a type, and so does a parameter of a lambda if nothing around says it. `x = items.each { |n| break n }` is an error, because `each` can also return `items`
+- ⚠️ `in` branches must take all the values of their types, and a condition after `if` must change nothing. A forgotten value is an error with an example: `` `:failed(_)` has no branch ``. A branch that never runs gives a warning
 
 ### Language
 

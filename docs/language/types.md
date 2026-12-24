@@ -150,6 +150,18 @@ x = [1, 2].each { |n| break n }    # error: branches have different types: `Arra
 - `each` returns the collection itself, so a value after `break` must have the same type. This does not apply to `loop`, to `(1..).each` and to a call whose value nobody uses.
 - `let` in tests has the type of its value, and a `let` in an inner group must fit the outer one.
 
+## Branches
+
+Patterns must fit the type of the value, and the branches together must take all its values. [`enum` and `in` branches](matching.md#all-the-values) has the rules.
+
+```ruby
+n = 5
+case n
+  in "a" then 1
+  in _ then 2
+end                                # error: the branch has `String`, but the value here is `Int`
+```
+
 ## What is not checked yet
 
 The lists of errors in `raises`. A mistake there is a `panic` while the program runs.

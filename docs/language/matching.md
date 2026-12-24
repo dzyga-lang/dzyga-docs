@@ -42,7 +42,7 @@ next_step(Payment.paid(70), 100)  # => "30 short"
 next_step(Payment.paid(100), 100) # => "shipping"
 ```
 
-Branches are checked from top to bottom, the first one that matches runs, and `case` returns its value. If none matches, it is a `panic` for now. With type checking it will be an error before the program runs.
+Branches are checked from top to bottom, the first one that matches runs, and `case` returns its value. Together they must take [all the values](#all-the-values).
 
 ## Branches right in a `def`
 
@@ -89,5 +89,53 @@ end
 place(Point.new(x: 0, y: 5))  # => "on the axis, above"
 place(Point.new(x: 3, y: 5))  # => "off the axes"
 ```
+
+## All the values
+
+A forgotten value is an error before the program starts, and the message shows an example of it:
+
+```ruby
+enum Status
+  ok
+  error
+end
+
+def icon(status : Status) : String
+  in :ok then "+"
+end                                   # error: `:error` has no branch, add `in :error` or `in _`
+
+def size(n : Int) : String
+  in ..0   then "none"
+  in 1..99 then "some"
+  in 101.. then "many"
+end                                   # error: `100` has no branch, add `in 100` or `in _`
+```
+
+- Strings, symbols and `Float` need `in _` at the end, and so does a class: it can get a new subclass.
+- A branch with a condition does not count, because the condition can be false.
+- A branch that never runs gives a warning, the program starts.
+- After `in nil` the value in the branches below is not `nil` any more.
+
+## Conditions
+
+A condition after `if`, and everything it calls, must change nothing: no output, no writes to fields, no changes of somebody else's collection, no errors and no calls of lambdas.
+
+```ruby
+def check(n : Int) : Bool
+  puts "checking #{n}"
+  n > 1
+end
+
+case 5
+  in n if check(n) then 1
+  in _ then 2
+end                                   # error: the condition of a branch must change nothing, but `check` prints
+```
+
+A function in a condition can fill an array that it created itself. If the check has to do more, put an ordinary `if` inside the branch.
+
+In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value without a branch is a `panic`.
+
+## Not supported yet
 
 A branch cannot take apart an array (`in [a, b]`) or a tuple (`in (a, b)`) yet.

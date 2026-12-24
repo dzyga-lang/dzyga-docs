@@ -3,7 +3,8 @@
 
 - every ```ruby block is run;
 - `expression  # => value` and `puts x  # => text` are compared with the output;
-- `# panic: text` and `# error: text`: the line must fail with this text;
+- `# panic: text` and `# error: text`: the line must fail with this text, and after `end` it is
+  everything from the last line without an indent;
 - a ```text block right after ```ruby is the whole output of the program, or the report for tests;
 - links lead to existing files and headings.
 """
@@ -34,6 +35,8 @@ def check_block(place, code, output):
     for line in code.split("\n"):
         if match := FAILS.match(line):
             falls.append((lines[:], match[1], match[3]))
+            if match[1] == "end":
+                del lines[max(i for i, line in enumerate(lines) if line[:1].strip()):]
         elif match := VALUE.match(line):
             shown = match[1].startswith("puts ")
             expected.append(match[2] if shown else f"[{match[2]}]")
