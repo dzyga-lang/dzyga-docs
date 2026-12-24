@@ -82,7 +82,7 @@ The sum of the numbers.
 
 ### `to_a → Array(Int)`
 
-An array of the numbers.
+An array of the numbers. More than 100,000,000 numbers is a `panic`.
 
 ```ruby
 (1..3).to_a  # => [1, 2, 3]

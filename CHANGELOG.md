@@ -14,6 +14,10 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Language
 
+- Strings: `text[0]`, `text[1..3]`, `chars`, `split`, `include?`, `start_with?`, `end_with?`, `index`, `empty?`, `sub`, `gsub`, `ljust`, `rjust` and `upcase`. `items.join(", ")` makes a string from an array
+- Objects that refer to each other are printed as `A(b: B<A(...)>)` even if one of them has its own `to_s`
+- An array of more than 100,000,000 elements from a range is a `panic` at once and does not take all the memory
+- A typo in a variant in `case self.status` is found before the program runs
 - Bitwise operators `&`, `|`, `^`, `~`, `<<`, `>>` for `Int`, and `|=`, `<<=` and the like. Numbers `0b1010` and `0o17`
 - `first, *rest = items`, `[*a, *b]` and ranges with no beginning: `..5`
 - `raise` after `||`, `&&` and in `?:`
@@ -32,6 +36,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### ⚠️ Breaks old programs
 
+- Built-in methods do not take named arguments: `[1].include?(x: 1)` is a `panic`. The name used to be ignored
 - All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
 - A number with an extra zero at the start, like `010`, is an error
 - `items.map & f` with spaces on both sides is now a bitwise "and". Write `items.map &f`

@@ -4,7 +4,7 @@
 
 An array: elements in order, counted from zero. The type is written as `Array(Int)`. An array is passed by reference, an empty one needs a type.
 
-**Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`last`](#last--t) · [`map`](#map--element----array) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
+**Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`join`](#joinseparator--string) · [`last`](#last--t) · [`map`](#map--element----array) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
 
 ```ruby
 numbers = [5, 2, 8]
@@ -126,6 +126,17 @@ Whether there is an element equal to `x`.
 ```ruby
 [1, 2].include?(2)  # => true
 ```
+
+### `join(separator) → String`
+
+One string out of all the elements, with `separator` between them. The elements look the same as in `#{}`. Without an argument there is nothing between them.
+
+```ruby
+["a", "b"].join(", ")  # => "a, b"
+[1, 2.5].join          # => "12.5"
+```
+
+An array inside the array is a `panic`.
 
 ### `last → T?`
 
