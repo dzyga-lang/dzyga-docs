@@ -36,7 +36,18 @@ find!(2)                       # panic: find!
 
 `!` works with any function or method whose result can be `nil`: `[3, 4].first!`, `"42".to_i!`. You cannot declare your own name with `!`.
 
+The value after `??` must have the type of the left side: `count ?? "none"` is an error if `count` is `Int?`. For text write `count?.to_s ?? "none"`.
+
 ## Checking for `nil`
+
+A value of a type with `?` cannot be used as an ordinary one. The error is found before the program starts:
+
+```ruby
+line : String? = nil
+line.size  # error: `line` is `String?`, it can be `nil`
+```
+
+After a check the variable has the type without `?`. The check can be `if x`, `x != nil`, `x == nil` with an early exit, `while x`, and the same with `!`, `&&` and `||`:
 
 ```ruby
 def greet(name : String?) : String
@@ -56,4 +67,8 @@ describe("42".to_i)   # => "number 42"
 describe("abc".to_i)  # => "not a number"
 ```
 
+A new value changes the type again: after `x = nil` a check is needed once more. If a variable is changed in a loop or in a lambda, a check made before does not work there.
+
 A field may be changed after the check, so first put it into a variable: `city = user.city`, then `if city`.
+
+A variable cannot get its type from `nil` alone, write it: `x : Int? = nil`. A condition cannot be `Bool?`, write `flag == true`.

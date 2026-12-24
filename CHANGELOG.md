@@ -8,6 +8,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 - ⚠️ Types are checked before the program starts, in `dzyga run`, `dzyga test` and `dzyga console` too. A program with a wrong type no longer runs. To turn the check off for a file, make `# dynamic` its first line
 - ⚠️ Classes, `enum` and errors are checked before the start as well: a typo in a method, a wrong argument, a write to a closed field, a change of a copy, an object in a constant. If no branch of an `if` has the common type of all of them, write the type: `pet : Animal = ...`
+- ⚠️ Values that can be `nil` are checked before the start: `user.name` with `user : User?` is an error until you check `user`, write `?.`, `??` or `!`. After `if user` it is an ordinary `User`. `count ?? "none"` with `count : Int?`, `x = nil` without a type and `if flag` with `flag : Bool?` are errors too
 - `dzyga check`: finds errors without running anything and lists calls with `!`
 - `dzyga build`: compiles programs with numbers, structs, arrays, constants, functions and loops into machine code and checks their types. Needs `clang`
 - `dzyga console`: type code line by line and see the answer at once

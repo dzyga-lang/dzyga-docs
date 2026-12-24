@@ -76,8 +76,8 @@ The result of `&&` and `||` is always `Bool`. For a default value there is `??`:
 
 ```ruby
 name : String? = "Anya"
-name && name.size  # => true
-name ?? "guest"    # => "Anya"
+name && name.size > 3  # => true
+name ?? "guest"        # => "Anya"
 ```
 
 ## What is the same

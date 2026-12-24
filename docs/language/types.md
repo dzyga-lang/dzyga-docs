@@ -94,9 +94,11 @@ order.status = s  # error: write the type of the variable: `name : Status = ...`
 
 A change that would be lost is an error too: a field of a struct that a function returned, or of a struct in a constant.
 
+Values that can be `nil` are checked too, see [`nil`](nil.md#checking-for-nil).
+
 ## What is not checked yet
 
-Values that can be `nil`, `Hash`, `Set`, tuples, blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
+`Hash`, `Set`, tuples, blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
 
 ## Dynamic files
 
