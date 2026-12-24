@@ -7,6 +7,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 ### Tools
 
 - ⚠️ Types are checked before the program starts, in `dzyga run`, `dzyga test` and `dzyga console` too. A program with a wrong type no longer runs. To turn the check off for a file, make `# dynamic` its first line
+- ⚠️ Classes, `enum` and errors are checked before the start as well: a typo in a method, a wrong argument, a write to a closed field, a change of a copy, an object in a constant. If no branch of an `if` has the common type of all of them, write the type: `pet : Animal = ...`
 - `dzyga check`: finds errors without running anything and lists calls with `!`
 - `dzyga build`: compiles programs with numbers, structs, arrays, constants, functions and loops into machine code and checks their types. Needs `clang`
 - `dzyga console`: type code line by line and see the answer at once
@@ -32,6 +33,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - `p.x = f.call` and `p.move(f.call)` no longer lose the change if `f` replaces the struct in `p`. The same for fields, array elements and `Hash` values
 - Tests: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
 - `assert_raises` checks that a block raised an error, and returns it
+- `calc.first([1, 2])` with the parameter `Array(Float)` gets `[1.0, 2.0]`, the same as a call without a dot
 - `lazy` fields, `exit`, `ARGS`, `gets` and `dbg`
 - `*parts` in `def` and `*items` in a call, `|` and ranges in `in` branches, `rescue A, B`, `private` on its own line, `condition ? a : b`, `raise NotFound` without `new`
 - `&:name` instead of a block, a range as a value of type `Range`, slices `items[1..2]`

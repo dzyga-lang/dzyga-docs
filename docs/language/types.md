@@ -37,9 +37,66 @@ n = 3
 half = n           # error: `half` is `Float`, but the new value is `Int`
 ```
 
+## Your own types
+
+Names of classes, structs, `enum` and errors are types too. Fields, methods and arguments are looked up in the type on the left of the dot:
+
+```ruby
+class Animal
+  name : String
+end
+class Dog < Animal
+  def bark
+    puts "Woof"
+  end
+end
+class Cat < Animal
+end
+
+dog = Dog.new(name: "Rex")
+pet : Animal = dog  # a subclass fits where its parent is written
+puts dog.nmae       # error: `Dog` has no method `nmae`, maybe you meant `name`
+pet.bark            # error: `Animal` has no method `bark`, only `Dog` has `bark`
+dog.name = "Bob"    # error: field `name` of class `Dog` cannot be changed from outside
+Dog.new(name: 5)    # error: field `name`: expected `String`, but this is `Int`
+```
+
+Branches have one type, and it must be the type of one of them. `Dog` and `Cat` do not turn into `Animal` by themselves, write the type:
+
+```ruby
+class Animal
+end
+class Dog < Animal
+end
+class Cat < Animal
+end
+
+x = if 1 < 2 then Dog.new else Cat.new end  # error: branches have different types: `Dog` and `Cat`
+pet : Animal = if 1 < 2 then Dog.new else Cat.new end
+```
+
+A symbol becomes a variant only right in the code. A variable keeps the type `Symbol`:
+
+```ruby
+enum Status
+  open
+  closed
+end
+class Order
+  writable status : Status = :open
+end
+
+order = Order.new
+order.status = :closed
+s = :open
+order.status = s  # error: write the type of the variable: `name : Status = ...`
+```
+
+A change that would be lost is an error too: a field of a struct that a function returned, or of a struct in a constant.
+
 ## What is not checked yet
 
-Values that can be `nil`, objects of classes, `Hash`, `Set`, tuples, blocks and errors. A mistake there is a `panic` while the program runs.
+Values that can be `nil`, `Hash`, `Set`, tuples, blocks and the lists of errors in `raises`. A mistake there is a `panic` while the program runs.
 
 ## Dynamic files
 
