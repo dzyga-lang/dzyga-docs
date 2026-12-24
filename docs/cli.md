@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers and structs into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
@@ -57,7 +57,8 @@ This is the first part of the compiler. For now it understands:
 - `if`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
 - `puts` and `panic`, strings only right inside them;
 - `struct` with fields of these types and of other such structs: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
-- constants with numbers, `Bool` and structs, only in the file you run.
+- constants with numbers, `Bool` and structs, only in the file you run;
+- arrays of numbers, `Bool` and structs: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.
 
 For anything else the answer is `not supported yet`.
 
@@ -72,6 +73,36 @@ x : Float = 1 + 2
 Only code the program can reach is checked: an error in a function nobody calls is not shown.
 
 Changing a copy of a struct is also an error here: `make_point().x = 5`. In `dzyga run` it is a `panic`.
+
+### Arrays and `borrow`
+
+A parameter with an array says what the function does with it: `borrow` only reads, `borrow mut` also changes.
+
+```ruby
+def fill(items : borrow mut Array(Int), count : Int)
+  for n in 1..count
+    items << n * n
+  end
+end
+
+def largest(items : borrow Array(Int)) : Int
+  best = items[0]
+  for n in items
+    best = n if n > best
+  end
+  best
+end
+
+squares : Array(Int) = []
+fill(squares, 4)
+largest(squares)  # => 16
+```
+
+`dzyga build` checks that a function does not change an array it only reads, does not keep it, and does not get the same array twice if it changes it. `dzyga run` accepts `borrow` but does not check it yet.
+
+An array belongs to one variable, its memory is freed when the function ends. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function are not supported yet. Neither are `map`, `sum` and the other methods, slices and `==`.
+
+### Limits
 
 A function that calls itself can use up to 48 KB for its variables, all the others 16 MB together. If they need more, the program does not compile.
 
