@@ -17,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DZYGA = Path(sys.argv[1]).resolve()
 FAILS = re.compile(r"^(.*?)\s*# (panic|error): (.+)$")
-VALUE = re.compile(r"^(.*?)\s*# => (.*)$")
+# A line that starts with `#` is a comment, and `dzyga test` checks examples in it.
+VALUE = re.compile(r"^(?!\s*#)(.*?)\s*# => (.*)$")
 BLOCK = re.compile(r"^( *)```ruby\n(.*?)^ *```$(?:\n\n```text\n(.*?)^```$)?", re.M | re.S)
 problems = []
 
