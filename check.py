@@ -36,7 +36,11 @@ def check_block(place, code, output):
         if match := FAILS.match(line):
             falls.append((lines[:], match[1], match[3]))
             if match[1] == "end":
-                del lines[max(i for i, line in enumerate(lines) if line[:1].strip()):]
+                start = max(i for i, line in enumerate(lines) if line[:1].strip())
+                # Decorators above `def`.
+                while start and lines[start - 1].startswith("@"):
+                    start -= 1
+                del lines[start:]
         elif match := VALUE.match(line):
             shown = match[1].startswith("puts ")
             expected.append(match[2] if shown else f"[{match[2]}]")
