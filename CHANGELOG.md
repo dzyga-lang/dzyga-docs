@@ -16,7 +16,6 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 - [Settings](docs/language/config.md): `config App` with typed fields, `env("NAME", default: 5)`, `secret`, values `on :staging`, `.env` files, mixins with `prefix:`. All errors are shown before the program starts
 - [Environments](docs/language/config.md#environments): `DZYGA_ENV`, `Dzyga.env`, `environments` in the `Spinfile`. `ENV["NAME"]` reads any variable
-- ⚠️ `ENV` and `Dzyga` are now taken: your own `ENV` or `Dzyga` still hides them
 - ⚠️ `env(...)` as the value of a field in a mixin is always a variable of the system, even if the program has its own function `env`
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
 - [Falls of actors](docs/language/actors.md#when-an-actor-falls): `rescue` around a call of an actor gets `ActorDown` if the actor has stopped with a `panic`, and the actor starts again from its first state. `on_start` runs at each start. After the fourth fall in 5 seconds its owner falls too. Every fall is in the log
