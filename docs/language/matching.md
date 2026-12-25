@@ -139,3 +139,32 @@ In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value
 ## Not supported yet
 
 A branch cannot take apart an array (`in [a, b]`) or a tuple (`in (a, b)`) yet.
+
+## In a compiled program
+
+[`dzyga build`](../cli.md#dzyga-build) compiles everything on this page if the values can be kept without a heap: numbers, `Bool`, symbols, ranges, structs, tuples, other `enum`s and `T?` of these. It works the same as in `dzyga run`.
+
+```ruby
+enum Shape
+  circle(radius : Float)
+  square(side : Float)
+end
+
+def area(shape : Shape) : Float
+  in :circle(r) then 3.0 * r * r
+  in :square(s) then s * s
+end
+
+puts area(Shape.circle(2.0))   # => 12.0
+puts Shape.square(1.5)         # => square(side: 1.5)
+```
+
+`not supported yet`:
+
+- an `enum` that contains itself, also through a struct, a tuple or `T?`: `node(left : Tree, right : Tree)`;
+- strings, arrays, hashes and objects of classes in a variant or in a tuple, and a string or a class in a branch;
+- `to_s` and `hash` of these values, and printing a struct with its own `to_s` inside them;
+- `first, *rest = tuple`, unpacking an array;
+- `to_a`, `each` and other methods of a range, except `size`, `sum` and `include?`, and a slice of an array by a range.
+
+A value of an `enum` takes the place of the data of all its variants together.

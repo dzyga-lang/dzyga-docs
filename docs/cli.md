@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | puts every change into the running program or runs it again |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs, `enum`s and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga config`](#dzyga-config) | shows the settings of a program and where they are from |
@@ -82,14 +82,15 @@ This is the first part of the compiler. For now it understands:
 - `Int`, `Float` and `Bool` with all their operators, `to_f`, `to_i`, `floor`, `round` and `abs`;
 - functions, the type of every parameter must be written;
 - `if`, `unless`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
+- [`enum`, `case` and `in` branches](language/matching.md#in-a-compiled-program), tuples, symbols and ranges as values;
 - `puts` and `panic`, strings only right inside them;
-- `struct` with fields of these types, of other such structs and of their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
+- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
-- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for `Int`, `Float`, `Bool` and structs: `?.`, `??`, `??=`, checks and `!` after a call;
-- [`forall` and a `struct` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
+- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
+- [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
-- constants with numbers, `Bool`, structs, their `T?` and `nil`, only in the file you run;
-- arrays of numbers, `Bool`, structs and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.
+- constants with values of these types and `nil`, only in the file you run;
+- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.
 
 For anything else the answer is `not supported yet`.
 
