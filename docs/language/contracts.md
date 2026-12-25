@@ -33,7 +33,7 @@ A broken contract is a mistake in the code, so it is a `panic` and `rescue` does
 
 ## `requires` and `ensures`
 
-They go first in a `def`, each on its own line: `requires` before `ensures`. They work in functions, methods, `def self.` and [extensions](extensions.md), and stand outside [decorators](decorators.md): a call with a broken `requires` does not get to them.
+They go first in a `def`, each on its own line, in any order. They work in functions, methods, `def self.` and [extensions](extensions.md), and stand outside [decorators](decorators.md): a call with a broken `requires` does not get to them.
 
 `ensures` has two words of its own:
 
