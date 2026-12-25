@@ -205,4 +205,4 @@ Shop.format(50)                              # => "50 UAH"
 puts Shop::Item.new(name: "Tea", price: 120) # => Tea: 120 UAH
 ```
 
-Constants and types are taken with `::`, functions with a dot. A name is looked up from the inside out, so both `format` and `CURRENCY` are visible inside `Item`. A module cannot be mixed into a class yet: mixins will come at stage 3.
+Constants and types are taken with `::`, functions with a dot. A name is looked up from the inside out, so both `format` and `CURRENCY` are visible inside `Item`. A module cannot be mixed into a class: there are [mixins](mixins.md) for that.
