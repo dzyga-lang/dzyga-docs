@@ -31,6 +31,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [Shared tables](docs/language/shared-tables.md): `shared Sessions : Table(String, User)` is one table for all functions and actors. `Sessions[key]` gives a copy with the type `User?`, `Sessions[key] = user` writes a copy. There are also `size`, `empty?`, `key?`, `keys`, `values` and `delete`
 - [Your own `new`](docs/language/objects.md#your-own-new) in a class: `def self.new(...)` takes any parameters, and `super(...)` in it creates the object from its fields
 - [Contracts](docs/language/contracts.md): `requires` and `ensures` in a `def`, `invariant` in a class and an actor. A broken contract is a `panic`. A `requires` in a message stops only the caller, the actor works on
+- [`borrow` and `borrow mut` with a `struct`, a `Hash` and a `Set`](docs/language/types.md#structs-hashes-and-sets), not only with an array. A borrowed struct is not a copy: `move_right(points[1], 5)` changes the struct in the array. `dzyga build` cannot compile it yet
 - The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`
 
 ## 0.2.0, 2026-12-25

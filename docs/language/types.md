@@ -194,6 +194,32 @@ copy(a, a)                         # error: this call uses `a` twice and changes
 - The block of a call cannot use an array that this call changes: `fill(a) { a.size }` is an error.
 - Two names of one array are not noticed: after `b = a` the call `copy(a, b)` runs.
 
+### Structs, hashes and sets
+
+A `struct`, a `Hash` and a `Set` can be borrowed by the same rules. A borrowed struct is not a copy, so `borrow mut` changes it where it lies: in a variable, a field or an array of the caller:
+
+```ruby
+struct Point
+  x : Int = 0
+end
+
+def move_right(point : borrow mut Point, by : Int)
+  point.x += by
+end
+
+points = [Point.new, Point.new]
+move_right(points[1], 5)
+puts points                        # => [Point(x: 0), Point(x: 5)]
+move_right(Point.new, 5)           # error: it is a copy, the change would be lost
+```
+
+- `borrow mut` needs a struct that can change. The result of a function, a constant and a field that is closed for others are errors. `borrow` takes any struct.
+- `other = point` is an error for a borrowed struct. To keep a copy, write `other = point.with`. A field can be read as usual: `from = line.from`.
+- A struct and what it lies in count as one value: `join(line, line.from)` and `swap(points[0], points[1])` are errors if one of them is changed. `swap(line.from, line.to)` is fine.
+- A parameter without `borrow` gets a copy of a struct, so `add(point, point)` is fine if only the first one is `borrow mut`.
+- An object of a class and an `enum` cannot be borrowed yet, and neither can `Int`, `String` and other simple types.
+- For now `dzyga build` compiles `borrow` only with arrays.
+
 ## Dynamic files
 
 A file whose first line is `# dynamic` is not checked. There a wrong type is a `panic` when the program gets to it, and parameters need no types:

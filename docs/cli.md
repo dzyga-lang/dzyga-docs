@@ -122,6 +122,8 @@ A function cannot change an array it only reads, keep it, or get the same array 
 
 An array belongs to one variable, its memory is freed when the function ends. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function are not supported yet. Neither are `map`, `sum` and the other methods, slices and `==`.
 
+`borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
+
 ### Limits
 
 A function that calls itself can use up to 48 KB for its variables, all the others 16 MB together. If they need more, the program does not compile.
