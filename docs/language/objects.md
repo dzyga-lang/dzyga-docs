@@ -273,3 +273,29 @@ puts Shop::Item.new(name: "Tea", price: 120) # => Tea: 120 UAH
 ```
 
 Constants and types are taken with `::`, functions with a dot. A name is looked up from the inside out, so both `format` and `CURRENCY` are visible inside `Item`. A module cannot be mixed into a class: there are [mixins](mixins.md) for that.
+
+### From the top: `::Http`
+
+A name nearby hides the same name at the top of the program. `::` in front skips the names nearby:
+
+```ruby
+module Http
+  def get : String
+    "http"
+  end
+end
+
+module Billing
+  module Http
+    LIMIT = 5
+  end
+
+  def load : String
+    ::Http.get
+  end
+end
+
+Billing.load # => "http"
+```
+
+Without `::` this is an error, and it offers `::Http`. The same works everywhere a name can be written: `::Http::Client.new`, `x : ::Http::Client`, `class Mine < ::Http::Client`, `include ::Http::Named`, `rescue e : ::Http::Timeout`.
