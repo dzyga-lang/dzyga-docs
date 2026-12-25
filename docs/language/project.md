@@ -1,6 +1,6 @@
 # A project with several files
 
-[Documentation](../../README.md) · previous: [Tests](tests.md)
+[Documentation](../../README.md) · previous: [Tests](tests.md) · next: [Spins](spins.md)
 
 The project root is the directory with a `Spinfile`:
 
@@ -15,7 +15,7 @@ shop/
     item.dzg
 ```
 
-For now a `Spinfile` can only contain the language version and the list of [environments](config.md#environments):
+A `Spinfile` can contain the language version, the list of [environments](config.md#environments) and the [spins](spins.md) that the project needs:
 
 ```
 dzyga "0.1"
@@ -35,4 +35,4 @@ dzyga test           # tests of the whole project
 
 A complete project: [examples/project](https://github.com/dzyga-lang/dzyga/tree/main/examples/project).
 
-There are no packages yet.
+Code for several projects goes to a [spin](spins.md).

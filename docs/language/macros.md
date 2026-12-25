@@ -141,7 +141,7 @@ It works with `"""` too. `sql` and `html` are not in the language, declare them 
 
 ## Reading a file
 
-`File.read!` gives the text of a file in the project. The path goes from the folder with the `Spinfile`, without one from the folder of the program:
+`File.read!` gives the text of a file in the project, and in a [spin](spins.md) the text of a file in the spin. The path goes from the folder with the `Spinfile`, without one from the folder of the program:
 
 ```
 macro country_methods(path)

@@ -20,6 +20,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- [Spins](docs/language/spins.md): `spin "http", path: "../http"` in the `Spinfile` adds the module `Http` from another directory. A spin has all its code in one module and can need other spins, a program sees only the spins from its own `Spinfile`.
 - [`::Http`](docs/language/objects.md#from-the-top-http) looks a name up from the top of the program and skips the names nearby. An error about a name that is hidden by a nearer one offers it
 - [`unless`](docs/language/basics.md#conditions) is `if` with the opposite condition: `puts 1 unless ready`, with a body and `else`, on one line and after a pattern of `in`. After `return unless user` the variable `user` is not `nil`. ⚠️ The word is reserved now: a variable, a parameter, a field and a function of a file can no longer be called `unless`
 - ⚠️ [`gets`](docs/api/functions.md#gets--string-raises-inputerror) raises `InputError` if a line is not UTF-8 text or the input cannot be read. Before it was a `panic`, which cannot be caught. At the end of input it is still `nil`. An old program with `gets` does not start: write `try gets`, and in a function also `raises InputError`, or `gets rescue nil` if the reason does not matter. `gets!` and dynamic files need no changes
