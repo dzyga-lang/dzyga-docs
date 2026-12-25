@@ -14,6 +14,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
 - ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
 - `dzyga build` compiles [contracts](docs/language/contracts.md#in-a-compiled-program): `requires` and `ensures` of functions and of methods of a `struct`
+- `dzyga build` compiles [`T?` and `nil`](docs/language/nil.md#in-a-compiled-program) for numbers, `Bool` and structs: `?.`, `??`, `??=`, checks and `!` after a call
 
 ### Language
 
