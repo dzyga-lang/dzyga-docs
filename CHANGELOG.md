@@ -22,6 +22,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [`Enumerable`](docs/api/Enumerable.md): `reject`, `find`, `reduce`, `group_by`, `partition`, `sort_by` and other methods of arrays, `Set` and ranges. An own type gets them with `include Enumerable(Song)` and its own `each`
 - [Extensions](docs/language/extensions.md): `extend Int` adds methods to any type, `use TimeUnits` takes them from another file, `include` inside adds a mixin
 - [Decorators](docs/language/decorators.md): `@logged` above `def` wraps a method, `decorator` with `around do |call|` declares your own one
+- [`@memoized`](docs/language/decorators.md#memoized) remembers the result of a method for its arguments
 - [`Dynamic`](docs/language/types.md#dynamic) as a type and `.as(Int)` to say what the value is, `.to(Array(Int))` to check and copy a collection
 - [`send` and `respond_to?`](docs/language/types.md#calling-a-method-by-name) in dynamic files
 - ⚠️ `borrow` in a dynamic file is an error

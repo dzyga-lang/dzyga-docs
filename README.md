@@ -40,7 +40,7 @@ Welcome, Vera!
 | [`enum` and `in` branches](docs/language/matching.md) | variants with data, `case`, patterns |
 | [Mixins](docs/language/mixins.md) | `mixin`, `include`, `abstract def`, a mixin as a type |
 | [Extensions](docs/language/extensions.md) | `extend`, `use`, a mixin for another type |
-| [Decorators](docs/language/decorators.md) | `@logged`, `decorator`, `around` |
+| [Decorators](docs/language/decorators.md) | `@logged`, `decorator`, `around`, `@memoized` |
 | [Types in parentheses](docs/language/generics.md) | `class Stack(T)`, `forall`, what `T` can do |
 | [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
 | [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |

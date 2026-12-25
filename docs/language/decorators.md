@@ -132,6 +132,39 @@ open: 1
 
 The fields live in an object of a class, so such a decorator cannot stand above a function, `def self.` or a method of a struct. They are not seen in `puts page` and `==`.
 
+## `@memoized`
+
+A ready decorator: the result is remembered for each list of arguments and lives as long as the object.
+
+```ruby
+class Prices
+  base : Int
+
+  @memoized
+  def price_in(currency : String) : Int
+    puts "computing #{currency}"
+    base * currency.size
+  end
+end
+
+prices = Prices.new(base: 10)
+puts prices.price_in("UAH")
+puts prices.price_in("UAH")
+```
+
+```text
+computing UAH
+30
+30
+```
+
+- `nil` and `false` are remembered, an error is not: the next call runs the method again.
+- A change of a field does not reset anything.
+- Arguments are compared like keys of `Hash`, so an array cannot be a parameter.
+- It is only allowed on a method of a class with a type of the result, without `&block` and `*rest`.
+
+For one value without arguments there is [`lazy`](objects.md#fields).
+
 ## Not yet
 
-`decorator` inside a module. `dzyga build` does not compile fields of a decorator and `call.args`.
+`decorator` inside a module. `dzyga build` does not compile fields of a decorator, `call.args` and `@memoized`.
