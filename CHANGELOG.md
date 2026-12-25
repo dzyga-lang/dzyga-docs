@@ -7,6 +7,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 ### Tools
 
 - [`dzyga lsp`](docs/cli.md#dzyga-lsp), a language server: errors while you type, go to definition by types, types and comments on hover. The [VS Code extension](docs/install.md#editor) starts it by itself
+- [`dzyga fmt`](docs/cli.md#dzyga-fmt) writes the code of a project in one style, `dzyga fmt --check` only names the files that differ. The [style](docs/cli.md#style) is set in the `Spinfile`. Editors format files through `dzyga lsp`
 - [`dzyga config --env staging`](docs/cli.md#dzyga-config) shows the settings of a program, their variables and where each value is from. Secrets are hidden
 - [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) puts new bodies of methods into the running program: variables, objects and actors keep their state. After other changes the program runs again, as before
 - [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) also watches `.env` files

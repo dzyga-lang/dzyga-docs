@@ -15,7 +15,7 @@ shop/
     item.dzg
 ```
 
-A `Spinfile` can contain the language version, the list of [environments](config.md#environments) and the [spins](spins.md) that the project needs:
+A `Spinfile` can contain the language version, the list of [environments](config.md#environments), the [spins](spins.md) that the project needs and the [style of the code](../cli.md#style):
 
 ```
 dzyga "0.1"

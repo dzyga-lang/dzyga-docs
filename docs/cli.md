@@ -7,6 +7,7 @@
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs, `enum`s and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
+| [`dzyga fmt`](#dzyga-fmt) | writes the code in one style |
 | [`dzyga config`](#dzyga-config) | shows the settings of a program and where they are from |
 | [`dzyga doc`](#dzyga-doc) | shows the description of a name from the project |
 | [`dzyga doc --html`](#dzyga-doc---html) | makes a site about the whole project |
@@ -180,6 +181,61 @@ lib/shop.dzg:9: no Shop::Cart.totl
 - A method that replaces a described one from a parent or a mixin is fine without its own text
 - `[Cart.total]` in a comment is a link: it must name something open in the project. Links with an address in parentheses, code and names of built-in types are not checked
 
+## `dzyga fmt`
+
+```bash
+dzyga fmt                   # the whole project together with its Spinfile
+dzyga fmt main.dzg lib      # only these files and folders
+dzyga fmt --check           # change nothing, only name the files that would change
+```
+
+Writes the code again in one style and prints the names of the files that changed:
+
+```
+# before                      # after
+def total( prices )           def total(prices)
+sum=0                           sum = 0
+  prices.each{|p| sum+=p}       prices.each { |p| sum += p }
+sum                             sum
+end                           end
+```
+
+- Only indents, spaces and empty lines change. Line breaks stay where you put them, and so do comments and the text of strings
+- The code means the same. The command compares it before and after, and if there is any doubt, it leaves the file as it was and says so
+- Columns that you aligned with spaces, like `then` in branches or comments at the ends of lines, stay aligned
+- A file with an error in the syntax is not changed, the others are
+
+| Exit code | When |
+|---|---|
+| 0 | all files are in the style now |
+| 1 | a file could not be read, parsed or written. With `--check` also if some file would change |
+| 2 | the command itself is written wrong |
+
+### Style
+
+The style is in the `Spinfile` of the project. A file outside a project has the usual one:
+
+```
+format do
+  indent 4
+  hash_spaces true
+end
+```
+
+| Setting | Usual value | Values | What it does |
+|---|---|---|---|
+| `indent` | `2` | from 1 to 8 | spaces in one step of the indent |
+| `indent_branches` | `true` | `true`, `false` | `in` is one step deeper than its `case`. With `false` they are under each other |
+| `max_blank_lines` | `1` | from 1 to 8 | how many empty lines in a row stay |
+| `hash_spaces` | `false` | `true`, `false` | `{"a" => 1}`, and with `true` it is `{ "a" => 1 }` |
+| `align_columns` | `true` | `true`, `false` | aligned columns stay. With `false` one space is left, and two before a comment |
+
+A mistake in a setting is an error in the `Spinfile`, so other commands do not start either:
+
+```
+Spinfile:3:3: `format` has no setting `indnt`, maybe you meant `indent`
+```
+
 ## `dzyga config`
 
 ```bash
@@ -337,6 +393,7 @@ A [language server](https://microsoft.github.io/language-server-protocol/): an e
 - Errors and warnings of [`dzyga check`](#dzyga-check) while you type, for the text in the editor. In a [project](language/project.md) all its files are checked, a file without a `Spinfile` is checked alone
 - Go to definition by types: `user.name` leads to the field of `User`, also from a parent, a mixin or another file
 - Hover: the type of a variable, the header of a method, its errors and the comment above it
+- Formatting, the same as [`dzyga fmt`](#dzyga-fmt). The style is from the `Spinfile`, not from the settings of the editor
 
 While there is an error in the syntax, definitions and hover come from the last text without one. If the server does not know the answer, it gives nothing and does not guess.
 
