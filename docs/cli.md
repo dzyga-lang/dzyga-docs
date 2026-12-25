@@ -212,6 +212,7 @@ Makes a site about everything open in the project and prints the path to its fir
 - Next to a method there are its description, examples, errors, conditions from [contracts](language/contracts.md), the file and the line
 - Methods from [`extend Int`](language/extensions.md) are on the page `Int`
 - Descriptions are Markdown. `[Account.deposit]` becomes a link, tags are shown as text, a picture becomes a link to it
+- A name with square brackets, like `Money.[]`, does not become a link
 - Only addresses with `http`, `https` and `mailto` are links. A link to a file of the project stays text
 - Pages of removed types are deleted. Other files in the folder stay as they are, and if one of them has the name of a page, nothing is written
 - If a file of the project has an error, the site is not written, the exit code is 1
