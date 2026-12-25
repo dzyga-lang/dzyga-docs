@@ -7,6 +7,7 @@
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
+| [`dzyga doc`](#dzyga-doc) | shows the description of a name from the project |
 | [`dzyga expand file.dzg`](#dzyga-expand) | shows the code after macros |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
@@ -128,6 +129,50 @@ shop.dzg:12:9: first!
 shop.dzg:40:17: to_i!
 ```
 
+### `dzyga check --docs`
+
+```bash
+dzyga check --docs file.dzg   # remarks about one file
+dzyga check --docs            # about the whole project
+```
+
+Lists declarations without a comment above and names in square brackets that do not exist. The exit code is 1 if there is at least one line:
+
+```
+lib/shop.dzg:3: Shop::Cart has no description
+lib/shop.dzg:9: no Shop::Cart.totl
+```
+
+- Fields, enum variants, constants, `private` and `internal` do not need a description. `to_s`, `==`, `hash`, `<=>` and code from macros do not need it either
+- A method that replaces a described one from a parent or a mixin is fine without its own text
+- `[Cart.total]` in a comment is a link: it must name something open in the project. Links with an address in parentheses, code and names of built-in types are not checked
+
+## `dzyga doc`
+
+```bash
+dzyga doc Account.withdraw   # a method
+dzyga doc Account            # a type or a module with everything open in it
+dzyga doc LIMIT              # a constant, a function, a macro or a decorator
+```
+
+Prints the comment above the declaration. It works from any directory of the project and runs nothing:
+
+```
+Account.withdraw(sum : Int) : Int
+
+Takes money from the account.
+
+Errors:   NotEnoughMoney
+Example:  acc.withdraw(80)  # => 20
+File:     account.dzg:12
+```
+
+- Examples are the ones that [`dzyga test` runs](language/tests.md#examples-in-comments)
+- A method of a parent or a mixin is found too, `Admin.name` can show `User.name`
+- `private` is not shown. Write `internal` before `def`, `class`, `struct`, `module`, `mixin` or `enum` to hide something that is not `private`. It changes nothing in how the program works
+- An error in another file does not get in the way, it goes to the error stream
+- There are no descriptions of built-in types yet
+
 ## `dzyga expand`
 
 ```bash
@@ -165,5 +210,6 @@ dzyga 2> twice(4)
 - `*` in the prompt means that the input is not finished yet. Ctrl+D cancels it.
 - A function, class or constant can be declared again.
 - In a project directory all project names are visible, but the commands in its files are not executed.
+- `doc Account.withdraw` shows the same as [`dzyga doc`](#dzyga-doc). A comment entered right before a declaration becomes its description.
 - To leave: `exit`, Ctrl+D on an empty prompt, or Ctrl+C.
 - There are no arrow keys or history yet. You get them with `rlwrap` if it is installed: `rlwrap dzyga console`.

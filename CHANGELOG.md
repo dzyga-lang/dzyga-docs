@@ -14,6 +14,8 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ Calls into a [dynamic file](docs/language/types.md#calling-a-dynamic-file) are checked: they give `Dynamic` and need `try`. Values that go from a dynamic file to an ordinary one are checked while the program runs, a wrong one is a `panic`
 - ⚠️ [Arrays, `Hash` and `Set` remember the type of their elements](docs/language/types.md#collections-from-a-dynamic-file): a dynamic file cannot put a string into `Array(Int)`, and its own `[1, 2]` does not fit `Array(Int)` without `.to`
 - `dzyga build` compiles a project with dynamic files if the program never gets to them
+- [`dzyga doc Account.withdraw`](docs/cli.md#dzyga-doc) shows the comment above a declaration, `doc` in the console does the same. `internal` before `def`, `class` and others hides them there
+- [`dzyga check --docs`](docs/cli.md#dzyga-check---docs) lists declarations without a description and broken links in comments
 - [`dzyga expand file.dzg`](docs/cli.md#dzyga-expand) shows the code after macros
 - [`dzyga test --tag db --skip slow`](docs/cli.md#dzyga-test) chooses tests by tags
 - `dzyga run --watch` watches files that macros read
