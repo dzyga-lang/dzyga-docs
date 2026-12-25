@@ -6,6 +6,8 @@ Keeps every value once, in the order they were added. The type is written as `Se
 
 **Methods:** [`delete`](#deletex--bool) · [`each`](#each--value----set) · [`empty?`](#empty--bool) · [`include?`](#includex--bool) · [`size`](#size--int)
 
+`map`, `select`, `sort` and other methods are in [`Enumerable`](Enumerable.md). They give an array.
+
 ```ruby
 ids = Set[1, 2, 2]
 ids << 3
@@ -49,7 +51,7 @@ ids.delete(2)  # => false
 
 ### `each { |value| ... } → Set`
 
-Calls the block for every value. The same with a loop: `for id in ids`. `Set` has no `map` and `select` yet.
+Calls the block for every value. The same with a loop: `for id in ids`.
 
 ```ruby
 Set[3, 1].each { |id| puts id }

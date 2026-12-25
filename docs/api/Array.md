@@ -6,6 +6,8 @@ An array: elements in order, counted from zero. The type is written as `Array(In
 
 **Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`join`](#joinseparator--string) · [`last`](#last--t) · [`map`](#map--element----array) · [`max`](#max--t) · [`min`](#min--t) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
 
+`find`, `reduce`, `group_by`, `sort_by` and other methods are in [`Enumerable`](Enumerable.md).
+
 ```ruby
 numbers = [5, 2, 8]
 empty : Array(Int) = []
@@ -118,6 +120,8 @@ The first element, `nil` for an empty array.
 [3, 4].first   # => 3
 [3, 4].first!  # => 3
 ```
+
+`first(n)` gives an array of [the first `n` elements](Enumerable.md#firstn--array).
 
 ### `include?(x) → Bool`
 

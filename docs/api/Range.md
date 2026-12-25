@@ -6,6 +6,8 @@ A range of integers.
 
 **Methods:** [`each`](#each--number----range) · [`include?`](#includex--bool) · [`map`](#map--number----array) · [`select`](#select--number----array) · [`size`](#size--int) · [`sum`](#sum--int) · [`to_a`](#to_a--arrayint)
 
+`find`, `group_by`, `max` and other methods are in [`Enumerable`](Enumerable.md).
+
 | Code | What it is |
 |---|---|
 | `1..5` | from 1 to 5 |
@@ -26,7 +28,7 @@ At the start of a line and after an operator, a range with no beginning needs pa
 
 A range with no beginning only has `include?`, the other methods cause a `panic`.
 
-For a range with no end `size`, `sum` and `to_a` cause a `panic`, while `each`, `map` and `select` go on until they are interrupted.
+For a range with no end `size`, `sum`, `to_a`, `sort`, `max` and `min` cause a `panic`, while methods with a block go on until they are interrupted.
 
 ### `each { |number| ... } → Range`
 

@@ -13,6 +13,7 @@
 | [`Hash(K, V)`](Hash.md) | values by key | `{"a" => 1}` |
 | [`Set(T)`](Set.md) | values without repeats | `Set[1, 2]` |
 | [`Range`](Range.md) | range of integers | `1..5` |
+| [`Enumerable(T)`](Enumerable.md) | everything that has `each` | `include Enumerable(Song)` |
 | [`(A, B)`](Tuple.md) | tuple | `(1, "a")` |
 | [`A -> B`](Lambda.md) | lambda | `->(x : Int) { x }` |
 | [`Error`](Error.md) | any error | `error NotFound` |
@@ -25,7 +26,7 @@ Functions called without a dot (`puts`, `gets`, `exit` and others): [built-in fu
 
 `first → T?` means that the method `first` returns an element or `nil`. In the examples `# =>` shows the value, `# panic:` shows that the program stops.
 
-There are few methods yet: the reference lists all of them. The shared `Enumerable` and `Comparable` do not exist yet.
+There are few methods yet: the reference lists all of them. Methods that arrays, `Set` and ranges share are on the page [`Enumerable`](Enumerable.md).
 
 ## What every value has
 

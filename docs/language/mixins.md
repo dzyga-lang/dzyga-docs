@@ -144,4 +144,4 @@ A mixin can also have `to_s`, `==` with `hash` and other operators. Its `==` is 
 
 ## Not yet
 
-A mixin has no types in parentheses, `mixin Cache(T)`. `dzyga build` does not compile types with mixins.
+A mixin has no types in parentheses, `mixin Cache(T)`. Only the ready [`Enumerable(T)`](../api/Enumerable.md) has them: with `each` a type gets `map`, `find`, `group_by` and more. `dzyga build` does not compile types with mixins.
