@@ -72,11 +72,14 @@ dzyga run --watch file.dzg args
 ```bash
 dzyga build numbers.dzg          # makes ./numbers
 dzyga build -o fib numbers.dzg   # makes ./fib
+dzyga build --only-requires numbers.dzg   # without `ensures` and `invariant`
 ```
 
 Makes an executable file. It runs without `dzyga` and works the same as in `dzyga run`: the same output, the same `panic` and exit code.
 
 You need `clang` 15 or newer: `xcode-select --install` on macOS, the package `clang` on Linux. To use another one, write its path in `DZYGA_CLANG`.
+
+`--only-requires` is for code where checks cost too much: the program checks `requires`, but not `ensures` and `invariant`, see [Contracts](language/contracts.md#only-requires). Options go before the file name.
 
 This is the first part of the compiler. For now it understands:
 

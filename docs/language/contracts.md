@@ -187,6 +187,18 @@ Some functions cannot be called like this, and the report says why: `- contract 
 
 `dzyga build` does not compile objects of classes and actors, so `invariant` does not work there.
 
+### Only `requires`
+
+```bash
+dzyga build --only-requires file.dzg
+```
+
+This program checks `requires`, but not `ensures` and `invariant`. Their conditions and `old(...)` are not computed at all, so they cost nothing. The option works for the whole program, and only `dzyga build` has it.
+
+- A mistake that `ensures` would find goes unnoticed: the program goes on with a wrong result.
+- A mistake in the condition itself, like a wrong name or type, is still an error of the build.
+- Code in `ensures` that `dzyga build` cannot compile yet is not in the way.
+
 ## What is not there yet
 
-Contracts cannot be turned off. A [`stub`](tests.md) in a test replaces the method together with its contracts.
+`requires` cannot be turned off, and `dzyga run` and `dzyga test` always check everything. A [`stub`](tests.md) in a test replaces the method together with its contracts.
