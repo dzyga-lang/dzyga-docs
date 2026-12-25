@@ -367,7 +367,7 @@ Anya is ready
 
 ### The owner
 
-The owner of an actor is the actor whose code called `spawn`. For the code of a file, a test and the console it is the program. When the owner falls, all its actors stop for good, and if it starts again, it can create new ones in `on_start`. A call of a stopped actor is an `ActorDown` with the text `Cart has stopped`, without a `rescue` it is a `panic`.
+The owner of an actor is the actor whose code called `spawn`. For the code of a file, a test and the console it is the program, and also for an actor from [`Root.spawn`](#rootspawn). When the owner falls, all its actors stop for good, and if it starts again, it can create new ones in `on_start`. A call of a stopped actor is an `ActorDown` with the text `Cart has stopped`, without a `rescue` it is a `panic`.
 
 ### The limit
 
@@ -442,7 +442,7 @@ In tests and in the console of a project nobody runs the files, so it starts at 
 
 ### When it falls
 
-After a fall it starts again, as any actor. Its owner is the program, no matter who called it first, so after the fourth fall in 5 seconds the program stops.
+After a fall it starts again, as any actor. Its owner is the program, no matter who called it first, so after the fourth fall in 5 seconds the program stops. [`supervisor Root`](#rules-for-falls-supervisor) changes this limit.
 
 If it cannot start the first time, the program stops at once, and `rescue` does not catch this:
 
@@ -464,6 +464,144 @@ end    # panic: division by zero
 
 `main actor Ui` works the same way, but a program can have only one. It is meant for the interface, which has to work in the main thread. For now it runs in the same thread as all the other actors, and this is not the main thread of the process.
 
+## Rules for falls: `supervisor`
+
+`supervisor Root` says which actors the program needs and what happens when they fall. It stands directly in a file, and a program has only one:
+
+```ruby
+single actor Prices
+  usd : Int = 40
+
+  def on_start
+    puts "prices are ready"
+  end
+
+  def usd : Int
+    usd
+  end
+end
+
+single actor Shop
+  sold : Int = 0
+
+  def on_start
+    puts "the shop is open"
+  end
+
+  def sell(count : Int) : Int
+    self.sold += count
+    sold * Prices.usd
+  end
+
+  def average(people : Int) : Int
+    sold / people
+  end
+end
+
+supervisor Root
+  restart :rest
+  limit 3, within: 5.seconds
+
+  child Prices
+  child Shop
+end
+
+puts Shop.sell(2)
+puts (Shop.average(0) rescue 0)
+puts Shop.sell(1)
+```
+
+```text
+prices are ready
+the shop is open
+80
+the shop is open
+0
+40
+```
+
+- `child Metrics` is for a `single actor` or a `main actor`. It starts on the line of the supervisor and not on its own, in the order of the lines. If the supervisor is in another file of the project, its actors start before the first command.
+- An actor that was called earlier starts at that call. In tests and in the console of a project only the one that is needed starts.
+- If one of them cannot start the first time, the program stops.
+
+### Who starts again: `restart`
+
+| Line | Who starts again after a fall |
+|---|---|
+| `restart :one` | only the fallen actor. The same without this line |
+| `restart :all` | all actors from `child` and `pool` |
+| `restart :rest` | the fallen one and those on the lines below it |
+
+The others stop at once, together with the actors they own, and start again when the fall is caught, in the order of the lines. Their state is new too. They have not fallen, so the log says nothing about them and `limit` does not count this. If one of them was waiting for the answer of the fallen actor, it falls too, and a `rescue` inside it does not help.
+
+Actors that are not written in `child` and `pool` are not touched.
+
+### How many times: `limit`
+
+`limit 1, within: 60.seconds` allows one new start in 60 seconds. Without this line it is three in 5 seconds. When an actor falls more often, the program stops, even if each fall was caught. `limit 0, within: 5.seconds` stops it at the first fall.
+
+It works for `child`, for each actor of a `pool`, for every `single actor` and for `Root.spawn`. Actors that your code starts with `Account.spawn` keep three in 5 seconds.
+
+### Several equal actors: `pool`
+
+`pool Mailer, size: 4` keeps four actors `Mailer`, and a call by the name goes to a free one:
+
+```ruby
+actor Mailer
+  sent : Int = 0
+
+  def send : Int
+    self.sent += 1
+  end
+end
+
+supervisor Root
+  pool Mailer, size: 2
+end
+
+letters = (1..4).map { |i| Mailer.async.send }
+puts letters.map { |letter| letter.await }    # => [1, 1, 2, 2]
+```
+
+- An actor is free if it has not fallen and is not in the middle of a message. The one with the shortest queue answers. If all of them wait for this very call, it is a `panic`, like a call of a busy actor.
+- Each one has its own state. **For now everything runs in one thread, so a `pool` does not make a program faster.** It helps when one of its actors is busy or has fallen. Do not rely on which one answers: this will change with threads.
+- It is an ordinary `actor` where every field has a default value or `lazy`, without `def self.`.
+- `m = Mailer` is an error, because the name is not one actor. `Mailer.spawn` starts one more that is not in the pool.
+
+### `Root.spawn`
+
+`Root.spawn(Account, balance: 100)` is the same as `Account.spawn(balance: 100)`, but the actor does not stop together with the one who started it. It works without a `supervisor` in the program too:
+
+```ruby
+actor Cart
+  count : Int = 0
+
+  def add : Int
+    self.count += 1
+  end
+end
+
+actor Shop
+  def cart : Cart
+    Root.spawn(Cart)
+  end
+
+  def fail : Int
+    1 / 0
+  end
+end
+
+shop = Shop.spawn
+cart = shop.cart
+cart.add
+shop.fail rescue 0
+puts cart.add    # => 2
+```
+
+If it falls too many times, only this actor stops, and the program works on. The last record in the log says `will not start again`.
+
+If the program has its own `class Root` or `module Root`, `Root.spawn` is its method.
+
 ## What is not there yet
 
-For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
+For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. A `supervisor` can only be `Root`. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
