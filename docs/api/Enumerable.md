@@ -4,9 +4,9 @@
 
 Methods of everything that goes over its elements. [`Array`](Array.md), [`Set`](Set.md) and [`Range`](Range.md) have them from the start, and an [own type](#own-types) gets them with `include Enumerable(T)`. [`Hash`](Hash.md) does not have them: its `each` gives two values.
 
-**Methods:** [`all?`](#all--element----bool) · [`any?`](#any--element----bool) · [`count`](#count--element----int) · [`each_slice`](#each_slicen--part----self) · [`each_with_index`](#each_with_index--element-index----self) · [`find`](#find--element----t) · [`first`](#first--t) · [`flat_map`](#flat_map--element----array) · [`group_by`](#group_by--element----hash) · [`include?`](#includex--bool) · [`map`](#map--element----array) · [`max`](#max--t) · [`max_by`](#max_by--element----t) · [`min`](#min--t) · [`min_by`](#min_by--element----t) · [`none?`](#none--element----bool) · [`partition`](#partition--element----array-array) · [`reduce`](#reducestart--result-element----result) · [`reject`](#reject--element----array) · [`select`](#select--element----array) · [`sort`](#sort--array) · [`sort_by`](#sort_by--element----array) · [`sum`](#sum--number) · [`to_a`](#to_a--array)
+**Methods:** [`all?`](#all--element----bool) · [`any?`](#any--element----bool) · [`count`](#count--element----int) · [`each_slice`](#each_slicen--part----self) · [`each_with_index`](#each_with_index--element-index----self) · [`find`](#find--element----t) · [`first`](#first--t) · [`flat_map`](#flat_map--element----array) · [`group_by`](#group_by--element----hash) · [`include?`](#includex--bool) · [`map`](#map--element----array) · [`max`](#max--t) · [`max_by`](#max_by--element----t) · [`min`](#min--t) · [`min_by`](#min_by--element----t) · [`none?`](#none--element----bool) · [`parallel_map`](#parallel_maplimit-n--element----array) · [`partition`](#partition--element----array-array) · [`reduce`](#reducestart--result-element----result) · [`reject`](#reject--element----array) · [`select`](#select--element----array) · [`sort`](#sort--array) · [`sort_by`](#sort_by--element----array) · [`sum`](#sum--number) · [`to_a`](#to_a--array)
 
-A method that collects elements gives an array, for a `Set` too. A block can use `next`, `break` and `return`, and instead of a block there can be `&:name`. If the block can raise an error, `try` goes before the call.
+A method that collects elements gives an array, for a `Set` too. A block can use `next`, `break` and `return`, and instead of a block there can be `&:name`. Only [`parallel_map`](#parallel_maplimit-n--element----array) has stricter rules for its block. If the block can raise an error, `try` goes before the call.
 
 ## Own types
 
@@ -223,6 +223,58 @@ Whether the block does not say "yes" for any element.
 
 ```ruby
 [1, 2].none? { |n| n > 2 }  # => true
+```
+
+### `parallel_map(limit: n) { |element| ... } → Array`
+
+An array of the block's results in the order of the elements, like `map`. It is made to work with several elements at once, no more than `limit`. `limit` is obligatory, less than 1 is a `panic`.
+
+**For now the blocks run one after another, so it is not faster than `map`.** The rules below already work, and a program will not have to change when real parallel work appears. Do not rely on the order in which different elements print something or call actors: only the order of the results is promised.
+
+```ruby
+error NotFound
+  url : String
+end
+
+PAGES = {"/" => "Welcome", "/about" => "About us"}
+
+def download(url : String) : String raises NotFound
+  PAGES[url] ?? raise NotFound.new(url: url)
+end
+
+urls = ["/about", "/"]
+(try urls.parallel_map(limit: 10) { |url| try download(url) })                # => ["About us", "Welcome"]
+["/", "/shop"].parallel_map(limit: 10) { |url| download(url) rescue "none" }  # => ["Welcome", "none"]
+```
+
+The first error stops everything: new blocks do not start, the ready results are lost, and the error goes to the `try` or `rescue` of the call.
+
+Every call of the block gets its own copies of the element and of everything outside that it reads. Changes stay in the copy:
+
+```ruby
+rows = [[3, 1], [2]]
+sizes = rows.parallel_map(limit: 2) do |row|
+  row << 0
+  row.size
+end
+sizes  # => [3, 2]
+rows   # => [[3, 1], [2]]
+```
+
+- The block cannot change an outer variable, with `<<` and `[]=` too. Return a value and put the results together after the call.
+- `break` and `return` do not work in the block. `next` ends the work with one element.
+- Copies take time. If the block needs one field of a large object, put it into a variable before the call.
+- An [actor](../language/actors.md) is not copied: all the blocks call the same one. In a method of an actor the block cannot use `self`, fields and own methods, so put a field into a variable first. The actor takes no messages until the blocks end.
+- `&f` with a lambda works by the same rules, but they are checked when the program gets to the call, and a broken one is a `panic`. The same is true for a [dynamic file](../language/types.md#dynamic).
+- A range without an end is a `panic`.
+
+```ruby
+total = 0
+[1, 2].parallel_map(limit: 2) { |n| total += n }  # error: it cannot change `total` outside of it
+```
+
+```ruby
+[1, 2].parallel_map(limit: 2) { |n| n * 2 }.sum  # => 6
 ```
 
 ### `partition { |element| ... } → (Array, Array)`

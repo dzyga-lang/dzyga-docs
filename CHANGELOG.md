@@ -14,6 +14,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
 - [Falls of actors](docs/language/actors.md#when-an-actor-falls): `rescue` around a call of an actor gets `ActorDown` if the actor has stopped with a `panic`, and the actor starts again from its first state. `on_start` runs at each start. After the fourth fall in 5 seconds its owner falls too. Every fall is in the log
+- [`urls.parallel_map(limit: 10) { |url| try download(url) }`](docs/api/Enumerable.md#parallel_maplimit-n--element----array): `map` for parallel work. The order is kept, the first error stops the rest, the block works with copies and cannot change outer variables. For now the blocks run one after another, so it is not faster yet
 - [Your own `new`](docs/language/objects.md#your-own-new) in a class: `def self.new(...)` takes any parameters, and `super(...)` in it creates the object from its fields
 - [Contracts](docs/language/contracts.md): `requires` and `ensures` in a `def`, `invariant` in a class and an actor. A broken contract is a `panic`. A `requires` in a message stops only the caller, the actor works on
 - The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`

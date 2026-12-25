@@ -235,4 +235,4 @@ calc.div(0) rescue 0    # panic: `Calc` has fallen 4 times in 5 seconds
 
 ## What is not there yet
 
-For now the caller always waits, so actors do not work at the same time. There is no `async`, no timeouts, no `supervisor` with its own limit, no `single actor` and `main actor`. `on_stop` and `include` in an actor, `extend` and `factory` for it answer `not supported yet`, and `dzyga build` does not compile actors.
+For now the caller always waits, so actors do not work at the same time. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `async`, no timeouts, no `supervisor` with its own limit, no `single actor` and `main actor`. `on_stop` and `include` in an actor, `extend` and `factory` for it answer `not supported yet`, and `dzyga build` does not compile actors.
