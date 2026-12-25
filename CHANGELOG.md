@@ -7,6 +7,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 ### Language
 
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
+- [Contracts](docs/language/contracts.md): `requires` and `ensures` in a `def`, `invariant` in a class and an actor. A broken contract is a `panic`. A `requires` in a message stops only the caller, the actor works on
 
 ## 0.2.0, 2026-12-25
 
