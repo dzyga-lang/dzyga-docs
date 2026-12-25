@@ -21,6 +21,8 @@ For now a `Spinfile` can only contain the language version:
 dzyga "0.1"
 ```
 
+This is the version of the language, not of the command: `dzyga` 0.2.0 also needs `"0.1"` here.
+
 ```bash
 dzyga run main.dzg   # run
 dzyga test           # tests of the whole project

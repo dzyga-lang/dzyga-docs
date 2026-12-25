@@ -1,8 +1,10 @@
 # Changelog
 
-Newest first. There are no released versions yet, so the changes are grouped by date. ⚠️ marks changes that may stop an old program from starting or make it work differently.
+Newest first. ⚠️ marks changes that may stop an old program from starting or make it work differently. How to update: [Installation](docs/install.md#update).
 
-## 2026-12-25
+## 0.2.0, 2026-12-25
+
+The language version in a `Spinfile` is still `dzyga "0.1"`: it is not the version of the command.
 
 ### Tools
 
@@ -20,6 +22,11 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [`dzyga expand file.dzg`](docs/cli.md#dzyga-expand) shows the code after macros
 - [`dzyga test --tag db --skip slow`](docs/cli.md#dzyga-test) chooses tests by tags
 - `dzyga run --watch` watches files that macros read
+- ⚠️ Types are checked before the program starts, in `dzyga run`, `dzyga test` and `dzyga console` too. A program with a wrong type no longer runs. To turn the check off for a file, make `# dynamic` its first line
+- ⚠️ Classes, `enum` and errors are checked before the start as well: a typo in a method, a wrong argument, a write to a closed field, a change of a copy, an object in a constant. If no branch of an `if` has the common type of all of them, write the type: `pet : Animal = ...`
+- ⚠️ Values that can be `nil` are checked before the start: `user.name` with `user : User?` is an error until you check `user`, write `?.`, `??` or `!`. After `if user` it is an ordinary `User`. `count ?? "none"` with `count : Int?`, `x = nil` without a type and `if flag` with `flag : Bool?` are errors too
+- `dzyga check`: finds errors without running anything and lists calls with `!`
+- `dzyga build`: compiles programs with numbers, structs, arrays, constants, functions and loops into machine code and checks their types. Needs `clang`
 
 ### Language
 
@@ -46,23 +53,6 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ `prices << 3`, `car.prices[0] = 3` and `prices["a"] = 3` store `3.0` if the elements are `Float`, no matter how the code gets to the collection. In a dynamic file the number stays whole
 - ⚠️ A lambda `Int -> Int` that got into a place with the type `Int -> nil` gives `nil` there
 - ⚠️ `sum` of an empty `Array(Float)` is `0.0`
-
-## 2026-12-24
-
-### Tools
-
-- ⚠️ Types are checked before the program starts, in `dzyga run`, `dzyga test` and `dzyga console` too. A program with a wrong type no longer runs. To turn the check off for a file, make `# dynamic` its first line
-- ⚠️ Classes, `enum` and errors are checked before the start as well: a typo in a method, a wrong argument, a write to a closed field, a change of a copy, an object in a constant. If no branch of an `if` has the common type of all of them, write the type: `pet : Animal = ...`
-- ⚠️ Values that can be `nil` are checked before the start: `user.name` with `user : User?` is an error until you check `user`, write `?.`, `??` or `!`. After `if user` it is an ordinary `User`. `count ?? "none"` with `count : Int?`, `x = nil` without a type and `if flag` with `flag : Bool?` are errors too
-- `dzyga check`: finds errors without running anything and lists calls with `!`
-- `dzyga build`: compiles programs with numbers, structs, arrays, constants, functions and loops into machine code and checks their types. Needs `clang`
-- `dzyga console`: type code line by line and see the answer at once
-- `dzyga run --watch`: runs the program again after every change
-- `dzyga test`: runs tests in parallel and prints a report
-- Projects with several files and a `Spinfile`. `dzyga test` without a file runs the tests of the whole project
-
-### Language
-
 - ⚠️ A function with `?` at the end of its name must return `Bool`
 - ⚠️ A type name with a typo is an error: `Strng` suggests `String`
 - Strings: `text[0]`, `text[1..3]`, `chars`, `split`, `include?`, `start_with?`, `end_with?`, `index`, `empty?`, `sub`, `gsub`, `ljust`, `rjust` and `upcase`. `items.join(", ")` makes a string from an array
@@ -70,16 +60,36 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - Objects that refer to each other are printed as `A(b: B<A(...)>)` even if one of them has its own `to_s`
 - An array of more than 100,000,000 elements from a range is a `panic` at once and does not take all the memory
 - A typo in a variant in `case self.status` is found before the program runs
+- `borrow` and `borrow mut` in the type of an array parameter: `items : borrow Array(Int)`.
+- If a variable has the type `Array(Float)`, `prices << 3` and `prices[0] = 3` store `3.0`
+- `p.x = f.call` and `p.move(f.call)` no longer lose the change if `f` replaces the struct in `p`. The same for fields, array elements and `Hash` values
+- `calc.first([1, 2])` with the parameter `Array(Float)` gets `[1.0, 2.0]`, the same as a call without a dot
+
+### ⚠️ Breaks old programs
+
+- A line of only spaces inside `"""` keeps the spaces after the common indentation. They used to be removed
+- Built-in methods do not take named arguments: `[1].include?(x: 1)` is a `panic`. The name used to be ignored
+- All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
+
+## 0.1.0, 2026-12-24
+
+The first version with prebuilt binaries.
+
+### Tools
+
+- `dzyga console`: type code line by line and see the answer at once
+- `dzyga run --watch`: runs the program again after every change
+- `dzyga test`: runs tests in parallel and prints a report
+- Projects with several files and a `Spinfile`. `dzyga test` without a file runs the tests of the whole project
+
+### Language
+
 - Bitwise operators `&`, `|`, `^`, `~`, `<<`, `>>` for `Int`, and `|=`, `<<=` and the like. Numbers `0b1010` and `0o17`
 - `first, *rest = items`, `[*a, *b]` and ranges with no beginning: `..5`
 - `raise` after `||`, `&&` and in `?:`
 - For `unless`, `until`, `and`, `or`, `not`, `yield`, `ensure` and `when` the error says what to write instead
-- `borrow` and `borrow mut` in the type of an array parameter: `items : borrow Array(Int)`. Checked by `dzyga build`
-- If a variable has the type `Array(Float)`, `prices << 3` and `prices[0] = 3` store `3.0`
-- `p.x = f.call` and `p.move(f.call)` no longer lose the change if `f` replaces the struct in `p`. The same for fields, array elements and `Hash` values
 - Tests: `test`, `describe`, `context`, `it`, `let`, `before`, `after`, `assert`
 - `assert_raises` checks that a block raised an error, and returns it
-- `calc.first([1, 2])` with the parameter `Array(Float)` gets `[1.0, 2.0]`, the same as a call without a dot
 - `lazy` fields, `exit`, `ARGS`, `gets` and `dbg`
 - `*parts` in `def` and `*items` in a call, `|` and ranges in `in` branches, `rescue A, B`, `private` on its own line, `condition ? a : b`, `raise NotFound` without `new`
 - `&:name` instead of a block, a range as a value of type `Range`, slices `items[1..2]`
@@ -89,9 +99,6 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### ⚠️ Breaks old programs
 
-- A line of only spaces inside `"""` keeps the spaces after the common indentation. They used to be removed
-- Built-in methods do not take named arguments: `[1].include?(x: 1)` is a `panic`. The name used to be ignored
-- All `dzyga` messages, warnings, test reports and help are now in English. Update scripts that parse the output, and update the VS Code extension together with `dzyga`
 - A number with an extra zero at the start, like `010`, is an error
 - `items.map & f` with spaces on both sides is now a bitwise "and". Write `items.map &f`
 - Your own functions `unless` and `until` need parentheses when called with an argument

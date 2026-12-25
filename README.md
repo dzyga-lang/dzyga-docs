@@ -17,7 +17,7 @@ Welcome, Boris!
 Welcome, Vera!
 ```
 
-> The language is at an early stage, there are no released versions yet. Programs are run by an interpreter, only programs with numbers, structs and arrays can be [compiled](docs/cli.md#dzyga-build). [Types](docs/language/types.md) are checked before the run, but not everywhere yet. More: [what works now](#what-works-now).
+> The language is at an early stage, the latest version is [0.2.0](CHANGELOG.md). Programs are run by an interpreter, only programs with numbers, structs and arrays can be [compiled](docs/cli.md#dzyga-build). [Types](docs/language/types.md) are checked before the run, but not everywhere yet. More: [what works now](#what-works-now).
 
 ## Installation
 
@@ -68,7 +68,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 
 ## Tools
 
-- [The `dzyga` command](docs/cli.md): `run`, `run --watch`, `test`, `console`
+- [The `dzyga` command](docs/cli.md): `run`, `build`, `test`, `check`, `doc`, `expand`, `console`
 - [VS Code extension](https://github.com/dzyga-lang/dzyga-vscode): highlighting, go to definition, running a file
 
 ## What's new
@@ -80,7 +80,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 | Stage | What it includes | |
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
-| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers, structs and arrays, types of numbers, strings, structs and arrays |
+| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: types are checked before the run, `dzyga build` compiles numbers, structs and arrays |
 | 3 | mixins, `Comparable`, `Enumerable`, extensions, decorators, macros, `Json`, `Log` | works |
 | 4 | actors and contracts | not yet |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |

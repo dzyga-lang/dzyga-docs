@@ -30,6 +30,20 @@ Prebuilt binaries are available for macOS and Linux, on ARM and x86-64.
    dzyga run hello.dzg
    ```
 
+## Update
+
+```bash
+brew upgrade dzyga
+```
+
+or with mise:
+
+```bash
+mise use -g github:dzyga-lang/dzyga@latest
+```
+
+What changed: [Changelog](../CHANGELOG.md).
+
 ## From source
 
 You need Git and [Rust](https://www.rust-lang.org/tools/install) 1.96 or newer.
