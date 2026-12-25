@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | puts every change into the running program or runs it again |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs, `enum`s, arrays and blocks into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, strings, structs, `enum`s, arrays and blocks into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga fmt`](#dzyga-fmt) | writes the code in one style |
@@ -84,17 +84,18 @@ You need `clang` 15 or newer: `xcode-select --install` on macOS, the package `cl
 This is the first part of the compiler. For now it understands:
 
 - `Int`, `Float` and `Bool` with all their operators, `to_f`, `to_i`, `floor`, `round` and `abs`;
+- [strings](#strings-and-memory) with all their methods except `hash`, and `#{}`;
 - functions, the type of every parameter must be written;
 - `if`, `unless`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
 - [`enum`, `case` and `in` branches](language/matching.md#in-a-compiled-program), tuples, symbols and ranges as values;
-- `puts` and `panic`, strings only right inside them;
-- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
+- `puts`, `panic`, `to_s` of all these values;
+- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
 - [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with values of these types and `nil`, only in the file you run;
-- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing;
+- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `join`, `for` and printing;
 - [blocks](language/functions.md#in-a-compiled-program): own functions with `&block`, `loop`, `break`, `next` and `return` from a block, `map`, `select`, `sort` and other methods of arrays and ranges.
 
 For anything else the answer is `not supported yet`.
@@ -129,9 +130,23 @@ largest(squares)  # => 16
 
 A function cannot change an array it only reads, keep it, or get the same array twice if it changes it. `run`, `test`, `check` and `build` report the same errors, see [Borrowed arrays](language/types.md#borrowed-arrays).
 
-An array belongs to one variable, its memory is freed when the function ends. A new array from `map` or `select` belongs to the variable that got it or to the next call in a chain. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function without a block are not supported yet. Neither are `last`, `join`, `sort_in_place`, slices and `==`.
+An array belongs to one variable, its memory is freed when the function ends. A new array from `map` or `select` belongs to the variable that got it or to the next call in a chain. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function without a block are not supported yet. Neither are `last`, `sort_in_place`, slices and `==`.
 
 `borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
+
+### Strings and memory
+
+You do not free strings. When the program has made enough new ones, a garbage collector finds the strings that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
+
+```ruby
+size = 0
+for i in 0...100_000
+  text = "item #{i}"
+  size += text.size
+end
+```
+
+A program that only prints strings, `puts "x = #{x}"`, has no collector and makes no strings at all.
 
 ### Limits
 

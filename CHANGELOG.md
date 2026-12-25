@@ -21,6 +21,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - `dzyga build` compiles [`forall` and a `struct` with types in parentheses](docs/language/generics.md#in-a-compiled-program): own machine code for every set of types
 - `dzyga build` compiles [`enum`, `case` and `in` branches](docs/language/matching.md#in-a-compiled-program), tuples, symbols and ranges in variables
 - `dzyga build` compiles [blocks](docs/language/functions.md#in-a-compiled-program): functions with `&block`, `loop`, `break`, `next` and `return` from a block, `each`, `map`, `select`, `sum`, `sort` and other methods of arrays and ranges. `each` is as fast as `for`
+- `dzyga build` compiles [strings](docs/cli.md#strings-and-memory) in variables, fields, arrays and everywhere else, with their methods and `#{}`, `to_s` of a value, your own `to_s` of a `struct` and `join`. Memory of strings that nobody needs is used again
 
 ### Language
 
