@@ -141,6 +141,12 @@ end      # error: `requires` must change nothing
 
 If a call in a condition can raise an error, catch it there: `requires valid?(text) rescue false`.
 
+## In a compiled program
+
+[`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and of methods of a `struct`. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, so there is no `rescue` yet.
+
+`dzyga build` does not compile objects of classes and actors, so `invariant` does not work there.
+
 ## What is not there yet
 
-`dzyga build` answers `not supported yet` to a function with a contract, and contracts cannot be turned off. A [`stub`](tests.md) in a test replaces the method together with its contracts.
+Contracts cannot be turned off. A [`stub`](tests.md) in a test replaces the method together with its contracts.

@@ -67,6 +67,7 @@ This is the first part of the compiler. For now it understands:
 - `puts` and `panic`, strings only right inside them;
 - `struct` with fields of these types and of other such structs: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
+- [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with numbers, `Bool` and structs, only in the file you run;
 - arrays of numbers, `Bool` and structs: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.
 

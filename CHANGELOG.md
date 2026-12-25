@@ -12,6 +12,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [`dzyga doc --html`](docs/cli.md#dzyga-doc---html) makes a site about the whole project that opens from the disk, [`dzyga doc --json`](docs/cli.md#dzyga-doc---json) prints the same for editors and agents
 - [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
 - ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
+- `dzyga build` compiles [contracts](docs/language/contracts.md#in-a-compiled-program): `requires` and `ensures` of functions and of methods of a `struct`
 
 ### Language
 
