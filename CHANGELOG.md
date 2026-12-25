@@ -29,6 +29,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [Macros](docs/language/macros.md): `macro` gives new code with `quote` before the program starts, `$x` inserts pieces, `compile_error` stops with your own text. `sql"id = #{id}"` calls a macro with the parts of a string, `File.read!` reads a file of the project
 - [`include Json`, `to_json` and `JSON.parse!(text, Array(Order))`](docs/api/JSON.md). ⚠️ Numbers, strings, arrays and `Hash` have `to_json` now, so an extension cannot add its own one
 - [Tags, `timeout:` and `serial:`](docs/language/tests.md#tags-time-and-serial) of tests, [`around`](docs/language/tests.md#around) and [`test_setup`](docs/language/tests.md#test_setup) with common code for all tests
+- [`stub Http.get(url : String) : String`](docs/language/tests.md#stub) replaces a function until the end of the test and remembers its calls
 - [A type as an argument of a macro](docs/language/macros.md#where-to-call): `list_of :tags, Array(String)`
 - `lines` of a string
 - [`Log.info("paid", sum: 100)`](docs/api/functions.md#loginfotext-name-value--nil), `debug`, `warn` and `error` write to the error stream

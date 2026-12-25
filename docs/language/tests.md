@@ -187,4 +187,38 @@ end
 
 Tests run in several processes. `before_worker` runs once in each of them before the first test, `number` starts from 1. It prints to the error stream and has 60 seconds. If it fails, no tests are run.
 
-There are no stubs (`stub`) yet.
+## `stub`
+
+Replaces a function of a module or a `def self.` of a class until the end of the test:
+
+```ruby
+module Http
+  def get(url : String) : String
+    panic "no network in tests: #{url}"
+  end
+end
+
+module Weather
+  def now(city : String) : String
+    Http.get("weather/#{city}")
+  end
+end
+
+test "shows the weather" do
+  sent = stub Http.get(url : String) : String
+    "+5"
+  end
+
+  assert Weather.now("Kyiv") == "+5"
+  assert sent.calls.size == 1
+  assert sent.calls[0].url == "weather/Kyiv"
+end
+```
+
+Any call gets the new code: from another file, without the name of the module, through `!`. The real function and its decorators do not run. `after` still sees the replacement, the next test does not. A second `stub` of the same function replaces the first one.
+
+- Parameters, types and the result are the same as in the real function, otherwise it is an error before the run. Default values are not written, the real ones work. After `raises` there can only be errors of the real function
+- The body sees variables of the test and `let`, and `return` leaves the body
+- `calls` of the result is an array with one object for each call. Its fields are the parameters, `*list` is an array, `&block` is not there
+- `stub` is written in a test, `before` and `around`, also in their blocks, but not in a lambda
+- Methods of objects, functions with `forall`, methods of types with parameters and functions of the language itself (`Log.info`) cannot be replaced
