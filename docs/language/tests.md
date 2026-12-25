@@ -222,3 +222,137 @@ Any call gets the new code: from another file, without the name of the module, t
 - `calls` of the result is an array with one object for each call. Its fields are the parameters, `*list` is an array, `&block` is not there
 - `stub` is written in a test, `before` and `around`, also in their blocks, but not in a lambda
 - Methods of objects, functions with `forall`, methods of types with parameters and functions of the language itself (`Log.info`) cannot be replaced
+
+## Mixins and macros in groups
+
+`include` in a group gives its tests, `let`, `before`, `after` and `around` the methods and `let` of a [mixin](mixins.md). Groups inside see them too:
+
+```ruby
+class Account
+  balance : Int = 0
+
+  def deposit(sum : Int)
+    balance += sum
+  end
+end
+
+mixin AccountHelpers
+  let acc = Account.new(balance: 100)
+
+  def pay_twice(sum : Int)
+    acc.deposit(sum)
+    acc.deposit(sum)
+  end
+end
+
+describe Account do
+  include AccountHelpers
+
+  it "is paid twice" do
+    pay_twice(10)
+    assert acc.balance == 120
+  end
+
+  context "empty" do
+    let acc = Account.new
+
+    it "is paid twice" do
+      pay_twice(10)
+      assert acc.balance == 20
+    end
+  end
+end
+```
+
+- `let` of the group replaces `let` of the mixin, the types must be the same
+- `abstract def path : String` in a mixin asks the group for `let path`
+- A mixin with `let` is only for tests, a class cannot include it. A mixin with ordinary fields cannot be included in a group
+- `include` in `test_setup` works for all tests, `include ApiHelpers, tag: :api` only for groups and tests with this tag. A tag of one `it` does not give the mixin to `before` of its group
+
+A [macro](macros.md) in a group makes tests. The group sees macros of the file and of its mixins:
+
+```ruby
+mixin Pages
+  macro it_opens(path)
+    quote
+      it "opens #{$path}" do
+        assert $path.start_with?("/")
+      end
+    end
+  end
+end
+
+describe "site" do
+  include Pages
+
+  it_opens "/orders"
+  it_opens "/cart"
+end
+```
+
+```text
+site
+  ✓ opens /orders
+  ✓ opens /cart
+
+Tests: 2, all passed
+```
+
+## `shared_examples`
+
+The same tests for different values. `it_behaves_like` puts them into a group, its block gives `let`:
+
+```ruby
+shared_examples "empty list" do
+  it "has no items" do
+    assert items.empty?
+  end
+end
+
+describe "cart" do
+  it_behaves_like "empty list" do
+    let items : Array(Int) = []
+  end
+end
+```
+
+```text
+cart
+  behaves like empty list
+    ✓ has no items
+
+Tests: 1, all passed
+```
+
+The tests also see `let` and mixins of the group around `it_behaves_like`. `shared_examples` is written directly in a file and works in all files of the project. If such a test fails, the report shows its line and the line of `it_behaves_like`.
+
+## `matcher` and `should`
+
+Your own check in one line. `match` gets the value and gives `Bool`:
+
+```ruby
+class Account
+  balance : Int = 0
+end
+
+matcher have_balance(amount : Int)
+  match do |account|
+    account.balance == amount
+  end
+end
+
+describe Account do
+  let subject = Account.new(balance: 50)
+
+  should have_balance(50)
+end
+```
+
+```text
+Account
+  ✓ should have_balance(50)
+
+Tests: 1, all passed
+```
+
+`should` is a test that checks `let subject` of the group. If it fails, the report shows the value of `subject`. There can be `assert` in `match` as well, to say what exactly is wrong.

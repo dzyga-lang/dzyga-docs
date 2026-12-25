@@ -30,6 +30,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [`include Json`, `to_json` and `JSON.parse!(text, Array(Order))`](docs/api/JSON.md). ⚠️ Numbers, strings, arrays and `Hash` have `to_json` now, so an extension cannot add its own one
 - [Tags, `timeout:` and `serial:`](docs/language/tests.md#tags-time-and-serial) of tests, [`around`](docs/language/tests.md#around) and [`test_setup`](docs/language/tests.md#test_setup) with common code for all tests
 - [`stub Http.get(url : String) : String`](docs/language/tests.md#stub) replaces a function until the end of the test and remembers its calls
+- [`include` and macros in `describe`](docs/language/tests.md#mixins-and-macros-in-groups), `let` in a mixin, [`shared_examples`](docs/language/tests.md#shared_examples) and [`matcher` with `should`](docs/language/tests.md#matcher-and-should)
 - [A type as an argument of a macro](docs/language/macros.md#where-to-call): `list_of :tags, Array(String)`
 - `lines` of a string
 - [`Log.info("paid", sum: 100)`](docs/api/functions.md#loginfotext-name-value--nil), `debug`, `warn` and `error` write to the error stream
