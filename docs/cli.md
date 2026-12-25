@@ -206,6 +206,7 @@ end                           end
 
 - Only indents, spaces and empty lines change. Line breaks stay where you put them, and so do comments and the text of strings
 - The code means the same. The command compares it before and after, and if there is any doubt, it leaves the file as it was and says so
+- A type has a space on both sides of its colon, `def find(id:Int)` becomes `def find(id : Int)`. Names of arguments stay as they are: `find(id: 1)`
 - Columns that you aligned with spaces, like `then` in branches or comments at the ends of lines, stay aligned
 - A file with an error in the syntax is not changed, the others are
 
