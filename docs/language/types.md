@@ -212,7 +212,6 @@ aa
 ```
 
 - The mark works for its own file, the other files of the project are checked as usual.
-- `borrow` in a dynamic file is an error: nobody can check it there.
 - If the first line starts with `#!`, the mark goes on the second line.
 - `borrow` in a dynamic file is an error: nobody can check it there.
 - Errors in names are still found before the program starts.
@@ -237,7 +236,7 @@ end                                # error: tell its type first
 ```
 
 - `.as` gives the same value, nothing is converted: an `Int` is not a `Float` here.
-- A child fits its parent, `nil` fits `T?`. Elements of arrays, `Hash` and `Set` are not checked.
+- A child fits its parent, `nil` fits `T?`.
 - `.as` on a value with a known type is an error.
 
 ### Calling a dynamic file
@@ -264,3 +263,40 @@ puts add!(1, 2)                    # 3
 - When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `panic` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
 - If a class from a dynamic file inherits an ordinary one, the results of its methods are checked against the parent.
 - `dzyga build` cannot compile code from dynamic files yet.
+
+### Calling a method by name
+
+In a dynamic file `send` calls a method whose name is a symbol or a string, and `respond_to?` tells whether there is one:
+
+```ruby
+# dynamic
+for name in [:upcase, :size, :nope]
+  puts "dzyga".send(name) if "dzyga".respond_to?(name)
+end
+```
+
+```text
+DZYGA
+5
+```
+
+- The other arguments and the block go to the method: `calc.send(:add, 1, b: 5)`. A field can be read too.
+- `send(:to_i!)` works as `to_i!`.
+- `private` methods stay closed: only `self.send(:secret)` inside the class can call them.
+- Operators and setters are not found by name.
+- In an ordinary file both are errors, but a class can have its own method `send`.
+
+### Collections from a dynamic file
+
+An array, a `Hash` and a `Set` remember the type of their elements. If an ordinary file gives `Array(Int)` to a dynamic one, `items << "a"` is a `panic` there. A collection made in a dynamic file takes everything, its type is `Array(Dynamic)`, and it does not fit `Array(Int)`. Convert it with `.to`:
+
+```ruby
+items : Array(Dynamic) = [1, 2]
+puts items.to(Array(Int)).sum      # => 3
+mixed : Array(Dynamic) = [1, "a"]
+mixed.to(Array(Int))               # panic: element 1: expected Int, got String "a"
+```
+
+- `.to` checks every element and makes a copy, also of the arrays inside. `.as` only looks at the type that the array remembers, so it is fast for any size.
+- An integer does not become a `Float`: `prices << 3` in a dynamic file is a `panic` if `prices` is `Array(Float)`.
+- Your own types with parameters work the same way: `Stack(Int).new` in a dynamic file fits `Stack(Int)`, `Stack.new` does not. `.to` does not convert them.
