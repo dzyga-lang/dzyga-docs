@@ -95,3 +95,30 @@ combine(3, 4, ->(a, b) { a * b })  # => 12
 - On several lines: `->(x : Int) do ... end` or `{ ... }`.
 
 More: [lambda](../api/Lambda.md).
+
+## In a compiled program
+
+[`dzyga build`](../cli.md#dzyga-build) compiles functions and methods of a `struct` with `&block`, `loop`, `break`, `next`, `return` from a block, and these methods of arrays and ranges: `each`, `map`, `select`, `reject`, `find`, `any?`, `all?`, `none?`, `count`, `include?`, `first`, `to_a`, `flat_map`, `reduce`, `sum`, `each_with_index`, `each_slice`, `sort`, `sort_by`, `max`, `min`, `max_by`, `min_by`. They work the same as in `dzyga run`.
+
+```ruby
+prices = [12, 5, 30]
+cheap = prices.select { |price| price < 20 }.map { |price| price * 0.9 }
+puts cheap.size                       # 2
+
+prices.each do |price|
+  next if price == 5
+  puts price                          # 12, then 30
+end
+```
+
+The code of the block goes right into the place of the call, so `each` is as fast as `for`.
+
+`not supported yet`:
+
+- lambdas, also as a block: `map(&double)`;
+- `partition`, `group_by` and `parallel_map`;
+- `map` that gives strings, arrays or `nil`;
+- a second name for an array from a block: `kept = part` inside `each_slice`;
+- `rescue` in a block and a block that raises an error;
+- a function that calls itself with a block. Its code would never end;
+- very many calls with blocks inside each other: the code would be too big.

@@ -20,6 +20,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - `dzyga build` compiles [`T?` and `nil`](docs/language/nil.md#in-a-compiled-program) for numbers, `Bool` and structs: `?.`, `??`, `??=`, checks and `!` after a call
 - `dzyga build` compiles [`forall` and a `struct` with types in parentheses](docs/language/generics.md#in-a-compiled-program): own machine code for every set of types
 - `dzyga build` compiles [`enum`, `case` and `in` branches](docs/language/matching.md#in-a-compiled-program), tuples, symbols and ranges in variables
+- `dzyga build` compiles [blocks](docs/language/functions.md#in-a-compiled-program): functions with `&block`, `loop`, `break`, `next` and `return` from a block, `each`, `map`, `select`, `sum`, `sort` and other methods of arrays and ranges. `each` is as fast as `for`
 
 ### Language
 

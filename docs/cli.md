@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | puts every change into the running program or runs it again |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs, `enum`s and arrays into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs, `enum`s, arrays and blocks into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga fmt`](#dzyga-fmt) | writes the code in one style |
@@ -94,7 +94,8 @@ This is the first part of the compiler. For now it understands:
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with values of these types and `nil`, only in the file you run;
-- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.
+- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing;
+- [blocks](language/functions.md#in-a-compiled-program): own functions with `&block`, `loop`, `break`, `next` and `return` from a block, `map`, `select`, `sort` and other methods of arrays and ranges.
 
 For anything else the answer is `not supported yet`.
 
@@ -128,7 +129,7 @@ largest(squares)  # => 16
 
 A function cannot change an array it only reads, keep it, or get the same array twice if it changes it. `run`, `test`, `check` and `build` report the same errors, see [Borrowed arrays](language/types.md#borrowed-arrays).
 
-An array belongs to one variable, its memory is freed when the function ends. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function are not supported yet. Neither are `map`, `sum` and the other methods, slices and `==`.
+An array belongs to one variable, its memory is freed when the function ends. A new array from `map` or `select` belongs to the variable that got it or to the next call in a chain. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function without a block are not supported yet. Neither are `last`, `join`, `sort_in_place`, slices and `==`.
 
 `borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
 

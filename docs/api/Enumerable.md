@@ -70,7 +70,7 @@ big?([1, 2, 3])  # => true
 big?(1..2)       # => false
 ```
 
-`dzyga build` does not compile these methods yet.
+`dzyga build` compiles these methods for arrays and ranges, except `partition`, `group_by` and `parallel_map`, see [Blocks in a compiled program](../language/functions.md#in-a-compiled-program). It does not compile a type with the mixin or a parameter of the type `Enumerable` yet.
 
 ## Methods
 

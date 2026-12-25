@@ -165,6 +165,6 @@ puts Shape.square(1.5)         # => square(side: 1.5)
 - strings, arrays, hashes and objects of classes in a variant or in a tuple, and a string or a class in a branch;
 - `to_s` and `hash` of these values, and printing a struct with its own `to_s` inside them;
 - `first, *rest = tuple`, unpacking an array;
-- `to_a`, `each` and other methods of a range, except `size`, `sum` and `include?`, and a slice of an array by a range.
+- `to_s` of a range and a slice of an array by a range.
 
 A value of an `enum` takes the place of the data of all its variants together.

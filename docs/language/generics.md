@@ -194,6 +194,5 @@ puts Pair(Int, Float).new(left: 1, right: 2.5) # Pair(left: 1, right: 2.5)
 
 - other types instead of `T`: `String`, `Array(Int)`, a class. The error shows the call or `new` that gives the type;
 - a `class` with types in parentheses;
-- a call with a block;
 - methods from `extend Array`;
 - a function that calls itself with a bigger type each time: `f(Box(T).new(value: x))` in `f`. Its code would never end.

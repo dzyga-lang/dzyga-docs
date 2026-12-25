@@ -183,7 +183,7 @@ Some functions cannot be called like this, and the report says why: `- contract 
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and of methods of a `struct`. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, so there is no `rescue` yet.
+[`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and of methods of a `struct`. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, with blocks too: `requires items.all? { |i| i > 0 }`. There is no `rescue` yet.
 
 `dzyga build` does not compile objects of classes and actors, so `invariant` does not work there.
 
