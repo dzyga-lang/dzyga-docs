@@ -138,6 +138,8 @@ puts about(Square.new(area: 4))                         # something of 4
 total([5])                     # error: expected `Shape`, but this is `Int`
 ```
 
+A type from another place gets a mixin through [`extend`](extensions.md#a-mixin-for-another-type).
+
 Anybody can add one more type with `Shape`, so the branches need `in _` or a branch with the mixin itself.
 
 A mixin can also have `to_s`, `==` with `hash` and other operators. Its `==` is called when both sides have the mixin.

@@ -11,7 +11,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 - `new` is created for you and takes the fields by name, `initialize` is not needed.
 - Any function argument can be passed by name.
 - A `struct` is copied, a `class` is passed by reference.
-- Declared classes cannot be reopened and extended.
+- Declared classes cannot be reopened. [`extend`](language/extensions.md) adds methods to any type, but replaces nothing.
 
 ## What to write instead
 

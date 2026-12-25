@@ -39,6 +39,7 @@ Welcome, Vera!
 | [Classes, structs and modules](docs/language/objects.md) | `class`, `struct`, fields, inheritance, `lazy`, `module` |
 | [`enum` and `in` branches](docs/language/matching.md) | variants with data, `case`, patterns |
 | [Mixins](docs/language/mixins.md) | `mixin`, `include`, `abstract def`, a mixin as a type |
+| [Extensions](docs/language/extensions.md) | `extend`, `use`, a mixin for another type |
 | [Types in parentheses](docs/language/generics.md) | `class Stack(T)`, `forall`, what `T` can do |
 | [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
 | [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
@@ -77,7 +78,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
 | 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers, structs and arrays, types of numbers, strings, structs and arrays |
-| 3 | mixins, `Comparable`, `Enumerable` | works |
+| 3 | mixins, `Comparable`, `Enumerable`, extensions | works |
 | 3 | macros, decorators, `Json`, `Log` | not yet |
 | 4 | actors and contracts | not yet |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
