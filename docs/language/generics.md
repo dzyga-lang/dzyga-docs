@@ -111,6 +111,52 @@ other = none                             # error: cannot tell what `T` is
 
 If two arguments give different types, `T` is their common type: `Animal` for a dog and a cat, `Float` for `1.5` and `2`. An array never gets a wider type: with `Array(Dog)` the other argument must be a dog.
 
+## A type as an argument
+
+A parameter `Type(T)` takes a type, and `T` becomes this type. It is for functions where the other arguments do not tell what `T` is:
+
+```ruby
+class User
+  include Json
+  id : Int
+end
+
+def load(text : String, type : Type(T)) : T raises JsonError forall T
+  try JSON.parse(text, type)
+end
+
+def pick(type : Type(T), a : T) : T forall T
+  a
+end
+
+puts load!("{\"id\": 5}", User).id       # 5
+puts load!("[1, 2]", Array(Int))         # [1, 2]
+puts pick(Float, 1)                      # 1.0
+
+pick(Int, "a")                           # error: `Int`
+```
+
+The type is stronger than the other arguments: in `pick(Int, "a")` the wrong one is `"a"`.
+
+Inside the function the parameter is not a value. It can only be passed on: to another `Type(T)` and to [`JSON.parse`](../api/JSON.md). `T` can be written there too, also inside another type:
+
+```ruby
+def load_all(text : String, type : Type(T)) : Array(T) raises JsonError forall T
+  try JSON.parse(text, Array(T))
+end
+
+puts load_all!("[1, 2]", Int)            # [1, 2]
+
+def show(type : Type(T)) forall T
+  puts type
+end                                      # error: `type` is a type, not a value
+```
+
+- `Type(T)` is only the whole type of a parameter, and `T` is from the `forall` of the same function. It cannot be the type of a field or a result, and a method of an actor cannot take it.
+- Such a parameter has no default value.
+- A function of a [dynamic file](types.md#dynamic-files) cannot have it yet, but a dynamic file can call such functions.
+- `dzyga build` does not compile it yet.
+
 ## What `T` can do
 
 `T` can be any type, so only what every value has is allowed: assign, pass, return, put into a collection, print, compare with another `T` through `==`, `to_s` and `hash`.
