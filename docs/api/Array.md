@@ -4,7 +4,7 @@
 
 An array: elements in order, counted from zero. The type is written as `Array(Int)`. An array is passed by reference, an empty one needs a type.
 
-**Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`join`](#joinseparator--string) · [`last`](#last--t) · [`map`](#map--element----array) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
+**Methods:** [`each`](#each--element----array) · [`empty?`](#empty--bool) · [`first`](#first--t) · [`include?`](#includex--bool) · [`join`](#joinseparator--string) · [`last`](#last--t) · [`map`](#map--element----array) · [`max`](#max--t) · [`min`](#min--t) · [`select`](#select--element----array) · [`size`](#size--int) · [`sort`](#sort--array) · [`sort_in_place`](#sort_in_place--array) · [`sum`](#sum--number)
 
 ```ruby
 numbers = [5, 2, 8]
@@ -155,6 +155,23 @@ A new array of the block's results.
 ["Anya"].map(&:size)       # => [4]
 ```
 
+### `max → T?`
+
+The largest element by `<`, `nil` for an empty array. The first one if several are equal. Works with the same elements as `sort`.
+
+```ruby
+[3, 1, 2].max   # => 3
+[3, 1, 2].max!  # => 3
+```
+
+### `min → T?`
+
+The smallest element, `nil` for an empty array.
+
+```ruby
+["b", "a"].min  # => "a"
+```
+
 ### `select { |element| ... } → Array`
 
 A new array of the elements for which the block returned neither `false` nor `nil`.
@@ -173,7 +190,7 @@ The number of elements.
 
 ### `sort → Array`
 
-A new array in ascending order. It sorts numbers and strings, but not structs with their own `<=>` yet.
+A new array in ascending order. It sorts numbers, strings, and objects and structs with [their own `<=>`](../language/objects.md#order). Equal elements keep their places.
 
 ```ruby
 [3, 1, 2].sort  # => [1, 2, 3]
@@ -181,7 +198,7 @@ A new array in ascending order. It sorts numbers and strings, but not structs wi
 
 ### `sort_in_place → Array`
 
-Sorts the array itself and returns it.
+Sorts the array itself and returns it. If `<=>` fails, the array stays as it was.
 
 ```ruby
 items = [3, 1, 2]

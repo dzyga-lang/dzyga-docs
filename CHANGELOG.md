@@ -18,6 +18,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 ### Language
 
 - [Mixins](docs/language/mixins.md): `mixin`, `include`, `abstract def`, and the name of a mixin as a type
+- [`Comparable`](docs/language/objects.md#order), `max` and `min` of an array. `sort` works with objects and structs that have their own `<=>`
 - [`Dynamic`](docs/language/types.md#dynamic) as a type and `.as(Int)` to say what the value is, `.to(Array(Int))` to check and copy a collection
 - [`send` and `respond_to?`](docs/language/types.md#calling-a-method-by-name) in dynamic files
 - ⚠️ `borrow` in a dynamic file is an error

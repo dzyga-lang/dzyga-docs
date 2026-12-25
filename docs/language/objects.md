@@ -178,6 +178,39 @@ end
 Version.new(major: 1) < Version.new(major: 2)  # => true
 ```
 
+### Order
+
+`<=>` returns a number: less than zero if the object goes before the other one, zero if they are equal. `sort`, `max` and `min` of an array use it too.
+
+`include Comparable` is a ready [mixin](mixins.md) that makes `<=>` obligatory and gives a common name to everything that has an order. `Int`, `Float` and `String` have it from the start:
+
+```ruby
+struct Price
+  include Comparable
+  cents : Int
+
+  def <=>(other : Price) : Int
+    cents <=> other.cents
+  end
+
+  def to_s : String
+    "#{cents / 100} UAH"
+  end
+end
+
+def larger(a : Comparable, b : Comparable) : Comparable
+  a > b ? a : b
+end
+
+prices = [Price.new(cents: 700), Price.new(cents: 200)]
+puts prices.sort                    # [2 UAH, 7 UAH]
+puts prices.max!                    # 7 UAH
+puts larger(prices[0], prices[1])   # 7 UAH
+puts larger("a", "b")               # b
+```
+
+Values of different types cannot be compared: `larger(prices[0], 5)` is a `panic`. The name `Comparable` is not taken, a program can have its own.
+
 ## Modules
 
 A `module` groups functions, constants and types. In a module you write just `def`, without `self`.

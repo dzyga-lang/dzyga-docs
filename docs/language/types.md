@@ -120,7 +120,7 @@ all : Array(Animal) = [Dog.new, Cat.new]
 - `ages[key]`, `first`, `last` and `delete` of a `Hash` can give `nil`, so write `(ages["Anya"] ?? 0) + 1`.
 - `Array(Dog)` does not fit where `Array(Animal)` is needed: somebody could add a `Cat` to it.
 - Whole numbers and symbols written in the code follow the type of the elements: after `prices : Array(Float) = [1]` there is `1.0` in the array.
-- `sort` works only with numbers and strings, `sum` only with numbers.
+- `sort`, `max` and `min` work with numbers, strings and types that have [their own `<=>`](objects.md#order), `sum` only with numbers.
 
 ## Blocks and lambdas
 
