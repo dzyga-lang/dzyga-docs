@@ -17,6 +17,7 @@
 | [`(A, B)`](Tuple.md) | tuple | `(1, "a")` |
 | [`A -> B`](Lambda.md) | lambda | `->(x : Int) { x }` |
 | [`Error`](Error.md) | any error | `error NotFound` |
+| [`JSON`](JSON.md) | writing and reading JSON | `include Json` |
 
 `T?` means "`T` or [`nil`](../language/nil.md)".
 
@@ -36,4 +37,4 @@ There are few methods yet: the reference lists all of them. Methods that arrays,
 | `==`, `!=` | comparison. Objects of classes without their own `==` are equal only if they are the same object |
 | `hash → Int` | a number for the keys of `Hash` and `Set`. Only for values that can be a [key](Hash.md#keys) |
 
-Structs also have [`with`](../language/objects.md#structs).
+Structs also have [`with`](../language/objects.md#structs). Values with JSON have [`to_json`](JSON.md#to_json--string).

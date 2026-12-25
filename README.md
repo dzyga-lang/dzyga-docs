@@ -63,6 +63,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 [tuple](docs/api/Tuple.md) ·
 [lambda](docs/api/Lambda.md) ·
 [`Error`](docs/api/Error.md) ·
+[`JSON`](docs/api/JSON.md) ·
 [built-in functions](docs/api/functions.md)
 
 ## Tools
@@ -80,8 +81,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
 | 2 | type checking before running, a speed trial on LLVM, then the LSP | started: `dzyga build` for numbers, structs and arrays, types of numbers, strings, structs and arrays |
-| 3 | mixins, `Comparable`, `Enumerable`, extensions, decorators, macros | works |
-| 3 | macros, `Json`, `Log` | not yet |
+| 3 | mixins, `Comparable`, `Enumerable`, extensions, decorators, macros, `Json`, `Log` | works |
 | 4 | actors and contracts | not yet |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
 

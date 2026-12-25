@@ -21,7 +21,7 @@ GROUPS = {
     "Language": [f"docs/language/{name}.md" for name in
              ["basics", "types", "functions", "objects", "mixins", "extensions", "decorators", "macros", "matching", "generics", "nil", "errors", "tests", "project"]],
     "Types": [f"docs/api/{name}.md" for name in
-             ["README", "Int", "Float", "String", "Array", "Hash", "Set", "Range", "Tuple", "Lambda", "Error", "functions"]],
+             ["README", "Int", "Float", "String", "Array", "Hash", "Set", "Range", "Enumerable", "Tuple", "Lambda", "Error", "JSON", "functions"]],
 }
 SHORT = {"README.md": "Home", "docs/api/README.md": "All types"}
 BADGES = {"docs/api/Tuple.md": "type", "docs/api/Lambda.md": "type", "docs/api/functions.md": "functions", "docs/api/README.md": ""}

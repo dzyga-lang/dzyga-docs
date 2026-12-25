@@ -94,7 +94,21 @@ Variables of a `quote` are its own: they do not touch the ones around the call a
 
 ## Where to call
 
-As a line, in an expression, directly in a class, a struct, a mixin or a module. There a call without arguments needs parentheses: `timestamps()`. Arguments can be named: `audited name: :theme`.
+As a line, in an expression, directly in a class, a struct, a mixin or a module. There a call without arguments needs parentheses: `timestamps()`. Arguments can be named: `audited name: :theme`. A type can be an argument too:
+
+```ruby
+macro list_of(name, type)
+  quote
+    $(name.value) : $type = []
+  end
+end
+
+class Post
+  list_of :tags, Array(String)
+end
+
+puts Post.new   # => Post(tags: [])
+```
 
 If the macro has `&body`, the call needs a block with `do ... end`.
 
