@@ -59,12 +59,40 @@ A read, a write and `delete` of one key happen as a whole. Two operations do not
 ```ruby
 shared Hits : Table(String, Int)
 
-Hits["home"] = (Hits["home"] ?? 0) + 1
-puts Hits["home"]       # => 1
 Hits["home"] += 1       # error: a shared table has no `+=`
 ```
 
-If a counter must not lose anything, keep it in an actor: it does one call at a time.
+## A new value from the old one: `update`
+
+`update` reads a value, calls the block and writes what it gives. All of it is one operation, so many actors can count by the same key and nothing is lost:
+
+```ruby
+shared Hits : Table(String, Int)
+
+puts Hits.update("home") { |old| (old ?? 0) + 1 }    # => 1
+puts Hits.update("home") { |old| (old ?? 0) + 1 }    # => 2
+```
+
+- `old` is a copy of the value, or `nil` if there is no such key. Its type here is `Int?`.
+- The block runs once and gives the new value. `update` returns it.
+- If the block ends with an error, `break` or `return`, nothing is written and the error goes on. `next 5` gives the new value. If the block can raise an error, write `try` or `rescue`, as with `map`.
+- In a `Table(String, String?)` the block can give `nil`: the key stays and its value is `nil`. Only `delete` removes a key.
+
+Everyone else waits for the table until the block ends. So the block cannot use shared tables, even this one, call or start other actors, wait for them, publish events or call `gets`. The functions that it calls cannot either:
+
+```ruby
+shared Hits : Table(String, Int)
+shared Prices : Table(String, Int)
+
+Hits.update("a") { |old| Prices["a"] ?? 0 }    # error: it uses shared table `Prices`
+
+price = Prices["a"] ?? 0
+Hits.update("a") { |old| price }
+```
+
+- Usually this is an error before the program starts. In a lambda from a variable, in a passed `&block` and in a dynamic file it is a `panic`.
+- Fields and methods of the actor whose method calls `update` can be used.
+- [The time of a call](actors.md#how-long-the-caller-waits) does not stop the block: `ActorTimeout` comes when the value is written. So a block must be short, and an endless loop in it stops only together with the program.
 
 ## Methods
 
@@ -72,6 +100,7 @@ If a counter must not lose anything, keep it in an actor: it does one call at a 
 |---|---|
 | `Hits[key]` | a copy of the value or `nil` |
 | `Hits[key] = value` | writes a copy |
+| `Hits.update(key) { \|old\| ... }` | writes what the block gives, returns it |
 | `Hits.key?(key)` | whether there is such a key |
 | `Hits.delete(key)` | removes the key, gives its value or `nil` |
 | `Hits.keys`, `Hits.values` | new arrays with copies, in the order of adding |
@@ -108,4 +137,4 @@ A key can be the same as in a `Hash`. An object needs its own `==` and `hash`: t
 
 ## What is not there yet
 
-There is no way to change a value in one operation, no limit of size and no time after which a key goes away. `dzyga build` does not compile shared tables.
+There is no limit of size and no time after which a key goes away. `dzyga build` does not compile shared tables.
