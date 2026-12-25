@@ -602,6 +602,87 @@ If it falls too many times, only this actor stops, and the program works on. The
 
 If the program has its own `class Root` or `module Root`, `Root.spawn` is its method.
 
+## Later and again: `after` and `every`
+
+`every` in the body of an actor runs its code again and again, `after` runs it once:
+
+```ruby
+actor Pinger
+  count : Int = 0
+
+  every 1.seconds do
+    self.count += 1
+    puts "ping #{count}"
+    exit if count == 2
+  end
+
+  def remind(text : String)
+    after 1.seconds do
+      puts text
+    end
+  end
+end
+
+pinger = Pinger.spawn
+pinger.remind("tea")
+puts "end of the code"
+```
+
+```text
+end of the code
+ping 1
+tea
+ping 2
+```
+
+- **The program works while a living actor has `every` or an `after` that has not run yet.** To end it, call `exit` or press Ctrl+C.
+- The time is a [`Duration`](../api/Int.md#seconds--duration): `5.seconds`, `1.minutes` or your own field. For `every` it is more than zero. `after 0.seconds` runs right after the current message.
+- `every` stands only in the body, `after` in the body and in methods. In a method it sees the variables of the method. It cannot be cancelled.
+- The time of the timers in the body goes from the end of `on_start`, and `every` runs for the first time after its time, not at once.
+- It is an ordinary message, so it never interrupts another one, nor the code of the file. While that code is busy, a timer waits: it runs before the next call of its actor, before `gets` or at the end of the code. While the program waits in `gets`, timers do not run.
+- If an `every` is late, the missed turns are skipped, and it runs once.
+- `return` ends only this turn. An error that nobody caught makes the actor fall.
+- After a fall the timers are gone. When the actor starts again, those from the body start from the beginning, and an `after` from a method does not come back.
+- A test and an input of the console do not wait for timers. Put the code of a timer in a method, then a test can call it.
+- An actor cannot have its own method or field `after`.
+
+## Events: `on` and `Events.publish`
+
+`Events.publish` sends an object to every actor that has `on` with its type. The one who publishes does not know who listens:
+
+```ruby
+struct RateChanged
+  rate : Int
+end
+
+actor Wallet
+  owner : String
+  dollars : Int
+
+  on RateChanged do |event|
+    puts "#{owner}: #{dollars * event.rate}"
+  end
+end
+
+Wallet.spawn(owner: "Anna", dollars: 10)
+Wallet.spawn(owner: "Ivan", dollars: 5)
+Events.publish(RateChanged.new(rate: 40))
+puts "sent"
+```
+
+```text
+sent
+Anna: 400
+Ivan: 200
+```
+
+- An event is an object of your class or struct. `on Changed` also gets objects of the children of `Changed`.
+- It works like [`async`](#not-waiting-async) for every actor, in the order they have started: nobody waits, and each one gets its own copy.
+- Only the actors that are running now get it. If there are none, nothing happens.
+- After a fall the events that are already in the queue stay there.
+- The parameter can be left out: `on RateChanged do`.
+- Your own `Events` is more important than this one.
+
 ## What is not there yet
 
 For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. A `supervisor` can only be `Root`. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.

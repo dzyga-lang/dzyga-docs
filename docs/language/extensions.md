@@ -79,15 +79,15 @@ Methods of an extension are visible only in its file. To use them in other files
 ```ruby
 # lib/time.dzg
 extend Int as TimeUnits
-  def minutes : Int
-    self * 60
+  def weeks : Int
+    self * 7
   end
 end
 
 # main.dzg
 use TimeUnits
 
-puts 5.minutes                 # => 300
+puts 5.weeks                   # => 35
 ```
 
 One name can belong to extensions of several types, then `use` takes them all. Without `use` the call is an error, and it tells what to write.
