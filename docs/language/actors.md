@@ -219,7 +219,7 @@ puts try sum([counter.async.add(1), counter.async.add(1)])    # => 3
 ### The queue
 
 - The queue of an actor holds 1000 messages. If it is full, the sender waits, with `async` too.
-- When the code of a file ends, the program waits until the actors have taken all messages. So does each part of a test and each input of the console. After a `panic`, an error or `exit` it does not wait.
+- When the code of a file ends, the program waits until the actors have taken all messages, and then [they stop](#the-end-on_stop). So does each part of a test and each input of the console. After a `panic`, an error or `exit` it does not wait.
 - Before `gets` in the code of a file the messages that were sent are done too.
 
 For now everything runs in one thread. An actor takes its messages when somebody needs it: at `await`, at an ordinary call, when the queue is full and at the end. So `async` does not make a program faster yet.
@@ -279,6 +279,47 @@ puts printer.printed         # => 50
 - `gets` and other long operations of the language end first, and only then the caller gets the error.
 - The end of a program does not wait for an actor that has not answered in time. Its messages go to the log: `[error] async failed name="Printer.print" error="the program has ended before the answer"`.
 - `within` takes a [`Duration`](../api/Int.md#seconds--duration) of at least a second. An actor cannot have its own `within`.
+
+## The end: `on_stop`
+
+The language calls `on_stop` of each actor when the program stops. It is the place to save the state:
+
+```ruby
+shared Saved : Table(String, Int)
+
+actor Counter
+  value : Int = 0
+
+  def add(n : Int)
+    self.value += n
+  end
+
+  def on_stop
+    Saved["counter"] = value
+    puts "saved #{value}"
+  end
+end
+
+counter = Counter.spawn
+counter.async.add(2)
+puts "end"
+```
+
+```text
+end
+saved 2
+```
+
+- It runs at the end of the program, after `exit`, SIGTERM and Ctrl+C. After a `panic` or an error that nobody caught it does not run: the state may be wrong.
+- The actor that has started last stops first. So an actor that yours has called in `on_start` still answers in `on_stop`. A call of an actor that has already stopped gives `ActorDown`.
+- An actor that was interrupted in the middle of a message, by `exit` or by [the end of the waiting time](#how-long-the-caller-waits), has no `on_stop`. The log says so: `[error] actor not stopped name="Counter" error="its message has not ended"`.
+- A `panic` in `on_stop` is only a record in the log, the others still stop. `exit 4` in it changes the exit code.
+- `on_stop` takes nothing, gives nothing and has no `raises`. Your code cannot call it.
+- In a test it runs after the `after` of `test_setup`, if the test has passed. In the console it runs at the end of the console.
+
+After SIGTERM and Ctrl+C the message that is being processed ends first. Then the code of the file stops there, its `finally` runs, the messages that are already sent are processed, and all `on_stop` run. A message that an actor sends to itself after the signal is not taken, and [timers](#later-and-again-after-and-every) do not fire. The exit code is 143 after SIGTERM and 130 after Ctrl+C. The second signal ends the program at once. A program without actors always ends at once, and so does one under `dzyga run --watch`.
+
+All this can take 30 seconds. If it is not enough, the program ends with code 1, and the log has a record about each message and each `on_stop` that did not end.
 
 ## When an actor falls
 
@@ -464,6 +505,53 @@ end    # panic: division by zero
 
 `main actor Ui` works the same way, but a program can have only one. It is meant for the interface, which has to work in the main thread. For now it runs in the same thread as all the other actors, and this is not the main thread of the process.
 
+## One for each key: `key`
+
+`key user_id : Int` gives every actor a key. `Wallet.at(5)` is always the same actor, the first `at` starts it:
+
+```ruby
+shared Balances : Table(Int, Int)
+
+actor Wallet
+  key user_id : Int
+  idle_stop 10.minutes
+
+  balance : Int = 0
+
+  def on_start
+    self.balance = Balances[user_id] ?? 0
+  end
+
+  def add(n : Int) : Int
+    self.balance += n
+  end
+
+  def on_stop
+    Balances[user_id] = balance
+  end
+end
+
+Wallet.at(5).add(10)
+Wallet.at(6).add(1)
+puts Wallet.at(5).add(20)    # => 30
+```
+
+- The key is an `Int` or a `String`. Methods read it as a field and cannot change it. The other fields need default values: `at` gives only the key.
+- `spawn` and `new` of such an actor, `Root.spawn(Wallet)`, `child Wallet` and `pool Wallet` are errors.
+- `at` waits for `on_start`. The owner is `Root`, so the fall of the one who was the first to call `at` does not stop the actor.
+- After a fall it starts again with the same key. [Over the limit](#the-limit) only it stops: its calls give `ActorDown` until the next `at` starts it again.
+- Each test has its own actors.
+
+### `idle_stop`
+
+`idle_stop 10.minutes` stops an actor that nobody has called for that long. `on_stop` runs, and the state is gone. The next `at` or a call by an old reference starts the actor again with the same key, so save what you need in `on_stop` and read it in `on_start`.
+
+- Write a number with `seconds` or `minutes`. Without `idle_stop` the actor lives until the end of the program.
+- The time goes from the end of the last message or `at`. A busy actor does not stop. Its own `every` and `after` do not count: they are gone when it stops and begin again when it starts.
+- The actors that it has started stop together with it, and it does not stop while one of them is busy.
+- The program does not wait for `idle_stop` at its end: `on_stop` runs anyway.
+- The time is checked when the code of a file calls an actor, takes one with `at`, calls `gets` or waits for a timer. Code of an actor checks only the actor that it calls. So `on_stop` may run later than the time says.
+
 ## Rules for falls: `supervisor`
 
 `supervisor Root` says which actors the program needs and what happens when they fall. It stands directly in a file, and a program has only one:
@@ -635,7 +723,7 @@ tea
 ping 2
 ```
 
-- **The program works while a living actor has `every` or an `after` that has not run yet.** To end it, call `exit` or press Ctrl+C.
+- **The program works while a living actor has `every` or an `after` that has not run yet.** To end it, call `exit` or press Ctrl+C: [actors still stop in order](#the-end-on_stop).
 - The time is a [`Duration`](../api/Int.md#seconds--duration): `5.seconds`, `1.minutes` or your own field. For `every` it is more than zero. `after 0.seconds` runs right after the current message.
 - `every` stands only in the body, `after` in the body and in methods. In a method it sees the variables of the method. It cannot be cancelled.
 - The time of the timers in the body goes from the end of `on_start`, and `every` runs for the first time after its time, not at once.
@@ -685,4 +773,4 @@ Ivan: 200
 
 ## What is not there yet
 
-For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. A `supervisor` can only be `Root`. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
+For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. A `supervisor` can only be `Root`. `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.

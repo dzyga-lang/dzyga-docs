@@ -31,6 +31,7 @@ The program gets everything after the file name in [`ARGS`](api/functions.md#arg
 | 1 | an error in the program, an uncaught error or a `panic` |
 | 2 | the command was called incorrectly |
 | your own | the program called [`exit code`](api/functions.md#exitcode--0) |
+| 130, 143 | Ctrl+C and SIGTERM. A program with actors [stops them first](language/actors.md#the-end-on_stop) |
 
 If there is a `Spinfile` next to the file or above it, the program sees the other files of the [project](language/project.md).
 

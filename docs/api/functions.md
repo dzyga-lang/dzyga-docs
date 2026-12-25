@@ -42,7 +42,7 @@ limit  # => 10
 
 ### `exit(code = 0)`
 
-Ends the program from any place, with code 0 if there is no argument. `finally` runs before the exit, `rescue` does not catch it.
+Ends the program from any place, with code 0 if there is no argument. `finally` runs before the exit, then [`on_stop` of actors](../language/actors.md#the-end-on_stop), `rescue` does not catch it.
 
 ```ruby
 begin
