@@ -104,6 +104,8 @@ debug 3> continue
 - `continue` or Ctrl+D goes on to the next `debugger`, `exit` ends the program.
 - Changes of variables, fields and objects stay. A variable keeps its type: `percent = "a"` is an error. New variables live until `continue`.
 - An error or a `panic` in the typed code is printed, and the program stays where it is.
+- The keys and the history are the same as in the [console](../cli.md#dzyga-console), and Tab knows the names at this place. Ctrl+C cancels what is typed. While code is running, it ends the program, and in the console it stops only the input.
+- Under `dzyga run --watch` you type as in a simple terminal, without these keys.
 - `return`, `break`, `next` and declarations do not work there. `call` of a [decorator](../language/decorators.md) is `not supported yet`.
 - The place, the prompt and the values go to the error stream. If the input is empty, the program does not stop.
 - In `dzyga test` a test that reaches `debugger` fails, `dzyga build` does not compile it.

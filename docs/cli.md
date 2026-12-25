@@ -203,16 +203,28 @@ It is for reading, not for running: variables of a macro keep their names from `
 
 ```
 dzyga 1> def twice(x : Int) : Int
-dzyga 1*   x * 2
-dzyga 1* end
+  x * 2
+end
 dzyga 2> twice(4)
 => 8
 ```
 
-- `*` in the prompt means that the input is not finished yet. Ctrl+D cancels it.
+The console waits until the input is finished, indents new lines itself and colors the code.
+
+| Keys | What they do |
+|---|---|
+| Up, Down | earlier inputs, and lines inside an input of several lines |
+| Ctrl+R | search in the earlier inputs |
+| Tab | completes a name, a method after a dot or a name after `doc`. If there are several, the second Tab shows them |
+| Ctrl+C | cancels what is typed or stops the input that is running, variables stay. If it does not stop, the second one closes the console with the code 130 |
+| Ctrl+D | closes the console on an empty prompt |
+
+- The last 1000 inputs are kept in `~/.dzyga_history`, one file for all projects. Do not type passwords into the code: they get there too. What you answer to `gets` does not.
+- Tab runs nothing. If there is a macro or an error to the left of the dot, it offers nothing.
+- If `NO_COLOR` is set, there are no colors.
 - A function, class or constant can be declared again.
 - In a project directory all project names are visible, but the commands in its files are not executed.
 - `doc Account.withdraw` shows the same as [`dzyga doc`](#dzyga-doc). A comment entered right before a declaration becomes its description.
 - A function with [`debugger`](api/functions.md#debugger) stops here too, Ctrl+D then goes on with it.
-- To leave: `exit`, Ctrl+D on an empty prompt, or Ctrl+C.
-- There are no arrow keys or history yet. You get them with `rlwrap` if it is installed: `rlwrap dzyga console`.
+- To leave: `exit` or Ctrl+D on an empty prompt.
+- In a simple terminal (`TERM=dumb`) these keys and colors do not work. There `*` in the prompt means that the input is not finished yet, Ctrl+D cancels it, and Ctrl+C closes the console.

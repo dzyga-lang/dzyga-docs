@@ -4,6 +4,11 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ## Not released yet
 
+### Tools
+
+- [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
+- ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
+
 ### Language
 
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
