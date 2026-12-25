@@ -166,9 +166,32 @@ case n
 end                                # error: the branch has `String`, but the value here is `Int`
 ```
 
-## What is not checked yet
+## Borrowed arrays
 
-- Writes to a parameter with `borrow Array(Int)`: only `dzyga build` reports them.
+A parameter with `borrow` only reads an array of the caller, with `borrow mut` it also changes the array. Neither can keep it:
+
+```ruby
+def add(items : borrow Array(Int))
+  items << 5
+end                                # error: `items` is borrowed only for reading
+
+def save(items : borrow Array(Int))
+  saved = items
+end                                # error: `items` is borrowed, it cannot be saved
+
+def copy(from : borrow Array(Int), to : borrow mut Array(Int))
+  from.each { |n| to << n }
+end
+
+a = [1, 2]
+copy(a, a)                         # error: this call uses `a` twice and changes it
+```
+
+- Two elements of one array count as the same array: `copy(rows[0], rows[1])` is an error. `copy(box.items, box.others)` is fine.
+- `borrow` protects the array and the structs in it. An object of a class, a hash or an array inside it can be changed.
+- A block can use a borrowed array, a lambda cannot: it can live longer than the call.
+- The block of a call cannot use an array that this call changes: `fill(a) { a.size }` is an error.
+- Two names of one array are not noticed: after `b = a` the call `copy(a, b)` runs.
 
 ## Dynamic files
 

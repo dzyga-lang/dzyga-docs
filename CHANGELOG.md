@@ -10,6 +10,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ Blocks, lambdas and `let` are checked before the start: `&block` needs a type, and so does a parameter of a lambda if nothing around says it. `x = items.each { |n| break n }` is an error, because `each` can also return `items`
 - ⚠️ `in` branches must take all the values of their types, and a condition after `if` must change nothing. A forgotten value is an error with an example: `` `:failed(_)` has no branch ``. A branch that never runs gives a warning
 - ⚠️ Errors are checked before the start: a function must name in `raises` every error that can leave it, a call that can raise needs `try` or `rescue`. A `try` or a `rescue` with nothing to do is an error
+- ⚠️ [`borrow`](docs/language/types.md#borrowed-arrays) is checked by `run`, `test` and `check` too, not only by `build`: a borrowed array cannot be changed without `borrow mut`, saved or seen by a lambda
 
 ### Language
 

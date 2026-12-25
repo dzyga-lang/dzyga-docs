@@ -91,7 +91,7 @@ fill(squares, 4)
 largest(squares)  # => 16
 ```
 
-`dzyga build` checks that a function does not change an array it only reads, does not keep it, and does not get the same array twice if it changes it. `dzyga run` accepts `borrow` but does not check it yet.
+A function cannot change an array it only reads, keep it, or get the same array twice if it changes it. `run`, `test`, `check` and `build` report the same errors, see [Borrowed arrays](language/types.md#borrowed-arrays).
 
 An array belongs to one variable, its memory is freed when the function ends. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function are not supported yet. Neither are `map`, `sum` and the other methods, slices and `==`.
 
