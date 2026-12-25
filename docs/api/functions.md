@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
+**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string-raises-inputerror) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
 
 ### `puts(...) → nil`
 
@@ -19,17 +19,37 @@ a
 [nil, "a"]
 ```
 
-### `gets → String?`
+### `gets → String? raises InputError`
 
 Reads a line of input without the line break at the end. When the input has ended, `nil`.
 
 ```ruby
-line = gets
+line = try gets
 while line
   puts "read: #{line}"
-  line = gets
+  line = try gets
 end
 ```
+
+A line that is not UTF-8 text and a failure to read are an `InputError`, the reason is in its `message`. The rules are the same as for any function [with `raises`](../language/errors.md): write `try` or catch the error.
+
+```ruby
+begin
+  name = try gets
+  puts "Hello, #{name ?? "nobody"}"
+rescue e : InputError
+  puts "bad input: #{e.message}"
+end
+```
+
+```text
+Hello, nobody
+```
+
+- After a line that is not text the next `gets` reads the line after it. After a failure it tries to read again, so in a loop leave after a few errors.
+- `gets rescue nil` cannot tell a wrong line from the end of input: a loop until `nil` stops there.
+- `gets!` is a `panic` both after an error and at the end of input.
+- An own error can have the parent `InputError`.
 
 ### `ARGS → Array(String)`
 

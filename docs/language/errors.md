@@ -169,7 +169,7 @@ failed: no answer from /old
 - `message` can be written again. It gets its value last and sees all the fields, so no other field can read it.
 - A `rescue` of an heir goes above the one of its parent. Below it, or in one list with it, is an error: the parent has already caught everything.
 - `Error` is above all errors: `error Timeout < Error` is the same as without a parent.
-- The parent can be an error from a module or another file, and [`JsonError`](../api/JSON.md), but not `ActorDown` and `ActorTimeout`.
+- The parent can be an error from a module or another file, [`JsonError`](../api/JSON.md) and [`InputError`](../api/functions.md#gets--string-raises-inputerror), but not `ActorDown` and `ActorTimeout`.
 
 ## An error in a block
 

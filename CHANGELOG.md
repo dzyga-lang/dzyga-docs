@@ -20,6 +20,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 ### Language
 
 - [`unless`](docs/language/basics.md#conditions) is `if` with the opposite condition: `puts 1 unless ready`, with a body and `else`, on one line and after a pattern of `in`. After `return unless user` the variable `user` is not `nil`. ⚠️ The word is reserved now: a variable, a parameter, a field and a function of a file can no longer be called `unless`
+- ⚠️ [`gets`](docs/api/functions.md#gets--string-raises-inputerror) raises `InputError` if a line is not UTF-8 text or the input cannot be read. Before it was a `panic`, which cannot be caught. At the end of input it is still `nil`. An old program with `gets` does not start: write `try gets`, and in a function also `raises InputError`, or `gets rescue nil` if the reason does not matter. `gets!` and dynamic files need no changes
 - [Groups of errors](docs/language/errors.md#groups-of-errors): `error Timeout < HttpError` has the fields of its parent. `rescue`, `raises` and `assert_raises` with the parent are for its heirs too. A `rescue` of an heir below its parent is an error
 - [Settings](docs/language/config.md): `config App` with typed fields, `env("NAME", default: 5)`, `secret`, values `on :staging`, `.env` files, mixins with `prefix:`. All errors are shown before the program starts
 - [Environments](docs/language/config.md#environments): `DZYGA_ENV`, `Dzyga.env`, `environments` in the `Spinfile`. `ENV["NAME"]` reads any variable
