@@ -11,6 +11,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) puts new bodies of methods into the running program: variables, objects and actors keep their state. After other changes the program runs again, as before
 - [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) also watches `.env` files
 - [`dzyga doc --html`](docs/cli.md#dzyga-doc---html) makes a site about the whole project that opens from the disk, [`dzyga doc --json`](docs/cli.md#dzyga-doc---json) prints the same for editors and agents
+- `dzyga test` [calls functions with `ensures` and methods of classes with `invariant`](docs/language/contracts.md#random-tests) with random arguments and shows the simplest call that breaks a contract: `broken by: cut(42)`. The arguments are the same every time, `dzyga test --seed 7` takes others. ⚠️ `dzyga test` can fail in an old project if a contract there is wrong
 - [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
 - ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
 - `dzyga build` compiles [contracts](docs/language/contracts.md#in-a-compiled-program): `requires` and `ensures` of functions and of methods of a `struct`

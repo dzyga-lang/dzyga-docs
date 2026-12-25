@@ -141,6 +141,46 @@ end      # error: `requires` must change nothing
 
 If a call in a condition can raise an error, catch it there: `requires valid?(text) rescue false`.
 
+## Random tests
+
+[`dzyga test`](../cli.md#dzyga-test) calls every function with `ensures` and every public method of a class with `invariant` with random arguments. A broken contract is a failed test, and the report shows the simplest call that breaks it:
+
+```ruby
+def discount(sum : Int) : Int
+  requires sum >= 0
+  ensures result <= sum
+
+  sum > 100 ? sum - 10 : 5
+end
+
+test "discount of a big sum" do
+  assert discount(200) == 190
+end
+```
+
+```text
+✗ contract discount
+✓ discount of a big sum
+
+Failed:
+
+1. contract discount (a.dzg:1)
+broken by: discount(0)
+a.dzg:3:3: panic: contract of `discount` is broken: `ensures result <= sum`
+  ensures result <= sum
+  ^^^^^^^^^^^^^^^^^^^^^
+
+Tests: 2, failed: 1
+```
+
+- A function gets up to 100 calls. Arguments that do not fit `requires` are replaced, and so are those that stop the code with another `panic`, like a division by zero.
+- The arguments are the same every time, so a test does not fail by chance. `dzyga test --seed 7` takes others, the same ones for every 7.
+- Objects are made with `new`, `T` is `Int`. Every call starts with new constants and empty shared tables. `before` and `after` of `test_setup` do not run.
+- A call has a limit of steps, so an endless loop does not stop the other tests.
+- Contracts of the spins you use are checked in their own folders, not in your project.
+
+Some functions cannot be called like this, and the report says why: `- contract save: not checked, it prints`. These are functions that print, write to the log, read input, call `exit` or use an actor, methods of actors, functions that take a block or a lambda, and those for which almost no arguments fit. Such a line is not a failure. A method without its own `ensures` gets no line.
+
 ## In a compiled program
 
 [`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and of methods of a `struct`. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, so there is no `rescue` yet.
