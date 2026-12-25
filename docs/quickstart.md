@@ -11,7 +11,7 @@ dzyga 1> 1 + 2
 => 3
 ```
 
-To leave: `exit` or Ctrl+D. Longer pieces are easier to write in a file and run with `dzyga run --watch file.dzg`: the program runs again after every change.
+To leave: `exit` or Ctrl+D. Longer pieces are easier to write in a file and run with `dzyga run --watch file.dzg`: every change goes into the running program, or the program runs again.
 
 In the examples `# =>` shows the value, or what `puts` prints.
 

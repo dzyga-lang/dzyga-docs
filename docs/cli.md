@@ -3,7 +3,7 @@
 | Command | What it does |
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
-| [`dzyga run --watch file.dzg`](#dzyga-run---watch) | runs it again after every change |
+| [`dzyga run --watch file.dzg`](#dzyga-run---watch) | puts every change into the running program or runs it again |
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
@@ -43,10 +43,27 @@ dzyga run --watch file.dzg args
 ```
 
 - Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`. Files that [macros](language/macros.md#reading-a-file) read and [`.env` files](language/config.md#where-a-value-comes-from) are watched too.
+- If only the bodies of methods have changed, the program goes on with the new code and keeps its variables and objects: `dzyga: changed lib/a.dzg, reloaded`. After other changes it runs again: `dzyga: changed lib/a.dzg, restarting`.
 - If a change has an error, the error is shown and the old program keeps running.
 - When the program ends, it waits for the next change.
 - `--watch` goes before the file name. After the name it is an argument of the program.
 - To stop: Ctrl+C.
+
+| What has changed | What happens |
+|---|---|
+| the body of a function or a method | the next call runs the new code |
+| a new function, method or type | it is added |
+| fields of an actor | actors of this type start again with the values from `spawn`, then `on_start` runs |
+| tests | nothing, the program goes on |
+| commands of the file you run, constants, `shared`, settings, `supervisor Root`, `Spinfile`, `.env` | the program runs again |
+| fields of a `class` or a `struct`, a parent, `invariant`, a mixin, an `enum`, a macro | the program runs again |
+| parameters, the result or `raises` of a function, a removed or renamed one | the program runs again |
+
+- A call that has already started ends with the old code, and so does a message of an actor. A lambda keeps the code it was made from. So the body of a long loop is better in its own function.
+- `lazy` and `@memoized` of a changed class are computed again. A value written to a `lazy` field stays.
+- The state could come from the old code. To start from the beginning, save the file without changes.
+- The program also runs again if it has a `debugger`, if a change touches your own `hash` or `==`, and if an actor with new fields is busy for more than a second.
+- On Windows the program always runs again.
 
 ## `dzyga build`
 

@@ -8,6 +8,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 - [`dzyga lsp`](docs/cli.md#dzyga-lsp), a language server: errors while you type, go to definition by types, types and comments on hover. The [VS Code extension](docs/install.md#editor) starts it by itself
 - [`dzyga config --env staging`](docs/cli.md#dzyga-config) shows the settings of a program, their variables and where each value is from. Secrets are hidden
+- [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) puts new bodies of methods into the running program: variables, objects and actors keep their state. After other changes the program runs again, as before
 - [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) also watches `.env` files
 - [`dzyga doc --html`](docs/cli.md#dzyga-doc---html) makes a site about the whole project that opens from the disk, [`dzyga doc --json`](docs/cli.md#dzyga-doc---json) prints the same for editors and agents
 - [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
