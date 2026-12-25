@@ -12,7 +12,9 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 ### Language
 
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
+- [Your own `new`](docs/language/objects.md#your-own-new) in a class: `def self.new(...)` takes any parameters, and `super(...)` in it creates the object from its fields
 - [Contracts](docs/language/contracts.md): `requires` and `ensures` in a `def`, `invariant` in a class and an actor. A broken contract is a `panic`. A `requires` in a message stops only the caller, the actor works on
+- The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`
 
 ## 0.2.0, 2026-12-25
 

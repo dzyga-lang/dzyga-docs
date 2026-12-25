@@ -8,7 +8,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 - `nil` is only possible in types with `?`: `String?`.
 - Errors are visible in the signature (`raises NotFound`) and at the call (`try load(1)`).
 - Fields have no `@`. From outside a field is read-only, `writable` allows writing.
-- `new` is created for you and takes the fields by name, `initialize` is not needed.
+- `new` is created for you and takes the fields by name. Instead of `initialize` write [`def self.new`](language/objects.md#your-own-new), `super(...)` in it creates the object.
 - Any function argument can be passed by name.
 - A `struct` is copied, a `class` is passed by reference.
 - Declared classes cannot be reopened. [`extend`](language/extensions.md) adds methods to any type, but replaces nothing.

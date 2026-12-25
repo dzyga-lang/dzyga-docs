@@ -112,6 +112,40 @@ end
 User.guest.name  # => "guest"
 ```
 
+## Your own `new`
+
+When an object is made not from its fields, write `def self.new`. `super(...)` in it creates the object and takes the fields by name:
+
+```ruby
+class User
+  name : String
+  private hash : String
+
+  def self.new(name : String, password : String) : User
+    super(name: name, hash: "#{name}:#{password.size}")
+  end
+
+  def password?(value : String) : Bool
+    hash == "#{name}:#{value.size}"
+  end
+end
+
+class Admin < User
+  level : Int = 1
+end
+
+User.new("Anya", password: "secret").password?("secret")   # => true
+Admin.new("Boss", password: "root", level: 5).level        # => 5
+```
+
+- It replaces the ready `new`: `User.new(name: "Anya", hash: "x")` is an error before the start.
+- There is no object before `super`, so fields and methods cannot be used there. To work with the object after it, write `user = super(...)` and end with `user`.
+- `super` is written once, right in the body: not in an `if`, a block or `begin`. `return` is not allowed.
+- `new` can have `raises`, then the call needs `try`: `try Page.new(1)`.
+- A subclass takes the parameters of the parent's `new` and its own fields by name. It can have its own `new` with any parameters, `super(...)` in it takes the same as the ready one would.
+- [`invariant`](contracts.md#invariant) is checked when the whole `new` has finished.
+- A `struct`, an `error` and an actor cannot have their own `new`. `factory`, `JSON.parse`, and `private`, decorators, `&block`, `*rest` and `forall` at `new` are not supported yet.
+
 ## Inheritance
 
 ```ruby
