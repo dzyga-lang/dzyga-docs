@@ -48,7 +48,7 @@ Hello, nobody
 
 - After a line that is not text the next `gets` reads the line after it. After a failure it tries to read again, so in a loop leave after a few errors.
 - `gets rescue nil` cannot tell a wrong line from the end of input: a loop until `nil` stops there.
-- `gets!` is a `panic` both after an error and at the end of input.
+- `gets!` raises `PanicError` both after an error and at the end of input.
 - An own error can have the parent `InputError`.
 
 ### `ARGS → Array(String)`
@@ -79,10 +79,10 @@ end
 
 ### `panic(text)`
 
-Stops the program, prints the text and the place in the file, the exit code is 1. It cannot be caught.
+Raises [`PanicError`](../language/errors.md#panic). If nobody catches it, the program prints the text and the place in the file and stops with code 1.
 
 ```ruby
-panic "this cannot happen"  # panic: this cannot happen
+panic "this cannot happen"  # PanicError: this cannot happen
 ```
 
 ### `dbg(x) → x`
@@ -123,7 +123,7 @@ debug 3> continue
 
 - `continue` or Ctrl+D goes on to the next `debugger`, `exit` ends the program.
 - Changes of variables, fields and objects stay. A variable keeps its type: `percent = "a"` is an error. New variables live until `continue`.
-- An error or a `panic` in the typed code is printed, and the program stays where it is.
+- An error in the typed code is printed, and the program stays where it is.
 - The keys and the history are the same as in the [console](../cli.md#dzyga-console), and Tab knows the names at this place. Ctrl+C cancels what is typed. While code is running, it ends the program, and in the console it stops only the input.
 - Under `dzyga run --watch` you type as in a simple terminal, without these keys.
 - `return`, `break`, `next` and declarations do not work there. `call` of a [decorator](../language/decorators.md) is `not supported yet`.
@@ -164,11 +164,11 @@ found  # => 8
 
 ### `assert condition`
 
-In a test it fails the test, in an ordinary program it is a `panic`. Shows both sides of the comparison.
+In a test it fails the test, in an ordinary program it stops the program, and `rescue` does not catch it. Shows both sides of the comparison.
 
 ```ruby
 assert 1 + 1 == 2
-assert 1 + 1 == 3  # panic: assert
+assert 1 + 1 == 3  # error: assert failed
 ```
 
 ### `assert_raises(Type, ...) { ... } → Error`

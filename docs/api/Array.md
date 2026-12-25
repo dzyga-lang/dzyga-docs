@@ -19,7 +19,7 @@ All elements have one type, so `[1, "a"]` is an error. For values of different t
 ```ruby
 mixed : Array(Dynamic) = [1, "a"]
 mixed[0].as(Int) + 1  # => 2
-mixed[1].as(Int)      # panic: expected Int, got String "a"
+mixed[1].as(Int)      # TypeError: expected Int, got String "a"
 ```
 
 If the program has to find out what each element is, make an [`enum`](../language/matching.md#enum) with a variant for every type.
@@ -28,13 +28,13 @@ If the program has to find out what each element is, make an [`enum`](../languag
 
 ### `items[i] → T`
 
-The element with this index. If there is no such element or the index is negative, `panic`.
+The element with this index. If there is no such element or the index is negative, `IndexError`.
 
 ```ruby
 items = [5, 2, 8]
 items[0]   # => 5
-items[9]   # panic: 9
-items[-1]  # panic: -1
+items[9]   # IndexError: there is no element with index 9
+items[-1]  # IndexError: there is no element with index -1
 ```
 
 ### `items[from..to] → Array`
@@ -57,7 +57,7 @@ Replaces an element that already exists. The array does not grow.
 items = [1, 2]
 items[0] = 5
 items         # => [5, 2]
-items[2] = 1  # panic: 2
+items[2] = 1  # IndexError: there is no element with index 2
 ```
 
 ### `items << x → Array`
@@ -90,7 +90,7 @@ rest   # => [2, 3]
 start  # => [1, 2]
 ```
 
-If there are too few elements for the names without `*`, it is a `panic`. Without `*` an array is not unpacked at all.
+If there are too few elements for the names without `*`, it is a `TypeError`. Without `*` an array is not unpacked at all.
 
 `*` inside `[ ]` and `Set[ ]` inserts the elements of an array, `Set`, range or tuple:
 
@@ -150,7 +150,7 @@ One string out of all the elements, with `separator` between them. The elements 
 [1, 25].join           # => "125"
 ```
 
-An array inside the array is a `panic`.
+An array inside the array is a `TypeError`.
 
 ### `last → T?`
 

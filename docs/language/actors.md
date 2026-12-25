@@ -72,7 +72,7 @@ puts basket.items       # => ["tea"]
 - If one array is in a message twice, it is one array in the copy too.
 - Data that many actors need can lie in a [shared table](shared-tables.md).
 - A method of an actor cannot take a block or `borrow`: neither can be copied. Blocks inside its methods work as usual.
-- A lambda or a `Future` in a message is not supported yet and stops the program with a `panic`.
+- A lambda or a `Future` in a message is not supported yet and is a `TypeError`.
 
 ## Errors
 
@@ -106,7 +106,7 @@ only 3 left
 2
 ```
 
-A `panic` in an actor is a [fall](#when-an-actor-falls). `exit` in an actor stops the whole program.
+An error that nobody caught in an actor is a [fall](#when-an-actor-falls). `exit` in an actor stops the whole program.
 
 If an actor waits for an answer of another one, and that one calls the first actor back, nobody would ever answer. The program stops at this call at once:
 
@@ -126,7 +126,7 @@ actor Pong
   end
 end
 
-Ping.spawn.start(Pong.spawn)      # panic: actor `Ping` is busy
+Ping.spawn.start(Pong.spawn)      # ActorDown: Ping is down: actor `Ping` is busy
 ```
 
 ## Not waiting: `async`
@@ -219,14 +219,14 @@ puts try sum([counter.async.add(1), counter.async.add(1)])    # => 3
 ### The queue
 
 - The queue of an actor holds 1000 messages. If it is full, the sender waits, with `async` too.
-- When the code of a file ends, the program waits until the actors have taken all messages, and then [they stop](#the-end-on_stop). So does each part of a test and each input of the console. After a `panic`, an error or `exit` it does not wait.
+- When the code of a file ends, the program waits until the actors have taken all messages, and then [they stop](#the-end-on_stop). So does each part of a test and each input of the console. After an error that nobody caught or `exit` it does not wait.
 - Before `gets` in the code of a file the messages that were sent are done too.
 
 For now everything runs in one thread. An actor takes its messages when somebody needs it: at `await`, at an ordinary call, when the queue is full and at the end. So `async` does not make a program faster yet.
 
 ## How long the caller waits
 
-A call of an actor waits for the answer for 5 seconds, and the time in the queue counts. After that the caller gets a `panic`. `within` says another time:
+A call of an actor waits for the answer for 5 seconds, and the time in the queue counts. After that the caller gets an `ActorTimeout`. `within` says another time:
 
 ```ruby
 actor Report
@@ -240,7 +240,7 @@ puts report.within(30.seconds).build                  # => 42
 puts report.within(30.seconds).async.build.await      # => 42
 ```
 
-A `rescue` around the call catches it the same way as a [fall](#when-an-actor-falls), but the error is `ActorTimeout`:
+A `rescue` around the call catches it the same way as a [fall](#when-an-actor-falls). `ActorError` is the parent of both errors:
 
 ```ruby
 shared Trays : Table(String, Int)
@@ -310,10 +310,10 @@ end
 saved 2
 ```
 
-- It runs at the end of the program, after `exit`, SIGTERM and Ctrl+C. After a `panic` or an error that nobody caught it does not run: the state may be wrong.
+- It runs at the end of the program, after `exit`, SIGTERM and Ctrl+C. After an error that nobody caught it does not run: the state may be wrong.
 - The actor that has started last stops first. So an actor that yours has called in `on_start` still answers in `on_stop`. A call of an actor that has already stopped gives `ActorDown`.
 - An actor that was interrupted in the middle of a message, by `exit` or by [the end of the waiting time](#how-long-the-caller-waits), has no `on_stop`. The log says so: `[error] actor not stopped name="Counter" error="its message has not ended"`.
-- A `panic` in `on_stop` is only a record in the log, the others still stop. `exit 4` in it changes the exit code.
+- An error in `on_stop` is only a record in the log, the others still stop. `exit 4` in it changes the exit code.
 - `on_stop` takes nothing, gives nothing and has no `raises`. Your code cannot call it.
 - In a test it runs after the `after` of `test_setup`, if the test has passed. In the console it runs at the end of the console.
 
@@ -323,7 +323,7 @@ All this can take 30 seconds. If it is not enough, the program ends with code 1,
 
 ## When an actor falls
 
-A `panic` in a method makes the actor fall. The one who waits for the answer can catch that with `rescue`, and then the actor starts again from its first state:
+An error in the code that leaves a method, like a division by zero, makes the actor fall. The one who waits for the answer can catch that with `rescue`, and then the actor starts again from its first state:
 
 ```ruby
 actor Calc
@@ -353,10 +353,10 @@ end
 puts text                       # => Calc is down: division by zero
 ```
 
-- The error is `ActorDown`, it has only `message`. `rescue ActorDown`, `rescue Error` and `rescue` at the end of a line catch it.
-- The `rescue` must be in the same function as the call. Blocks belong to the function, lambdas do not.
+- The error is `ActorDown`, it has only `message`. `rescue ActorDown`, `rescue ActorError`, `rescue Error` and `rescue` at the end of a line catch it, also in a function above.
+- An actor that catches the error itself does not fall.
 - Without a `rescue` the one who waits falls too. If it is the program, the program stops.
-- `rescue` does not catch a `panic` of the caller itself: in an argument, in its own method, in a broken `requires`.
+- An error of the caller itself is not a fall and keeps its name: in an argument, in its own method, in a broken `requires`.
 - A call of an actor needs no `try` because of a fall. To pass the fall on as an error, write `raises ActorDown` or `raises Error`, then `try` is needed:
 
 ```ruby
@@ -408,11 +408,11 @@ Anya is ready
 
 ### The owner
 
-The owner of an actor is the actor whose code called `spawn`. For the code of a file, a test and the console it is the program, and also for an actor from [`Root.spawn`](#rootspawn). When the owner falls, all its actors stop for good, and if it starts again, it can create new ones in `on_start`. A call of a stopped actor is an `ActorDown` with the text `Cart has stopped`, without a `rescue` it is a `panic`.
+The owner of an actor is the actor whose code called `spawn`. For the code of a file, a test and the console it is the program, and also for an actor from [`Root.spawn`](#rootspawn). When the owner falls, all its actors stop for good, and if it starts again, it can create new ones in `on_start`. A call of a stopped actor is an `ActorDown` with the text `Cart has stopped`, without a `rescue` it stops the caller.
 
 ### The limit
 
-An actor starts again three times in 5 seconds at most. After the fourth fall it stops for good, and its owner falls, even if each fall was caught. If the owner is the program, the program stops:
+An actor starts again three times in 5 seconds at most. After the fourth fall it stops for good, and its owner falls, even if each fall was caught. No `rescue` on the way catches this. If the owner is the program, the program stops:
 
 ```ruby
 actor Calc
@@ -423,7 +423,7 @@ end
 
 calc = Calc.spawn
 (1..3).each { |n| calc.div(0) rescue 0 }
-calc.div(0) rescue 0    # panic: `Calc` has fallen 4 times in 5 seconds
+calc.div(0) rescue 0    # ActorError: `Calc` has fallen 4 times in 5 seconds
 ```
 
 ## One for the whole program
@@ -498,7 +498,7 @@ single actor Rates
   def usd : Int
     usd
   end
-end    # panic: division by zero
+end    # ZeroDivisionError: division by zero
 ```
 
 ### `main actor`
@@ -651,7 +651,7 @@ letters = (1..4).map { |i| Mailer.async.send }
 puts letters.map { |letter| letter.await }    # => [1, 1, 2, 2]
 ```
 
-- An actor is free if it has not fallen and is not in the middle of a message. The one with the shortest queue answers. If all of them wait for this very call, it is a `panic`, like a call of a busy actor.
+- An actor is free if it has not fallen and is not in the middle of a message. The one with the shortest queue answers. If all of them wait for this very call, it is a `DeadlockError`, like a call of a busy actor.
 - Each one has its own state. **For now everything runs in one thread, so a `pool` does not make a program faster.** It helps when one of its actors is busy or has fallen. Do not rely on which one answers: this will change with threads.
 - It is an ordinary `actor` where every field has a default value or `lazy`, without `def self.`.
 - `m = Mailer` is an error, because the name is not one actor. `Mailer.spawn` starts one more that is not in the pool.

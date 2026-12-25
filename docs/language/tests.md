@@ -71,7 +71,7 @@ examples/tests.dzg:61:14: assert failed
              ^^^^^^^^^^^^^^^^^
 ```
 
-`assert` also works in an ordinary program, there it is a `panic`.
+`assert` also works in an ordinary program, there it stops the program, and `rescue` does not catch it.
 
 ## `assert_raises`
 

@@ -57,7 +57,7 @@ user.theme = "dark"
 user.rename("Anna")
 user.name           # => "Anna"
 user.email          # => "anya@example.com"
-user.name = "Olya"  # panic: name
+user.name = "Olya"  # error: field `name`
 ```
 
 - A getter is `def email : String`, a setter is `def email=(value : String)`. `new` also writes through the setter.
@@ -243,7 +243,7 @@ puts larger(prices[0], prices[1])   # 7 UAH
 puts larger("a", "b")               # b
 ```
 
-Values of different types cannot be compared: `larger(prices[0], 5)` is a `panic`. The name `Comparable` is not taken, a program can have its own.
+Values of different types cannot be compared: `larger(prices[0], 5)` is a `TypeError`. The name `Comparable` is not taken, a program can have its own.
 
 ## Modules
 

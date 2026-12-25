@@ -222,7 +222,7 @@ move_right(Point.new, 5)           # error: it is a copy, the change would be lo
 
 ## Dynamic files
 
-A file whose first line is `# dynamic` is not checked. There a wrong type is a `panic` when the program gets to it, and parameters need no types:
+A file whose first line is `# dynamic` is not checked. There a wrong type is a `TypeError` when the program gets to it, and parameters need no types:
 
 ```ruby
 # dynamic
@@ -253,7 +253,7 @@ def next_number(value : Dynamic) : Int
 end
 
 puts next_number(1)                # => 2
-next_number("a")                   # panic: expected Int, got String "a"
+next_number("a")                   # TypeError: expected Int, got String "a"
 ```
 
 ```ruby
@@ -286,8 +286,8 @@ puts add!(1, 2)                    # 3
 ```
 
 - Everything that comes from there is `Dynamic`, even if a type is written: results of functions, fields, constants. `User.new` still gives a `User`.
-- A call needs `try`, `rescue` or `!`, because any error can come from there. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them is a `panic`.
-- When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `panic` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
+- A call needs `try`, `rescue` or `!`, because any error can come from there. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them becomes a `PanicError`.
+- When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `TypeError` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
 - If a class from a dynamic file inherits an ordinary one, the results of its methods are checked against the parent.
 - `dzyga build` cannot compile code from dynamic files yet.
 
@@ -315,15 +315,15 @@ DZYGA
 
 ### Collections from a dynamic file
 
-An array, a `Hash` and a `Set` remember the type of their elements. If an ordinary file gives `Array(Int)` to a dynamic one, `items << "a"` is a `panic` there. A collection made in a dynamic file takes everything, its type is `Array(Dynamic)`, and it does not fit `Array(Int)`. Convert it with `.to`:
+An array, a `Hash` and a `Set` remember the type of their elements. If an ordinary file gives `Array(Int)` to a dynamic one, `items << "a"` is a `TypeError` there. A collection made in a dynamic file takes everything, its type is `Array(Dynamic)`, and it does not fit `Array(Int)`. Convert it with `.to`:
 
 ```ruby
 items : Array(Dynamic) = [1, 2]
 puts items.to(Array(Int)).sum      # => 3
 mixed : Array(Dynamic) = [1, "a"]
-mixed.to(Array(Int))               # panic: element 1: expected Int, got String "a"
+mixed.to(Array(Int))               # TypeError: element 1: expected Int, got String "a"
 ```
 
 - `.to` checks every element and makes a copy, also of the arrays inside. `.as` only looks at the type that the array remembers, so it is fast for any size.
-- An integer does not become a `Float`: `prices << 3` in a dynamic file is a `panic` if `prices` is `Array(Float)`.
+- An integer does not become a `Float`: `prices << 3` in a dynamic file is a `TypeError` if `prices` is `Array(Float)`.
 - Your own types with parameters work the same way: `Stack(Int).new` in a dynamic file fits `Stack(Int)`, `Stack.new` does not. `.to` does not convert them.

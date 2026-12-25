@@ -134,7 +134,7 @@ end                                   # error: the condition of a branch must ch
 
 A function in a condition can fill an array that it created itself. If the check has to do more, put an ordinary `if` inside the branch.
 
-In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value without a branch is a `panic`.
+In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value without a branch is a `MatchError`.
 
 ## Not supported yet
 

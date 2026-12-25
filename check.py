@@ -3,8 +3,9 @@
 
 - every ```ruby block is run;
 - `expression  # => value` and `puts x  # => text` are compared with the output;
-- `# panic: text` and `# error: text`: the line must fail with this text, and after `end` it is
-  everything from the last line without an indent;
+- `# IndexError: text` or another name of an error: the line must fail with this name and text, and
+  after `end` it is everything from the last line without an indent;
+- `# error: text`: the same without a name;
 - a ```text block right after ```ruby is the whole output of the program, or the report for tests;
 - links lead to existing files and headings.
 """
@@ -17,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DZYGA = Path(sys.argv[1]).resolve()
-FAILS = re.compile(r"^(.*?)\s*# (panic|error): (.+)$")
+FAILS = re.compile(r"^(.*?)\s*# (error|(?:[A-Z]\w*::)*[A-Z]\w*): (.+)$")
 # A line that starts with `#` is a comment, and `dzyga test` checks examples in it.
 VALUE = re.compile(r"^(?!\s*#)(.*?)\s*# => (.*)$")
 BLOCK = re.compile(r"^( *)```ruby\n(.*?)^ *```$(?:\n\n```text\n(.*?)^```$)?", re.M | re.S)
@@ -38,7 +39,8 @@ def check_block(place, code, output):
     lines, expected, falls = [], [], []
     for line in code.split("\n"):
         if match := FAILS.match(line):
-            falls.append((lines[:], match[1], match[3]))
+            text = match[3] if match[2] == "error" else f"{match[2]}: {match[3]}"
+            falls.append((lines[:], match[1], text))
             if match[1] == "end":
                 start = max(i for i, line in enumerate(lines) if line[:1].strip())
                 # Decorators above `def`.

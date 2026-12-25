@@ -100,7 +100,7 @@ For how many elements the block says "yes".
 
 ### `each_slice(n) { |part| ... } → self`
 
-Calls the block with arrays of `n` elements. The last one can be shorter. `n` less than 1 is a `panic`.
+Calls the block with arrays of `n` elements. The last one can be shorter. `n` less than 1 is a `CallError`.
 
 ```ruby
 (1..5).each_slice(2) { |part| puts part }
@@ -144,7 +144,7 @@ Set[5, 6].first  # => 5
 
 ### `first(n) → Array`
 
-The first `n` elements, or all of them if there are fewer. A negative `n` is a `panic`.
+The first `n` elements, or all of them if there are fewer. A negative `n` is a `CallError`.
 
 ```ruby
 [5, 2, 8].first(2)  # => [5, 2]
@@ -227,7 +227,7 @@ Whether the block does not say "yes" for any element.
 
 ### `parallel_map(limit: n) { |element| ... } → Array`
 
-An array of the block's results in the order of the elements, like `map`. It is made to work with several elements at once, no more than `limit`. `limit` is obligatory, less than 1 is a `panic`.
+An array of the block's results in the order of the elements, like `map`. It is made to work with several elements at once, no more than `limit`. `limit` is obligatory, less than 1 is a `CallError`.
 
 **For now the blocks run one after another, so it is not faster than `map`.** The rules below already work, and a program will not have to change when real parallel work appears. Do not rely on the order in which different elements print something or call actors: only the order of the results is promised.
 
@@ -265,8 +265,8 @@ rows   # => [[3, 1], [2]]
 - `break` and `return` do not work in the block. `next` ends the work with one element.
 - Copies take time. If the block needs one field of a large object, put it into a variable before the call.
 - An [actor](../language/actors.md) is not copied: all the blocks call the same one. In a method of an actor the block cannot use `self`, fields and own methods, so put a field into a variable first. The actor takes no messages until the blocks end.
-- `&f` with a lambda works by the same rules, but they are checked when the program gets to the call, and a broken one is a `panic`. The same is true for a [dynamic file](../language/types.md#dynamic).
-- A range without an end is a `panic`.
+- `&f` with a lambda works by the same rules, but they are checked when the program gets to the call, and a broken one is a `CallError`. The same is true for a [dynamic file](../language/types.md#dynamic).
+- A range without an end is a `CallError`.
 
 ```ruby
 total = 0

@@ -29,7 +29,7 @@ The program gets everything after the file name in [`ARGS`](api/functions.md#arg
 | Exit code | When |
 |---|---|
 | 0 | the program reached the end |
-| 1 | an error in the program, an uncaught error or a `panic` |
+| 1 | an error in the program or an error that nobody caught |
 | 2 | the command was called incorrectly |
 | your own | the program called [`exit code`](api/functions.md#exitcode--0) |
 | 130, 143 | Ctrl+C and SIGTERM. A program with actors [stops them first](language/actors.md#the-end-on_stop) |
@@ -75,7 +75,7 @@ dzyga build -o fib numbers.dzg   # makes ./fib
 dzyga build --only-requires numbers.dzg   # without `ensures` and `invariant`
 ```
 
-Makes an executable file. It runs without `dzyga` and works the same as in `dzyga run`: the same output, the same `panic` and exit code.
+Makes an executable file. It runs without `dzyga` and works the same as in `dzyga run`: the same output, the same errors and exit code. `rescue` cannot be compiled yet.
 
 You need `clang` 15 or newer: `xcode-select --install` on macOS, the package `clang` on Linux. To use another one, write its path in `DZYGA_CLANG`.
 
@@ -102,7 +102,7 @@ For anything else the answer is `not supported yet`.
 
 Types are checked first, with the same errors as in `dzyga run`. `not supported yet` is only about the code the program can reach: a function nobody calls does not get in the way.
 
-Changing a copy of a struct is also an error here: `make_point().x = 5`. In `dzyga run` it is a `panic`.
+Changing a copy of a struct is also an error here: `make_point().x = 5`. In `dzyga run` it is a `NoMethodError`.
 
 ### Arrays and `borrow`
 

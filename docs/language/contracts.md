@@ -20,16 +20,16 @@ end
 cart = Cart.new
 puts cart.add(5)        # => 5
 puts cart.add(7)        # => 12
-cart.add(0)             # panic: contract of `Cart.add` is broken: `requires price > 0`
+cart.add(0)             # RequiresError: contract of `Cart.add` is broken: `requires price > 0`
 ```
 
 | | When it is checked | Who is wrong |
 |---|---|---|
-| `requires` | before the method | the caller, the `panic` points at the call |
-| `ensures` | after the method, if it did not end with an error | the method, the `panic` points at the condition |
-| `invariant` | after `new` and after every public method, after an error too | the class |
+| `requires` | before the method | the caller, `RequiresError` points at the call |
+| `ensures` | after the method, if it did not end with an error | the method, `EnsuresError` points at the condition |
+| `invariant` | after `new` and after every public method, after an error from `raises` too | the class, `InvariantError` points at the condition |
 
-A broken contract is a mistake in the code, so it is a `panic` and `rescue` does not catch it. What happens in real life, like a lack of money, is an error from [`raises`](errors.md).
+A broken contract is a mistake in the code. `rescue ContractError` catches all three, but the object stays as the method has left it, so it is better to fix the code. What happens in real life, like a lack of money, is an error from [`raises`](errors.md).
 
 ## `requires` and `ensures`
 
@@ -54,7 +54,7 @@ class Account
   end
 end
 
-Account.new(balance: 10).withdraw(3)      # panic: contract of `Account.withdraw` is broken: `ensures balance == old(balance) - sum`
+Account.new(balance: 10).withdraw(3)      # EnsuresError: contract of `Account.withdraw` is broken: `ensures balance == old(balance) - sum`
 ```
 
 `old` does not take what the method can change: an array, a `Hash`, a `Set`, an object. Take a value from it:
@@ -92,8 +92,8 @@ end
 
 range = Range2.new(from: 1, to: 5)
 range.move(10)
-Range2.new(from: 2, to: 1)      # panic: contract of `Range2` is broken: `invariant from <= to`
-range.cut(9)                    # panic: contract of `Range2` is broken after `Range2.cut`: `invariant from <= to`
+Range2.new(from: 2, to: 1)      # InvariantError: contract of `Range2` is broken: `invariant from <= to`
+range.cut(9)                    # InvariantError: contract of `Range2` is broken after `Range2.cut`: `invariant from <= to`
 ```
 
 - A write to a `writable` field from outside and an object from `JSON.parse` are checked too.
@@ -120,7 +120,7 @@ end
 
 counter = Counter.spawn
 puts counter.add(2)      # => 2
-counter.add(0)           # panic: contract of `Counter.add` is broken: `requires n != 0`
+counter.add(0)           # RequiresError: contract of `Counter.add` is broken: `requires n != 0`
 ```
 
 ## What a condition can do
@@ -166,14 +166,15 @@ Failed:
 
 1. contract discount (a.dzg:1)
 broken by: discount(0)
-a.dzg:3:3: panic: contract of `discount` is broken: `ensures result <= sum`
+a.dzg:3:3: EnsuresError: contract of `discount` is broken: `ensures result <= sum`
   ensures result <= sum
   ^^^^^^^^^^^^^^^^^^^^^
 
 Tests: 2, failed: 1
 ```
 
-- A function gets up to 100 calls. Arguments that do not fit `requires` are replaced, and so are those that stop the code with another `panic`, like a division by zero.
+- A function gets up to 100 calls. Arguments that do not fit `requires` are replaced, and so are those that stop the code with another error, like a division by zero.
+- `rescue` does not hide a method that breaks its own `ensures` or `invariant`: the test still fails. A broken `requires` that the function catches is not a failure.
 - The arguments are the same every time, so a test does not fail by chance. `dzyga test --seed 7` takes others, the same ones for every 7.
 - Objects are made with `new`, `T` is `Int`. Every call starts with new constants and empty shared tables. `before` and `after` of `test_setup` do not run.
 - A call has a limit of steps, so an endless loop does not stop the other tests.

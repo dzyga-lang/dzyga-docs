@@ -9,7 +9,7 @@
 | `x?.name` | if `x` is `nil`, skips the whole chain and gives `nil` |
 | `x ?? y` | `y` if `x` is `nil`. `false` stays |
 | `x ??= y` | writes `y` if `x` is `nil` now |
-| `find!(1)` | the value, or a `panic` if it is `nil` |
+| `find!(1)` | the value, or a `PanicError` if it is `nil` |
 
 ```ruby
 class User
@@ -31,7 +31,7 @@ port ??= 3000
 port                           # => 8080
 
 find!(1).name                  # => "Anya"
-find!(2)                       # panic: find!
+find!(2)                       # PanicError: `find!` got `nil`
 ```
 
 `!` works with any function or method whose result can be `nil`: `[3, 4].first!`, `"42".to_i!`. You cannot declare your own name with `!`.

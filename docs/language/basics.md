@@ -2,7 +2,7 @@
 
 [Documentation](../../README.md) · next: [Functions, blocks and lambdas](functions.md)
 
-In the examples `# =>` shows the value, or what `puts` prints, `# panic:` shows that the program stops, and `# error:` that it is rejected before it runs.
+In the examples `# =>` shows the value, or what `puts` prints, `# ZeroDivisionError:` or another name shows that the program stops with [this error](errors.md#errors-in-the-code), and `# error:` that it is rejected before it runs.
 
 ## Variables and constants
 
@@ -40,7 +40,7 @@ On overflow and on division of an integer by zero the program stops. The operato
 ```ruby
 max = 9223372036854775807
 max +% 1  # => -9223372036854775808
-max + 1   # panic: overflow
+max + 1   # OverflowError: `Int` overflow
 ```
 
 Methods and bitwise operators: [`Int`](../api/Int.md), [`Float`](../api/Float.md).

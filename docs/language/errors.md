@@ -2,10 +2,12 @@
 
 [Documentation](../../README.md) · previous: [`nil`](nil.md) · next: [Tests](tests.md)
 
-There are two kinds of errors:
+There are two kinds of errors, and `rescue` catches both:
 
-- expected ones: `error`, `raise`, `raises` in the signature. You catch them;
-- failures: `panic`. The program stops, `rescue` does not catch them. The only exception is a fall of [another actor](actors.md#when-an-actor-falls).
+- expected ones: your own `error`, `raise`, `raises` in the signature. The compiler checks that nobody forgets them;
+- [errors in the code](#errors-in-the-code): a division by zero, a wrong index, `panic`. They have names too, but nobody has to write them in `raises`.
+
+If nobody catches an error, the program stops, shows its name and place, and exits with code 1.
 
 ## Declare and raise
 
@@ -50,9 +52,9 @@ end  # error: `find` can raise `NotFound`, but `title` does not say so
 ```
 
 - A call that can raise needs `try` before it or `rescue` after it.
-- A `try` with nothing to raise on its right is an error, and so is a `rescue` with nothing to catch.
+- A `try` with nothing to raise on its right is an error, and so is a `rescue NotFound` over code that cannot raise it. `rescue Error` and names of errors in the code can be anywhere.
 - `raises Error` allows any error.
-- `to_s`, `==`, `hash`, `<=>`, `[]=` and setters cannot have `raises`. No error can leave a `lazy` expression, a default value of a field or of a parameter: catch it there.
+- `to_s`, `==`, `hash`, `<=>`, `[]=` and setters cannot have `raises`. No error from `raises` can leave a `lazy` expression, a default value of a field or of a parameter: catch it there.
 - A method of a subclass cannot raise more than the method of its parent.
 - The type of a lambda has `raises` too: `load : Int -> String raises NotFound`.
 
@@ -117,7 +119,7 @@ guest
 
 - `rescue` branches are checked from top to bottom. `Error` catches any error, `rescue NotFound, Timeout` catches several, a parent catches [the whole group](#groups-of-errors).
 - After `rescue e : NotFound, Timeout` you can read `message` and the fields that both errors have. `raise e` raises the same error again.
-- `finally` always runs, even after `return` and `panic`.
+- `finally` always runs, even after `return` and errors in the code.
 - `rescue` and `finally` can be written in a `def` and in a `do ... end` block, anywhere else you need `begin ... end`. `begin` returns a value.
 - `x = load(5) rescue "guest"` gives a value instead of the error, `try` is not needed.
 
@@ -169,7 +171,7 @@ failed: no answer from /old
 - `message` can be written again. It gets its value last and sees all the fields, so no other field can read it.
 - A `rescue` of an heir goes above the one of its parent. Below it, or in one list with it, is an error: the parent has already caught everything.
 - `Error` is above all errors: `error Timeout < Error` is the same as without a parent.
-- The parent can be an error from a module or another file, [`JsonError`](../api/JSON.md) and [`InputError`](../api/functions.md#gets--string-raises-inputerror), but not `ActorDown` and `ActorTimeout`.
+- The parent can be an error from a module or another file, [`JsonError`](../api/JSON.md) and [`InputError`](../api/functions.md#gets--string-raises-inputerror), any [error in the code](#errors-in-the-code), but not `ActorError`, `ActorDown` and `ActorTimeout`.
 
 ## An error in a block
 
@@ -188,9 +190,85 @@ try [1, 2].map { |id| try find(id) }        # => ["user1", "user2"]
 [1, 5].map { |id| find(id) rescue "guest" } # => ["user1", "guest"]
 ```
 
+## Errors in the code
+
+```ruby
+def percent(part : Int, all : Int) : Int
+  part * 100 / all
+rescue ZeroDivisionError
+  0
+end
+
+puts percent(1, 4), percent(1, 0)
+
+items = [1, 2]
+puts (items[5] rescue 0)
+
+begin
+  puts items[5]
+rescue e : CodeError
+  puts e.message
+end
+```
+
+```text
+25
+0
+0
+there is no element with index 5, the array size is 2
+```
+
+| Error | When |
+|---|---|
+| `CodeError` | the parent of all the errors below |
+| `IndexError` | an index or a slice is out of bounds |
+| `MathError` | the parent of the next two, and a shift by a negative number |
+| `ZeroDivisionError` | `/` and `%` by zero |
+| `OverflowError` | a number does not fit in `Int` or `Float` |
+| `CallError` | a wrong number of arguments or a wrong value of an argument, a call that the block of `update` cannot make, the parent of the next two |
+| `NoMethodError` | there is no such method, function or field, or it is closed |
+| `TypeError` | a value has another type, also in `.as` and `.to` |
+| `ContractError` | the parent of the errors of [contracts](contracts.md) |
+| `RequiresError`, `EnsuresError`, `InvariantError` | a broken `requires`, `ensures`, `invariant` |
+| `ChangedWhileReadError` | an array, a `Hash` or a `Set` is changed while a loop goes over it |
+| `ReadOnlyError` | a field of an error or of another value that cannot be changed is written |
+| `EmptyError` | `first!`, `last!`, `min!`, `max!` of an empty collection |
+| `ParseError` | `to_i!` and `to_f!` of a text that is not a number, a variable in `ENV[...]` that is not UTF-8 text |
+| `PanicError` | `panic "text"` and any other call with `!` |
+| `MatchError` | `case` or `def` has no branch for the value |
+| `RecursionError` | more than 10,000 calls inside each other, or data nested too deep |
+| `NoValueError` | a constant or a field is read before it has a value |
+| `DeadlockError` | an actor waits for itself, or its queue is full and nobody can empty it |
+
+`ActorDown` and `ActorTimeout` have the parent `ActorError`, they are about [another actor](actors.md#when-an-actor-falls).
+
+- They need no `raises` and no `try`.
+- Your own error can have such a parent, then it needs no `raises` either:
+
+```ruby
+error BadState < CodeError
+  id : Int
+  message : String = "no state #{id}"
+end
+
+def open(id : Int) : Int
+  raise BadState.new(id: id) if id > 2
+  id
+end
+
+open(1)                     # => 1
+(open(5) rescue 0)          # => 0
+open(5)                     # BadState: no state 5
+```
+
+- `rescue Error` also hides mistakes in the code, so it is better to name the errors you expect.
+- After an error objects stay as the code has left them: nothing is taken back.
+- `rescue` does not catch `exit`, Ctrl+C, a lack of memory, failed `assert`, `should` and `assert_raises`, and an actor that has fallen [too many times](actors.md#the-limit). A failed check inside an actor fails the test too, the caller does not get `ActorDown`.
+- A program can have its own `error ParseError`. The language still raises the other one, `rescue CodeError` catches it.
+
 ## `panic`
 
-Stops the program, shows the place in the file and exits with code 1. It is for things that must never happen.
+Raises `PanicError`. It is for things that must never happen.
 
 ```ruby
 def half(n : Int) : Int
@@ -199,7 +277,7 @@ def half(n : Int) : Int
 end
 
 half(4)  # => 2
-half(3)  # panic: an even number is needed
+half(3)  # PanicError: an even number is needed
 ```
 
-`!` after a name turns an error into a `panic`: `find!(1)`, then `try` is not needed.
+`!` after a name turns an error from `raises` into a `PanicError`: `find!(1)`, then `try` is not needed. `rescue NotFound` does not catch it any more, `rescue PanicError` does.

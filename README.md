@@ -44,7 +44,7 @@ Welcome, Vera!
 | [Macros](docs/language/macros.md) | `macro`, `quote`, `$x`, `compile_error` |
 | [Types in parentheses](docs/language/generics.md) | `class Stack(T)`, `forall`, what `T` can do |
 | [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
-| [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
+| [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic`, names of all errors |
 | [Actors](docs/language/actors.md) | `actor`, `spawn`, closed fields, copies of data, falls and starting again, `single actor` for the whole program, `supervisor` |
 | [Shared tables](docs/language/shared-tables.md) | `shared Sessions : Table(String, User)`: one table for the whole program |
 | [Settings and environments](docs/language/config.md) | `config`, `env`, `secret`, `on`, `.env` files, `ENV` |

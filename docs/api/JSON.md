@@ -53,7 +53,7 @@ puts ["a", "b"].to_json, "say \"hi\"".to_json
 
 The value of the field is written, a [getter](../language/objects.md) is not called.
 
-`[1..2].to_json` is an error before the start: a range has no JSON. In a dynamic file it is a `panic`. A variant with data, `NaN`, infinity and an object that contains itself are a `panic` everywhere.
+`[1..2].to_json` is an error before the start: a range has no JSON. In a dynamic file it is a `NoMethodError`. A variant with data, `NaN`, infinity and an object that contains itself stop the program everywhere, `rescue` can catch that.
 
 ## `JSON.parse(text, type) → type raises JsonError`
 
@@ -86,13 +86,13 @@ read("[1, 2")
 line 1, column 6: expected `,` or `]`, the text ends here
 ```
 
-`JSON.parse!` stops the program with a `panic` instead:
+`JSON.parse!` raises `PanicError` instead, it needs no `try`:
 
 ```ruby
 puts JSON.parse!("[1, 2]", Array(Int))                   # => [1, 2]
 puts JSON.parse!("{\"a\": true}", Hash(String, Bool))    # => {"a" => true}
 puts JSON.parse!("2", Float)                             # => 2.0
-JSON.parse!("2.5", Int)                                  # panic: JsonError: expected Int, got a fractional number
+JSON.parse!("2.5", Int)                                  # PanicError: JsonError: expected Int, got a fractional number
 ```
 
 The type can come from a parameter [`Type(T)`](../language/generics.md#a-type-as-an-argument), so a function of your own can read any type:
