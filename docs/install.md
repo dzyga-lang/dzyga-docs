@@ -58,6 +58,8 @@ The command goes to `~/.cargo/bin`, this directory must be in your `PATH`.
 
 ## Editor
 
-There is an [extension](https://github.com/dzyga-lang/dzyga-vscode) for VS Code: highlighting, go to definition, running a file with the ▶ button. Its README explains how to install it.
+There is an [extension](https://github.com/dzyga-lang/dzyga-vscode) for VS Code: highlighting, errors while you type, go to definition, types on hover, running a file with the ▶ button. Its README explains how to install it.
+
+In another editor that supports LSP, set the command [`dzyga lsp`](cli.md#dzyga-lsp) for `.dzg` files and `Spinfile`.
 
 Next: [Dzyga in 20 minutes](quickstart.md).

@@ -13,6 +13,7 @@
 | [`dzyga doc --json`](#dzyga-doc---json) | prints the same as JSON |
 | [`dzyga expand file.dzg`](#dzyga-expand) | shows the code after macros |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
+| [`dzyga lsp`](#dzyga-lsp) | a language server for editors |
 | `dzyga --version`, `-V` | shows the version |
 | `dzyga --help`, `-h` | shows the help |
 
@@ -300,3 +301,17 @@ The console waits until the input is finished, indents new lines itself and colo
 - A function with [`debugger`](api/functions.md#debugger) stops here too, Ctrl+D then goes on with it.
 - To leave: `exit` or Ctrl+D on an empty prompt.
 - In a simple terminal (`TERM=dumb`) these keys and colors do not work. There `*` in the prompt means that the input is not finished yet, Ctrl+D cancels it, and Ctrl+C closes the console.
+
+## `dzyga lsp`
+
+A [language server](https://microsoft.github.io/language-server-protocol/): an editor starts it and talks to it through stdin and stdout. How to set it up: [Installation](install.md#editor).
+
+- Errors and warnings of [`dzyga check`](#dzyga-check) while you type, for the text in the editor. In a [project](language/project.md) all its files are checked, a file without a `Spinfile` is checked alone
+- Go to definition by types: `user.name` leads to the field of `User`, also from a parent, a mixin or another file
+- Hover: the type of a variable, the header of a method, its errors and the comment above it
+
+While there is an error in the syntax, definitions and hover come from the last text without one. If the server does not know the answer, it gives nothing and does not guess.
+
+The program does not run, but its macros do, as in `dzyga check`. A macro that works for more than 5 seconds is stopped with an error. Do not start the server for code that you do not trust.
+
+There is no completion, renaming or search for uses yet.

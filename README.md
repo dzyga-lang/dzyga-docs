@@ -72,7 +72,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 ## Tools
 
 - [The `dzyga` command](docs/cli.md): `run`, `build`, `test`, `check`, `config`, `doc`, `expand`, `console`
-- [VS Code extension](https://github.com/dzyga-lang/dzyga-vscode): highlighting, go to definition, running a file
+- [VS Code extension](https://github.com/dzyga-lang/dzyga-vscode): highlighting, errors while you type, go to definition, running a file
 
 ## What's new
 
@@ -83,7 +83,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 | Stage | What it includes | |
 |---|---|---|
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
-| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: types are checked before the run, `dzyga build` compiles numbers, structs and arrays |
+| 2 | type checking before running, a speed trial on LLVM, then the LSP | started: types are checked before the run, `dzyga lsp` works in editors, `dzyga build` compiles numbers, structs and arrays |
 | 3 | mixins, `Comparable`, `Enumerable`, extensions, decorators, macros, `Json`, `Log` | works |
 | 4 | actors and contracts | started: actors, their restarts, settings, contracts and `parallel_map` in the interpreter, the caller always waits for the answer |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
