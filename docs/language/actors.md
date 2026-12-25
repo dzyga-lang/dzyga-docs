@@ -234,6 +234,85 @@ calc = Calc.spawn
 calc.div(0) rescue 0    # panic: `Calc` has fallen 4 times in 5 seconds
 ```
 
+## One for the whole program
+
+`single actor` is an actor that the whole program shares: a counter, a cache, a connection. Nobody calls `spawn`, the language starts it itself, and everybody calls it by its name:
+
+```ruby
+single actor Metrics
+  counts : Hash(String, Int) = {}
+
+  def increment(name : String) : Int
+    counts[name] = (counts[name] ?? 0) + 1
+  end
+
+  def [](name : String) : Int
+    counts[name] ?? 0
+  end
+end
+
+def login(name : String)
+  Metrics.increment("login")
+  puts "hello, #{name}"
+end
+
+login("Anya")
+login("Petro")
+puts Metrics["login"]    # => 2
+```
+
+- It is declared directly in a file or in a module. Every field needs a default value or `lazy`. `def self.` is an error: `Metrics.name` already calls a method of the actor.
+- The name is a reference to the actor: it can be passed, `log(Metrics)`, and kept, `m = Metrics`. The fields are closed, as in any actor.
+- If it needs only values by key, a [shared table](shared-tables.md) is enough.
+
+### When it starts
+
+It starts in the place where it is declared, once, even if nobody calls it. If it is called earlier, it starts at that call. Actors from other files of the project start before the first command:
+
+```ruby
+puts "first"
+
+single actor Cache
+  def on_start
+    puts "cache is ready"
+  end
+end
+
+puts "second"
+```
+
+```text
+first
+cache is ready
+second
+```
+
+In tests and in the console of a project nobody runs the files, so it starts at the first call. Every test gets its own actor, nothing is left from the previous one. In the console it lives between inputs.
+
+### When it falls
+
+After a fall it starts again, as any actor. Its owner is the program, no matter who called it first, so after the fourth fall in 5 seconds the program stops.
+
+If it cannot start the first time, the program stops at once, and `rescue` does not catch this:
+
+```ruby
+single actor Rates
+  usd : Int = 0
+
+  def on_start
+    usd = 1 / usd
+  end
+
+  def usd : Int
+    usd
+  end
+end    # panic: division by zero
+```
+
+### `main actor`
+
+`main actor Ui` works the same way, but a program can have only one. It is meant for the interface, which has to work in the main thread. For now it runs in the same thread as all the other actors, and this is not the main thread of the process.
+
 ## What is not there yet
 
-For now the caller always waits, so actors do not work at the same time. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `async`, no timeouts, no `supervisor` with its own limit, no `single actor` and `main actor`. `on_stop` and `include` in an actor, `extend` and `factory` for it answer `not supported yet`, and `dzyga build` does not compile actors.
+For now the caller always waits, so actors do not work at the same time. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `async`, no timeouts, no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
