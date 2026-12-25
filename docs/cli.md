@@ -86,6 +86,7 @@ This is the first part of the compiler. For now it understands:
 - `struct` with fields of these types, of other such structs and of their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
 - [`T?` and `nil`](language/nil.md#in-a-compiled-program) for `Int`, `Float`, `Bool` and structs: `?.`, `??`, `??=`, checks and `!` after a call;
+- [`forall` and a `struct` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with numbers, `Bool`, structs, their `T?` and `nil`, only in the file you run;
 - arrays of numbers, `Bool`, structs and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `for` and printing.

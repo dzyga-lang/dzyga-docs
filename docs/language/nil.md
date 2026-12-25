@@ -75,7 +75,7 @@ A variable cannot get its type from `nil` alone, write it: `x : Int? = nil`. A c
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool` or a `struct` without types in parentheses. Everything on this page works with them as in `dzyga run`, except `in nil` and other branches with `in`. `String?`, `User?` of a class, `Array(Int)?` and `!` after a call with `raises` are `not supported yet`, and so are methods that give `T?` for an array: `first`, `last`.
+[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool` or a `struct`. Everything on this page works with them as in `dzyga run`, except `in nil` and other branches with `in`. `String?`, `User?` of a class, `Array(Int)?` and `!` after a call with `raises` are `not supported yet`, and so are methods that give `T?` for an array: `first`, `last`.
 
 Two rare cases are `not supported yet` too:
 

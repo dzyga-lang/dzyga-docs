@@ -168,5 +168,32 @@ puts show(Box(Int).new(size: 1))         # box 2
 
 ## Limits
 
-- [`dzyga build`](../cli.md#dzyga-build) does not compile types in parentheses and `forall` yet.
+- [`dzyga build`](../cli.md#dzyga-build) compiles only a part of this page, see below.
 - In a [dynamic file](types.md#dynamic-files) the types can be left out: `Stack.new` works there.
+
+## In a compiled program
+
+[`dzyga build`](../cli.md#dzyga-build) compiles functions and methods with `forall` and a `struct` with types in parentheses. Every set of types gets its own machine code, so `T` costs nothing at run time.
+
+```ruby
+struct Pair(A, B)
+  left : A
+  right : B
+end
+
+def first_of(a : T, b : T) : T forall T
+  a
+end
+
+puts first_of(3, 5)                            # 3
+puts first_of(1.5, 2.5)                        # 1.5
+puts Pair(Int, Float).new(left: 1, right: 2.5) # Pair(left: 1, right: 2.5)
+```
+
+`T` can be `Int`, `Float`, `Bool`, a `struct` that can be compiled itself, and `T?` of these. `not supported yet`:
+
+- other types instead of `T`: `String`, `Array(Int)`, a class. The error shows the call or `new` that gives the type;
+- a `class` and an `enum` with types in parentheses;
+- a call with a block;
+- methods from `extend Array`;
+- a function that calls itself with a bigger type each time: `f(Box(T).new(value: x))` in `f`. Its code would never end.

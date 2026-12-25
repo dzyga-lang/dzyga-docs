@@ -15,6 +15,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
 - `dzyga build` compiles [contracts](docs/language/contracts.md#in-a-compiled-program): `requires` and `ensures` of functions and of methods of a `struct`
 - `dzyga build` compiles [`T?` and `nil`](docs/language/nil.md#in-a-compiled-program) for numbers, `Bool` and structs: `?.`, `??`, `??=`, checks and `!` after a call
+- `dzyga build` compiles [`forall` and a `struct` with types in parentheses](docs/language/generics.md#in-a-compiled-program): own machine code for every set of types
 
 ### Language
 
