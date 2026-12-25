@@ -356,3 +356,45 @@ Tests: 1, all passed
 ```
 
 `should` is a test that checks `let subject` of the group. If it fails, the report shows the value of `subject`. There can be `assert` in `match` as well, to say what exactly is wrong.
+
+## Factories
+
+`factory` gives values to the fields of a class or a struct once, and `build` makes ready objects from it. A test names only what matters there:
+
+```ruby
+class User
+  name : String
+  email : String
+  role : Symbol = :guest
+end
+
+factory User do
+  name = "Anya"
+  email = sequence { |n| "user#{n}@test.com" }
+
+  trait :admin do
+    role = :admin
+  end
+end
+
+test "makes users" do
+  assert build(User).name == "Anya"
+
+  admin = build(User, :admin, name: "Oleg")
+  assert admin.role == :admin
+  assert admin.name == "Oleg"
+
+  users = build_list(User, 3)
+  assert users.size == 3
+  assert users[0].email != users[1].email
+end
+```
+
+- `build` calls `User.new`, so setters work as always. Values come from the factory, then from each `trait` from left to right, then from the arguments. A replaced value is not computed
+- A required field without a value in the factory is an error before the run. The same goes for an unknown field and a wrong type
+- A value is computed for each object. It sees functions, constants and other factories, `user = build(User)`, but not other fields
+- `sequence` gives the next number each time. Numbers go on from test to test, so do not count on an exact one
+- `build` works only in tests: in `it`, `let`, `before`, `matcher`, `shared_examples`, a mixin with `let` and in a factory
+- A subclass needs its own factory. A class with types in parentheses, `Stack(T)`, cannot have one yet
+
+`factory` is written directly in a file, usually in `tests/factories.dzg`, and works in all files of the project.
