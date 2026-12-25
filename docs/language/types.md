@@ -117,6 +117,7 @@ pets = [Dog.new, Cat.new]          # error: elements of an array must have the s
 all : Array(Animal) = [Dog.new, Cat.new]
 ```
 
+- For values of different types write the type: `mixed : Array(Dynamic) = [1, "a"]`, see [`Dynamic`](#dynamic). If the program has to find out what each element is, use an [`enum`](matching.md#enum).
 - `ages[key]`, `first`, `last` and `delete` of a `Hash` can give `nil`, so write `(ages["Anya"] ?? 0) + 1`.
 - `Array(Dog)` does not fit where `Array(Animal)` is needed: somebody could add a `Cat` to it.
 - Whole numbers and symbols written in the code follow the type of the elements: after `prices : Array(Float) = [1]` there is `1.0` in the array.

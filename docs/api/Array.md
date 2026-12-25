@@ -14,6 +14,16 @@ empty : Array(Int) = []
 empty  # => []
 ```
 
+All elements have one type, so `[1, "a"]` is an error. For values of different types write [`Array(Dynamic)`](../language/types.md#dynamic) and name the type with `.as` when you take an element:
+
+```ruby
+mixed : Array(Dynamic) = [1, "a"]
+mixed[0].as(Int) + 1  # => 2
+mixed[1].as(Int)      # panic: expected Int, got String "a"
+```
+
+If the program has to find out what each element is, make an [`enum`](../language/matching.md#enum) with a variant for every type.
+
 ## Operators
 
 ### `items[i] → T`
