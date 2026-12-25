@@ -8,6 +8,8 @@
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga doc`](#dzyga-doc) | shows the description of a name from the project |
+| [`dzyga doc --html`](#dzyga-doc---html) | makes a site about the whole project |
+| [`dzyga doc --json`](#dzyga-doc---json) | prints the same as JSON |
 | [`dzyga expand file.dzg`](#dzyga-expand) | shows the code after macros |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
@@ -174,6 +176,55 @@ File:     account.dzg:12
 - `private` is not shown. Write `internal` before `def`, `class`, `struct`, `module`, `mixin` or `enum` to hide something that is not `private`. It changes nothing in how the program works
 - An error in another file does not get in the way, it goes to the error stream
 - There are no descriptions of built-in types yet
+
+### `dzyga doc --html`
+
+```bash
+dzyga doc --html               # to the folder doc in the project root
+dzyga doc --html -o out/site   # to another folder
+```
+
+Makes a site about everything open in the project and prints the path to its first page. Open `index.html` from the disk: the site needs no server and loads nothing from the network.
+
+- Every type and module has its own page. Functions, constants, macros and decorators from files are on `index.html`
+- Next to a method there are its description, examples, errors, conditions from [contracts](language/contracts.md), the file and the line
+- Methods from [`extend Int`](language/extensions.md) are on the page `Int`
+- Descriptions are Markdown. `[Account.deposit]` becomes a link, tags are shown as text, a picture becomes a link to it
+- Only addresses with `http`, `https` and `mailto` are links. A link to a file of the project stays text
+- Pages of removed types are deleted. Other files in the folder stay as they are, and if one of them has the name of a page, nothing is written
+- If a file of the project has an error, the site is not written, the exit code is 1
+
+### `dzyga doc --json`
+
+```bash
+dzyga doc --json
+dzyga doc --json | jq '.declarations[] | select(.kind == "class") | .name'
+```
+
+Prints everything open in the project for editors, agents and scripts. Each declaration is on its own line, in the order of files and lines:
+
+```json
+{"format":1,"declarations":[
+{"name":"Account.withdraw","kind":"method","in":"Account","signature":"Account.withdraw(sum : Int) : Int","text":"Takes money.","examples":["acc.withdraw(80)  # => 20"],"raises":["NotEnoughMoney"],"requires":["sum > 0"],"ensures":[],"invariant":[],"includes":[],"abstract":false,"use":null,"file":"account.dzg","line":12}
+]}
+```
+
+| Field | What is in it |
+|---|---|
+| `name` | the full name, `User.self.find` for `def self.find` |
+| `kind` | `class`, `struct`, `error`, `mixin`, `actor`, `enum`, `module`, `function`, `method`, `field`, `variant`, `constant`, `macro` or `decorator` |
+| `in` | the type or the module around, `null` directly in a file |
+| `signature` | the first line of `dzyga doc` |
+| `text` | the description without examples, in Markdown. Empty if there is none |
+| `examples` | the code of each example |
+| `raises`, `requires`, `ensures`, `invariant`, `includes` | what is written in the code after these words, `includes` are mixins |
+| `abstract` | `true` for `abstract def` |
+| `use` | `TimeUnits` for a method from `extend Int as TimeUnits`, otherwise `null` |
+| `file`, `line` | the path from the project root and the line |
+
+- All fields are always there. A module from two files has two lines
+- `format` gets a new number when a field disappears or changes its meaning. New fields can appear without it
+- If a file of the project has an error, the rest is still printed, the error goes to the error stream, and the exit code is 1
 
 ## `dzyga expand`
 
