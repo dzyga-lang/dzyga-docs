@@ -45,6 +45,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [Your own `new`](docs/language/objects.md#your-own-new) in a class: `def self.new(...)` takes any parameters, and `super(...)` in it creates the object from its fields
 - [Contracts](docs/language/contracts.md): `requires` and `ensures` in a `def`, `invariant` in a class and an actor. A broken contract is a `panic`. A `requires` in a message stops only the caller, the actor works on
 - [`borrow` and `borrow mut` with a `struct`, a `Hash` and a `Set`](docs/language/types.md#structs-hashes-and-sets), not only with an array. A borrowed struct is not a copy: `move_right(points[1], 5)` changes the struct in the array. `dzyga build` cannot compile it yet
+- [`Kernel.puts`](docs/api/functions.md#full-names-kernel) is the full name of the built-in `puts`, also where your own `puts` hides it. The same for `gets`, `exit`, `loop` and `dbg`. ⚠️ The name `Kernel` is taken now. ⚠️ A `puts` of your own that starts with a call of itself is an error before the start: it could never end
 - The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`
 - ⚠️ A symbol in the place of an `enum` with a type in parentheses needs that type: in `one(:none)` with `o : Option(T)` nothing says what `T` is, write `one(Option(Int).none)`. If another argument says it, as in `get(:none, 5)`, the symbol is enough
 - `dzyga build` no longer fails when a stopped build has left its temporary folder

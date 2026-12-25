@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string-raises-inputerror) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
+**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string-raises-inputerror) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error) · [`Kernel`](#full-names-kernel)
 
 ### `puts(...) → nil`
 
@@ -174,3 +174,36 @@ assert 1 + 1 == 3  # panic: assert
 ### `assert_raises(Type, ...) { ... } → Error`
 
 Checks that the block raised one of these errors, and returns it. Example: [Tests](../language/tests.md#assert_raises).
+
+## Full names: `Kernel`
+
+Your own `puts` in a module or a class hides the built-in one there. `Kernel.puts` is always the built-in one.
+
+```ruby
+module Log
+  def puts(text : String)
+    Kernel.puts "[log] #{text}"
+  end
+end
+
+Log.puts("a")
+puts "b"
+```
+
+```text
+[log] a
+b
+```
+
+| Full name | The same as |
+|---|---|
+| `Kernel.puts` | [`puts`](#puts--nil) |
+| `Kernel.gets` | [`gets`](#gets--string-raises-inputerror), also with `try` and `!` |
+| `Kernel.exit` | [`exit`](#exitcode--0) |
+| `Kernel.loop` | [`loop`](#loop-----break-value) |
+| `Kernel.dbg` | [`dbg`](#dbgx--x) |
+
+- Words of the language, such as `panic`, `raise`, `assert` and `debugger`, have no full name: `Kernel.raise` is an error.
+- The name `Kernel` is taken: you cannot declare your own, extend it, replace its functions with `stub` or put it into a variable.
+- Without `Kernel.` this `puts` would call itself and never end. If such a call is the first thing in the function, it is an error before the start.
+- In a macro `Kernel.puts`, `Kernel.gets` and `Kernel.exit` work only inside `quote`, like the short names.
