@@ -2,6 +2,12 @@
 
 Newest first. ⚠️ marks changes that may stop an old program from starting or make it work differently. How to update: [Installation](docs/install.md#update).
 
+## Not released yet
+
+### Language
+
+- [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
+
 ## 0.2.0, 2026-12-25
 
 The language version in a `Spinfile` is still `dzyga "0.1"`: it is not the version of the command.
