@@ -115,11 +115,61 @@ done
 guest
 ```
 
-- `rescue` branches are checked from top to bottom. `Error` catches any error, `rescue NotFound, Timeout` catches several.
+- `rescue` branches are checked from top to bottom. `Error` catches any error, `rescue NotFound, Timeout` catches several, a parent catches [the whole group](#groups-of-errors).
 - After `rescue e : NotFound, Timeout` you can read `message` and the fields that both errors have. `raise e` raises the same error again.
 - `finally` always runs, even after `return` and `panic`.
 - `rescue` and `finally` can be written in a `def` and in a `do ... end` block, anywhere else you need `begin ... end`. `begin` returns a value.
 - `x = load(5) rescue "guest"` gives a value instead of the error, `try` is not needed.
+
+## Groups of errors
+
+An error can have a parent, it is written after `<`, like the parent of a class. `end` is always there, even if the error has no fields of its own:
+
+```ruby
+error HttpError
+  url : String
+  message : String = "no answer from #{url}"
+end
+
+error BadCertificate < HttpError
+end
+
+error Timeout < HttpError
+  seconds : Int
+  message : String = "#{url}: #{seconds} seconds"
+end
+
+def load(url : String) : String raises HttpError
+  raise Timeout.new(url: url, seconds: 5) if url == "/slow"
+  raise BadCertificate.new(url: url) if url == "/old"
+  "page"
+end
+
+def show(url : String)
+  puts try load(url)
+rescue e : Timeout
+  puts "waited #{e.seconds} seconds"
+rescue e : HttpError
+  puts "failed: #{e.message}"
+end
+
+show("/home")
+show("/slow")
+show("/old")
+```
+
+```text
+page
+waited 5 seconds
+failed: no answer from /old
+```
+
+- `rescue HttpError` and `assert_raises(HttpError)` catch its heirs too, `raises HttpError` allows them, and an heir can be given where the type is `HttpError`.
+- An heir has the fields of its parent, they come first. In `rescue e : HttpError` only the fields of `HttpError` are visible.
+- `message` can be written again. It gets its value last and sees all the fields, so no other field can read it.
+- A `rescue` of an heir goes above the one of its parent. Below it, or in one list with it, is an error: the parent has already caught everything.
+- `Error` is above all errors: `error Timeout < Error` is the same as without a parent.
+- The parent can be an error from a module or another file, and [`JsonError`](../api/JSON.md), but not `ActorDown` and `ActorTimeout`.
 
 ## An error in a block
 

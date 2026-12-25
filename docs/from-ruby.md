@@ -34,6 +34,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 | `lambda.(1)`, `lambda[1]` | `lambda.call(1)` |
 | `raise "text"` | `panic "text"` or your own `error` |
 | `class NotFound < StandardError` | `error NotFound` |
+| `class Timeout < HttpError` for errors | `error Timeout < HttpError` |
 | `rescue NotFound => e` | `rescue e : NotFound` |
 | `ensure` | `finally` |
 | `{a: 1}` | `{"a" => 1}` or a `struct` |

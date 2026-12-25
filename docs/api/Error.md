@@ -14,7 +14,7 @@ e.field  # => "name"
 puts e   # => Invalid
 ```
 
-`rescue e : Error` catches any error. `puts` prints the `message`. The fields of an error cannot be changed after it is created.
+`rescue e : Error` catches any error. Errors can have [a common parent](../language/errors.md#groups-of-errors): `error Timeout < HttpError`. `puts` prints the `message`. The fields of an error cannot be changed after it is created.
 
 ## Fields
 
