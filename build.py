@@ -19,7 +19,7 @@ OUT = ROOT / "_site"
 GROUPS = {
     "Pages": ["README.md", "docs/install.md", "docs/quickstart.md", "docs/from-ruby.md", "docs/cli.md", "CHANGELOG.md"],
     "Language": [f"docs/language/{name}.md" for name in
-             ["basics", "types", "functions", "objects", "matching", "nil", "errors", "tests", "project"]],
+             ["basics", "types", "functions", "objects", "matching", "generics", "nil", "errors", "tests", "project"]],
     "Types": [f"docs/api/{name}.md" for name in
              ["README", "Int", "Float", "String", "Array", "Hash", "Set", "Range", "Tuple", "Lambda", "Error", "functions"]],
 }
@@ -29,7 +29,7 @@ BADGES = {"docs/api/Tuple.md": "type", "docs/api/Lambda.md": "type", "docs/api/f
 MENU_LINE = re.compile(r"^(\[(Documentation|Reference)\]\(|\*\*(Methods|Functions):\*\*).*\n\n?", re.M)
 
 KEYWORDS = set("""def end class struct enum module error if elsif else then while for in case begin rescue finally
-    raise raises try return break next do self super private writable lazy and test describe context it let before
+    raise raises try return break next do self super forall private writable lazy and test describe context it let before
     after assert assert_raises loop""".split())
 TOKEN = re.compile(r"""(?P<comment>\#[^\n]*)|(?P<string>\"\"\".*?\"\"\"|"(?:\\.|\#\{[^}]*\}|[^"\\])*")
     |(?P<symbol>(?<![\w:)]):[a-z_]\w*[?!]?)|(?P<number>\b\d[\d_]*(?:\.\d+)?\b)

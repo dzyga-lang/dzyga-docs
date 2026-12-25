@@ -13,6 +13,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 
 ### Language
 
+- [Types in parentheses](docs/language/generics.md): `class Stack(T)`, `struct Pair(A, B)`, `enum Option(T)` and functions with `forall T`
 - ⚠️ `prices << 3`, `car.prices[0] = 3` and `prices["a"] = 3` store `3.0` if the elements are `Float`, no matter how the code gets to the collection. In a dynamic file the number stays whole
 - ⚠️ A lambda `Int -> Int` that got into a place with the type `Int -> nil` gives `nil` there
 - ⚠️ `sum` of an empty `Array(Float)` is `0.0`

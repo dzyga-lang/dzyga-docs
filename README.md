@@ -38,6 +38,7 @@ Welcome, Vera!
 | [Functions, blocks and lambdas](docs/language/functions.md) | `def`, named arguments, `*parts`, `&block`, `->` |
 | [Classes, structs and modules](docs/language/objects.md) | `class`, `struct`, fields, inheritance, `lazy`, `module` |
 | [`enum` and `in` branches](docs/language/matching.md) | variants with data, `case`, patterns |
+| [Types in parentheses](docs/language/generics.md) | `class Stack(T)`, `forall`, what `T` can do |
 | [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
 | [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
 | [Tests](docs/language/tests.md) | `test`, `describe`, `let`, `assert` |

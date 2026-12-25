@@ -150,6 +150,10 @@ x = [1, 2].each { |n| break n }    # error: branches have different types: `Arra
 - `each` returns the collection itself, so a value after `break` must have the same type. This does not apply to `loop`, to `(1..).each` and to a call whose value nobody uses.
 - `let` in tests has the type of its value, and a `let` in an inner group must fit the outer one.
 
+## Types in parentheses
+
+`Stack(Int)`, `Pair(String, Int)` and functions with `forall` have [a page of their own](generics.md).
+
 ## Branches
 
 Patterns must fit the type of the value, and the branches together must take all its values. [`enum` and `in` branches](matching.md#all-the-values) has the rules.
@@ -164,7 +168,6 @@ end                                # error: the branch has `String`, but the val
 
 ## What is not checked yet
 
-- Types from `forall`: `T` can be anything.
 - Writes to a parameter with `borrow Array(Int)`: only `dzyga build` reports them.
 
 ## Dynamic files
