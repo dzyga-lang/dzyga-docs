@@ -212,5 +212,55 @@ aa
 ```
 
 - The mark works for its own file, the other files of the project are checked as usual.
+- `borrow` in a dynamic file is an error: nobody can check it there.
 - If the first line starts with `#!`, the mark goes on the second line.
+- `borrow` in a dynamic file is an error: nobody can check it there.
 - Errors in names are still found before the program starts.
+
+### Dynamic
+
+`Dynamic` is the type of a value that the check knows nothing about. Any value fits a place with this type. It can be printed, put into a string or an array, compared with `nil` and passed further. For anything else say the type with `.as`:
+
+```ruby
+def next_number(value : Dynamic) : Int
+  value.as(Int) + 1
+end
+
+puts next_number(1)                # => 2
+next_number("a")                   # panic: expected Int, got String "a"
+```
+
+```ruby
+def next_number(value : Dynamic) : Int
+  value + 1
+end                                # error: tell its type first
+```
+
+- `.as` gives the same value, nothing is converted: an `Int` is not a `Float` here.
+- A child fits its parent, `nil` fits `T?`. Elements of arrays, `Hash` and `Set` are not checked.
+- `.as` on a value with a known type is an error.
+
+### Calling a dynamic file
+
+If the project has `lib/math.dzg`:
+
+```
+# dynamic
+def add(a, b) : Int
+  a + b
+end
+```
+
+then an ordinary file uses it like this:
+
+```
+sum = (try add(1, 2)).as(Int)
+puts sum + 1                       # 4
+puts add!(1, 2)                    # 3
+```
+
+- Everything that comes from there is `Dynamic`, even if a type is written: results of functions, fields, constants. `User.new` still gives a `User`.
+- A call needs `try`, `rescue` or `!`, because any error can come from there. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them is a `panic`.
+- When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `panic` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
+- If a class from a dynamic file inherits an ordinary one, the results of its methods are checked against the parent.
+- `dzyga build` cannot compile code from dynamic files yet.

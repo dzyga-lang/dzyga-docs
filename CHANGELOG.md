@@ -11,9 +11,13 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ `in` branches must take all the values of their types, and a condition after `if` must change nothing. A forgotten value is an error with an example: `` `:failed(_)` has no branch ``. A branch that never runs gives a warning
 - ⚠️ Errors are checked before the start: a function must name in `raises` every error that can leave it, a call that can raise needs `try` or `rescue`. A `try` or a `rescue` with nothing to do is an error
 - ⚠️ [`borrow`](docs/language/types.md#borrowed-arrays) is checked by `run`, `test` and `check` too, not only by `build`: a borrowed array cannot be changed without `borrow mut`, saved or seen by a lambda
+- ⚠️ Calls into a [dynamic file](docs/language/types.md#calling-a-dynamic-file) are checked: they give `Dynamic` and need `try`. Values that go from a dynamic file to an ordinary one are checked while the program runs, a wrong one is a `panic`
+- `dzyga build` compiles a project with dynamic files if the program never gets to them
 
 ### Language
 
+- [`Dynamic`](docs/language/types.md#dynamic) as a type and `.as(Int)` to say what the value is
+- ⚠️ `borrow` in a dynamic file is an error
 - ⚠️ [Types in parentheses](docs/language/generics.md): `class Stack(T)`, `struct Pair(A, B)`, `enum Option(T)` and functions with `forall T`. The body of a function with `forall` is checked now, `x.size` with `x : T` is an error
 - ⚠️ `prices << 3`, `car.prices[0] = 3` and `prices["a"] = 3` store `3.0` if the elements are `Float`, no matter how the code gets to the collection. In a dynamic file the number stays whole
 - ⚠️ A lambda `Int -> Int` that got into a place with the type `Int -> nil` gives `nil` there
