@@ -162,6 +162,6 @@ end
 
 ## What next
 
-- the language: [basics](language/basics.md), [types](language/types.md), [functions](language/functions.md), [classes](language/objects.md), [mixins](language/mixins.md), [extensions](language/extensions.md), [decorators](language/decorators.md), [macros](language/macros.md), [branches](language/matching.md), [types in parentheses](language/generics.md), [`nil`](language/nil.md), [errors](language/errors.md), [actors](language/actors.md), [contracts](language/contracts.md), [tests](language/tests.md), [projects](language/project.md)
+- the language: [basics](language/basics.md), [types](language/types.md), [functions](language/functions.md), [classes](language/objects.md), [mixins](language/mixins.md), [extensions](language/extensions.md), [decorators](language/decorators.md), [macros](language/macros.md), [branches](language/matching.md), [types in parentheses](language/generics.md), [`nil`](language/nil.md), [errors](language/errors.md), [actors](language/actors.md), [settings](language/config.md), [contracts](language/contracts.md), [tests](language/tests.md), [projects](language/project.md)
 - [type reference](api/README.md)
 - [the `dzyga` command](cli.md)

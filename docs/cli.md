@@ -7,6 +7,7 @@
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
+| [`dzyga config`](#dzyga-config) | shows the settings of a program and where they are from |
 | [`dzyga doc`](#dzyga-doc) | shows the description of a name from the project |
 | [`dzyga doc --html`](#dzyga-doc---html) | makes a site about the whole project |
 | [`dzyga doc --json`](#dzyga-doc---json) | prints the same as JSON |
@@ -40,7 +41,7 @@ To stop the program in the middle and look at its variables, write [`debugger`](
 dzyga run --watch file.dzg args
 ```
 
-- Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`. Files that [macros](language/macros.md#reading-a-file) read are watched too.
+- Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`. Files that [macros](language/macros.md#reading-a-file) read and [`.env` files](language/config.md#where-a-value-comes-from) are watched too.
 - If a change has an error, the error is shown and the old program keeps running.
 - When the program ends, it waits for the next change.
 - `--watch` goes before the file name. After the name it is an argument of the program.
@@ -150,6 +151,26 @@ lib/shop.dzg:9: no Shop::Cart.totl
 - Fields, enum variants, constants, `private` and `internal` do not need a description. `to_s`, `==`, `hash`, `<=>` and code from macros do not need it either
 - A method that replaces a described one from a parent or a mixin is fine without its own text
 - `[Cart.total]` in a comment is a link: it must name something open in the project. Links with an address in parentheses, code and names of built-in types are not checked
+
+## `dzyga config`
+
+```bash
+dzyga config --env staging
+```
+
+```text
+environment: staging
+App.url = "db" (URL from the system)
+App.log_level = debug (LOG_LEVEL from .env.staging)
+App.page_size = 5 (on :staging)
+App.per_hour = 100 (default)
+App.api_key = [hidden] (API_KEY from the system)
+```
+
+- Shows all [settings](language/config.md) of the project, or of one file: `dzyga config main.dzg`. The program does not run.
+- `--env` is stronger than `DZYGA_ENV`. Without both it is `development`.
+- The names of variables are full, with `prefix:`. Secrets are hidden.
+- If a value is missing or wrong, the error is the same as at the start of the program, and the exit code is 1.
 
 ## `dzyga doc`
 

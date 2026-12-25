@@ -15,7 +15,7 @@ shop/
     item.dzg
 ```
 
-For now a `Spinfile` can only contain the language version:
+For now a `Spinfile` can only contain the language version and the list of [environments](config.md#environments):
 
 ```
 dzyga "0.1"

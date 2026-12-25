@@ -6,12 +6,18 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Tools
 
+- [`dzyga config --env staging`](docs/cli.md#dzyga-config) shows the settings of a program, their variables and where each value is from. Secrets are hidden
+- [`dzyga run --watch`](docs/cli.md#dzyga-run---watch) also watches `.env` files
 - [`dzyga doc --html`](docs/cli.md#dzyga-doc---html) makes a site about the whole project that opens from the disk, [`dzyga doc --json`](docs/cli.md#dzyga-doc---json) prints the same for editors and agents
 - [`dzyga console`](docs/cli.md#dzyga-console) has history, search with Ctrl+R, Tab for names and methods, indents and colors. An input of several lines can be edited as a whole. [`debugger`](docs/api/functions.md#debugger) has the same
 - ⚠️ Ctrl+C in the console no longer closes it: it cancels what is typed or stops the input that is running. To leave: `exit` or Ctrl+D
 
 ### Language
 
+- [Settings](docs/language/config.md): `config App` with typed fields, `env("NAME", default: 5)`, `secret`, values `on :staging`, `.env` files, mixins with `prefix:`. All errors are shown before the program starts
+- [Environments](docs/language/config.md#environments): `DZYGA_ENV`, `Dzyga.env`, `environments` in the `Spinfile`. `ENV["NAME"]` reads any variable
+- ⚠️ `ENV` and `Dzyga` are now taken: your own `ENV` or `Dzyga` still hides them
+- ⚠️ `env(...)` as the value of a field in a mixin is always a variable of the system, even if the program has its own function `env`
 - [Actors](docs/language/actors.md): `actor Account`, `Account.spawn(...)`, methods are called through messages, and only copies of data go in and out. The caller always waits for the answer for now
 - [Falls of actors](docs/language/actors.md#when-an-actor-falls): `rescue` around a call of an actor gets `ActorDown` if the actor has stopped with a `panic`, and the actor starts again from its first state. `on_start` runs at each start. After the fourth fall in 5 seconds its owner falls too. Every fall is in the log
 - [`urls.parallel_map(limit: 10) { |url| try download(url) }`](docs/api/Enumerable.md#parallel_maplimit-n--element----array): `map` for parallel work. The order is kept, the first error stops the rest, the block works with copies and cannot change outer variables. For now the blocks run one after another, so it is not faster yet. ⚠️ An extension of `Array`, `Set` or `Range` and a field of a type with `Enumerable` cannot have this name now

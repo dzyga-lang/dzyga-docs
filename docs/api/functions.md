@@ -126,6 +126,8 @@ This prints `[info] paid sum=100 by="Anya"` and `[warn] no money`.
 - Values look like in `dbg`. A line break is written as `\n`, so a record is always one line.
 - In a test the record goes to its report.
 - `Log` is only a name with these methods, it cannot be put into a variable. Your own class or module `Log` hides it.
+- In an [environment](../language/config.md#environments) other than `development` and `test` a record is one line of JSON: `{"level":"info","text":"paid","values":{"sum":100}}`.
+- Values of a [`secret`](../language/config.md#secrets) are replaced with `[hidden]`.
 
 ### `loop { ... } → break value`
 
