@@ -105,7 +105,7 @@ only 3 left
 2
 ```
 
-A `panic` in an actor stops the whole program for now, and so does `exit`.
+A `panic` in an actor is a [fall](#when-an-actor-falls). `exit` in an actor stops the whole program.
 
 If an actor waits for an answer of another one, and that one calls the first actor back, nobody would ever answer. The program stops at this call:
 
@@ -128,6 +128,111 @@ end
 Ping.spawn.start(Pong.spawn)      # panic: actor `Ping` is busy
 ```
 
+## When an actor falls
+
+A `panic` in a method makes the actor fall. The one who waits for the answer can catch that with `rescue`, and then the actor starts again from its first state:
+
+```ruby
+actor Calc
+  count : Int = 0
+
+  def div(n : Int) : Int
+    self.count += 1
+    10 / n
+  end
+
+  def count : Int
+    count
+  end
+end
+
+calc = Calc.spawn
+calc.div(5)
+puts calc.count                 # => 1
+puts (calc.div(0) rescue -1)    # => -1
+puts calc.count                 # => 0
+
+text = begin
+  calc.div(0).to_s
+rescue e : ActorDown
+  e.message
+end
+puts text                       # => Calc is down: division by zero
+```
+
+- The error is `ActorDown`, it has only `message`. `rescue ActorDown`, `rescue Error` and `rescue` at the end of a line catch it.
+- The `rescue` must be in the same function as the call. Blocks belong to the function, lambdas do not.
+- Without a `rescue` the one who waits falls too. If it is the program, the program stops.
+- `rescue` does not catch a `panic` of the caller itself: in an argument, in its own method, in a broken `requires`.
+- A call of an actor needs no `try` because of a fall. To pass the fall on as an error, write `raises ActorDown` or `raises Error`, then `try` is needed:
+
+```ruby
+actor Calc
+  def div(n : Int) : Int
+    10 / n
+  end
+end
+
+def half(calc : Calc) : Int raises ActorDown
+  try calc.div(0)
+end
+
+puts (half(Calc.spawn) rescue 7)    # => 7
+```
+
+Every fall is written to the [log](../api/functions.md#loginfotext-name-value--nil), even a caught one: `[error] actor down name="Calc" error="division by zero" at="main.dzg:3:5"`.
+
+## Starting again
+
+The actor gets its fields again: a copy of what was in `spawn` and default values, which are computed anew. Old references lead to the same actor. It starts after `finally` and before the first command of `rescue`.
+
+`on_start` runs after `spawn` and each time the actor starts again:
+
+```ruby
+actor Greeter
+  name : String
+
+  def on_start
+    puts "#{name} is ready"
+  end
+
+  def fail : Int
+    1 / 0
+  end
+end
+
+greeter = Greeter.spawn(name: "Anya")
+greeter.fail rescue 0
+```
+
+```text
+Anya is ready
+Anya is ready
+```
+
+- `on_start` has no parameters, no result and no `raises`, and only the language calls it. An error that nobody caught in it makes the actor fall.
+- If an actor falls while `spawn` is running, `spawn` gives `ActorDown`, and there is no second attempt.
+
+### The owner
+
+The owner of an actor is the actor whose code called `spawn`. For the code of a file, a test and the console it is the program. When the owner falls, all its actors stop for good, and if it starts again, it can create new ones in `on_start`. A call of a stopped actor is an `ActorDown` with the text `Cart has stopped`, without a `rescue` it is a `panic`.
+
+### The limit
+
+An actor starts again three times in 5 seconds at most. After the fourth fall it stops for good, and its owner falls, even if each fall was caught. If the owner is the program, the program stops:
+
+```ruby
+actor Calc
+  def div(n : Int) : Int
+    10 / n
+  end
+end
+
+calc = Calc.spawn
+(1..3).each { |n| calc.div(0) rescue 0 }
+calc.div(0) rescue 0    # panic: `Calc` has fallen 4 times in 5 seconds
+```
+
 ## What is not there yet
 
-For now the caller always waits, so actors do not work at the same time. There is no `async`, no timeouts, no restart after a `panic`, no `single actor` and `main actor`. `include` in an actor, `extend` and `factory` for it answer `not supported yet`, and `dzyga build` does not compile actors.
+For now the caller always waits, so actors do not work at the same time. There is no `async`, no timeouts, no `supervisor` with its own limit, no `single actor` and `main actor`. `on_stop` and `include` in an actor, `extend` and `factory` for it answer `not supported yet`, and `dzyga build` does not compile actors.

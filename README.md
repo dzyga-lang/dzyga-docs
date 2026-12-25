@@ -45,7 +45,7 @@ Welcome, Vera!
 | [Types in parentheses](docs/language/generics.md) | `class Stack(T)`, `forall`, what `T` can do |
 | [`nil`](docs/language/nil.md) | `T?`, `?.`, `??`, `??=`, calls with `!` |
 | [Errors](docs/language/errors.md) | `error`, `raises`, `try`, `rescue`, `finally`, `panic` |
-| [Actors](docs/language/actors.md) | `actor`, `spawn`, closed fields, copies of data |
+| [Actors](docs/language/actors.md) | `actor`, `spawn`, closed fields, copies of data, falls and starting again |
 | [Contracts](docs/language/contracts.md) | `requires`, `ensures`, `invariant`, `old` and `result` |
 | [Tests](docs/language/tests.md) | `test`, `describe`, `let`, `assert` |
 | [A project with several files](docs/language/project.md) | `Spinfile`, which names are visible |
@@ -84,7 +84,7 @@ Built-in types and their methods, one page per type: [the full list](docs/api/RE
 | 1 | the interpreter: functions, classes, modules, collections, `nil`, errors, tests, projects, the console | works |
 | 2 | type checking before running, a speed trial on LLVM, then the LSP | started: types are checked before the run, `dzyga build` compiles numbers, structs and arrays |
 | 3 | mixins, `Comparable`, `Enumerable`, extensions, decorators, macros, `Json`, `Log` | works |
-| 4 | actors and contracts | started: actors and contracts in the interpreter, the caller always waits for the answer |
+| 4 | actors and contracts | started: actors, their restarts and contracts in the interpreter, the caller always waits for the answer |
 | 5 | machine code for the whole language, `spin` packages, a formatter | not yet |
 
 If something does not exist yet, `dzyga` usually answers `not supported yet: …`.

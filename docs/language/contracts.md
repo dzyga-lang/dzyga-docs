@@ -103,7 +103,7 @@ range.cut(9)                    # panic: contract of `Range2` is broken after `R
 
 ## In an actor
 
-`invariant` is checked after `spawn` and after every message. If a message breaks `requires`, only the caller stops: the method has not started, so the actor is alive and its data is the same. After a broken `ensures` or `invariant` the actor is down.
+`invariant` is checked after `spawn` and after every message. If a message breaks `requires`, only the caller stops: the method has not started, so the actor is alive and its data is the same. After a broken `ensures` or `invariant` the actor [falls](actors.md#when-an-actor-falls).
 
 ```ruby
 actor Counter

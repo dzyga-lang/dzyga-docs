@@ -5,7 +5,7 @@
 There are two kinds of errors:
 
 - expected ones: `error`, `raise`, `raises` in the signature. You catch them;
-- failures: `panic`. The program stops, `rescue` does not catch them.
+- failures: `panic`. The program stops, `rescue` does not catch them. The only exception is a fall of [another actor](actors.md#when-an-actor-falls).
 
 ## Declare and raise
 
