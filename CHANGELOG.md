@@ -14,6 +14,8 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ Calls into a [dynamic file](docs/language/types.md#calling-a-dynamic-file) are checked: they give `Dynamic` and need `try`. Values that go from a dynamic file to an ordinary one are checked while the program runs, a wrong one is a `panic`
 - ⚠️ [Arrays, `Hash` and `Set` remember the type of their elements](docs/language/types.md#collections-from-a-dynamic-file): a dynamic file cannot put a string into `Array(Int)`, and its own `[1, 2]` does not fit `Array(Int)` without `.to`
 - `dzyga build` compiles a project with dynamic files if the program never gets to them
+- [`dzyga expand file.dzg`](docs/cli.md#dzyga-expand) shows the code after macros
+- `dzyga run --watch` watches files that macros read
 
 ### Language
 
@@ -23,7 +25,8 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [Extensions](docs/language/extensions.md): `extend Int` adds methods to any type, `use TimeUnits` takes them from another file, `include` inside adds a mixin
 - [Decorators](docs/language/decorators.md): `@logged` above `def` wraps a method, `decorator` with `around do |call|` declares your own one
 - [`@memoized`](docs/language/decorators.md#memoized) remembers the result of a method for its arguments
-- [Macros](docs/language/macros.md): `macro` gives new code with `quote` before the program starts, `$x` inserts pieces, `compile_error` stops with your own text
+- [Macros](docs/language/macros.md): `macro` gives new code with `quote` before the program starts, `$x` inserts pieces, `compile_error` stops with your own text. `sql"id = #{id}"` calls a macro with the parts of a string, `File.read!` reads a file of the project
+- `lines` of a string
 - [`Dynamic`](docs/language/types.md#dynamic) as a type and `.as(Int)` to say what the value is, `.to(Array(Int))` to check and copy a collection
 - [`send` and `respond_to?`](docs/language/types.md#calling-a-method-by-name) in dynamic files
 - ⚠️ `borrow` in a dynamic file is an error

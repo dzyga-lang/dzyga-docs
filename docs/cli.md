@@ -7,6 +7,7 @@
 | [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, structs and arrays into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
+| [`dzyga expand file.dzg`](#dzyga-expand) | shows the code after macros |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | `dzyga --version`, `-V` | shows the version |
 | `dzyga --help`, `-h` | shows the help |
@@ -34,7 +35,7 @@ If there is a `Spinfile` next to the file or above it, the program sees the othe
 dzyga run --watch file.dzg args
 ```
 
-- Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`.
+- Watches the `Spinfile` and all `.dzg` files of the project, or just the one file if there is no `Spinfile`. Files that [macros](language/macros.md#reading-a-file) read are watched too.
 - If a change has an error, the error is shown and the old program keeps running.
 - When the program ends, it waits for the next change.
 - `--watch` goes before the file name. After the name it is an argument of the program.
@@ -124,6 +125,30 @@ If everything is fine, it lists all calls with `!` outside tests. These are the 
 shop.dzg:12:9: first!
 shop.dzg:40:17: to_i!
 ```
+
+## `dzyga expand`
+
+```bash
+dzyga expand file.dzg
+```
+
+Prints the file with the code that [macros](language/macros.md) have made in place of their calls. The program does not run.
+
+```
+macro twice(x)
+  quote
+    $x * 2
+  end
+end
+
+y = twice(1 + 2)
+```
+
+```
+y = (1 + 2) * 2
+```
+
+It is for reading, not for running: variables of a macro keep their names from `quote`, though in the program they never mix with yours.
 
 ## `dzyga console`
 

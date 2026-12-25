@@ -72,6 +72,7 @@ puts percent(500)   # error: a percent is from 0 to 100
 | `$x`, an argument or another `quote` | the code as a whole: `$x * 2` with `1 + 2` is 6 |
 | `$x`, a ready value | a number, a string, a symbol, `true`, `false`, `nil` or an array of them |
 | `$(expression)` | a name from a string or a symbol: `def $("#{field}=")` |
+| `$list`, an array of pieces | on a separate line all of them, in an expression an array of them |
 | `"to #{$path}"` | a literal becomes a part of the text |
 
 An argument is not computed before the call. If it is inserted twice, it runs twice, so put it in a variable:
@@ -96,6 +97,56 @@ Variables of a `quote` are its own: they do not touch the ones around the call a
 As a line, in an expression, directly in a class, a struct, a mixin or a module. There a call without arguments needs parentheses: `timestamps()`. Arguments can be named: `audited name: :theme`.
 
 If the macro has `&body`, the call needs a block with `do ... end`.
+
+## A macro for a string
+
+A name right next to a string calls a macro. `parts` are the texts around `#{}` and `values` are the pieces of code inside, there is always one part more:
+
+```ruby
+class Query
+  parts : Array(String)
+  values : Array(Int)
+end
+
+macro sql(text)
+  compile_error "empty query" if text.parts[0] == ""
+  parts = text.parts
+  values = text.values
+  quote
+    Query.new(parts: $parts, values: $values)
+  end
+end
+
+id = 5
+query = sql"id = #{id} AND age > #{id + 1}"
+puts query.parts    # => ["id = ", " AND age > ", ""]
+puts query.values   # => [5, 6]
+```
+
+It works with `"""` too. `sql` and `html` are not in the language, declare them yourself.
+
+## Reading a file
+
+`File.read!` gives the text of a file in the project. The path goes from the folder with the `Spinfile`, without one from the folder of the program:
+
+```
+macro country_methods(path)
+  File.read!(path.value).lines.map do |code|
+    quote
+      def $("#{code}?") : Bool
+        code == $code
+      end
+    end
+  end
+end
+
+class User
+  code : String
+  country_methods "countries.txt"
+end
+```
+
+Files outside this folder cannot be read. In the program itself there is no `File` yet.
 
 ## Macros in a mixin
 
@@ -130,7 +181,7 @@ theme: light -> dark
 
 ## Errors
 
-An error in the code from `quote` is shown at the call and names the macro, an error in a piece you gave is shown in that piece. A typo inside `quote` is found even if nobody calls the macro.
+An error in the code from `quote` is shown at the call and names the macro, an error in a piece you gave is shown in that piece. A typo inside `quote` is found even if nobody calls the macro. [`dzyga expand file.dzg`](../cli.md#dzyga-expand) shows the code that macros have made.
 
 A macro can use other macros in its `quote`. If they never end, it is an error after 100 steps.
 

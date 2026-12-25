@@ -4,7 +4,7 @@
 
 A Unicode string. How to write one: [Basics](../language/basics.md#strings). Methods do not change the string, they return a new one.
 
-**Methods:** [`chars`](#chars--arraystring) · [`downcase`](#downcase--string) · [`empty?`](#empty--bool) · [`end_with?`](#end_withpart--bool) · [`gsub`](#gsubfrom-to--string) · [`include?`](#includepart--bool) · [`index`](#indexpart--int) · [`ljust`](#ljustwidth-fill-----string) · [`rjust`](#rjustwidth-fill-----string) · [`size`](#size--int) · [`split`](#splitseparator--arraystring) · [`start_with?`](#start_withpart--bool) · [`strip`](#strip--string) · [`sub`](#subfrom-to--string) · [`to_f`](#to_f--float) · [`to_i`](#to_i--int) · [`upcase`](#upcase--string)
+**Methods:** [`chars`](#chars--arraystring) · [`downcase`](#downcase--string) · [`empty?`](#empty--bool) · [`end_with?`](#end_withpart--bool) · [`gsub`](#gsubfrom-to--string) · [`include?`](#includepart--bool) · [`index`](#indexpart--int) · [`lines`](#lines--arraystring) · [`ljust`](#ljustwidth-fill-----string) · [`rjust`](#rjustwidth-fill-----string) · [`size`](#size--int) · [`split`](#splitseparator--arraystring) · [`start_with?`](#start_withpart--bool) · [`strip`](#strip--string) · [`sub`](#subfrom-to--string) · [`to_f`](#to_f--float) · [`to_i`](#to_i--int) · [`upcase`](#upcase--string)
 
 ## Operators
 
@@ -128,6 +128,14 @@ The index of the character where `part` starts for the first time, or `nil`.
 "key=a=b".index("=")   # => 3
 "abc".index("x")       # => nil
 "key=a=b".index!("=")  # => 3
+```
+
+### `lines → Array(String)`
+
+The lines of a text without line breaks. The last line break gives no extra line.
+
+```ruby
+"a\n\nb\n".lines  # => ["a", "", "b"]
 ```
 
 ### `ljust(width, fill = " ") → String`
