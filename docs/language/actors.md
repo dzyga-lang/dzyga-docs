@@ -70,6 +70,7 @@ puts basket.items       # => ["tea"]
 
 - A reference to an actor stays a reference to the same actor: it can be passed, returned and kept in a field.
 - If one array is in a message twice, it is one array in the copy too.
+- Data that many actors need can lie in a [shared table](shared-tables.md).
 - A method of an actor cannot take a block or `borrow`: neither can be copied. Blocks inside its methods work as usual.
 - A lambda in a message is not supported yet and stops the program with a `panic`.
 

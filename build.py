@@ -19,7 +19,7 @@ OUT = ROOT / "_site"
 GROUPS = {
     "Pages": ["README.md", "docs/install.md", "docs/quickstart.md", "docs/from-ruby.md", "docs/cli.md", "CHANGELOG.md"],
     "Language": [f"docs/language/{name}.md" for name in
-             ["basics", "types", "functions", "objects", "mixins", "extensions", "decorators", "macros", "matching", "generics", "nil", "errors", "actors", "config", "contracts", "tests", "project"]],
+             ["basics", "types", "functions", "objects", "mixins", "extensions", "decorators", "macros", "matching", "generics", "nil", "errors", "actors", "config", "shared-tables", "contracts", "tests", "project"]],
     "Types": [f"docs/api/{name}.md" for name in
              ["README", "Int", "Float", "String", "Array", "Hash", "Set", "Range", "Enumerable", "Tuple", "Lambda", "Error", "JSON", "functions"]],
 }
