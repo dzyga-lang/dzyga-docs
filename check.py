@@ -8,6 +8,7 @@
 - a ```text block right after ```ruby is the whole output of the program, or the report for tests;
 - links lead to existing files and headings.
 """
+import os
 import re
 import subprocess
 import sys
@@ -21,6 +22,8 @@ FAILS = re.compile(r"^(.*?)\s*# (panic|error): (.+)$")
 VALUE = re.compile(r"^(?!\s*#)(.*?)\s*# => (.*)$")
 BLOCK = re.compile(r"^( *)```ruby\n(.*?)^ *```$(?:\n\n```text\n(.*?)^```$)?", re.M | re.S)
 problems = []
+# Examples do not see the settings of the person who runs them.
+ENV = {name: value for name, value in os.environ.items() if name in ("PATH", "HOME", "TMPDIR")}
 
 
 def run(command, lines):
@@ -28,7 +31,7 @@ def run(command, lines):
         file = Path(folder, "a.dzg")
         file.write_text("\n".join(lines) + "\n")
         args = [DZYGA, command, "a.dzg"]
-        return subprocess.run(args, cwd=folder, input="", capture_output=True, text=True, timeout=60)
+        return subprocess.run(args, cwd=folder, env=ENV, input="", capture_output=True, text=True, timeout=60)
 
 
 def check_block(place, code, output):
