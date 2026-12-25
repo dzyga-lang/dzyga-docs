@@ -108,7 +108,7 @@ only 3 left
 
 A `panic` in an actor is a [fall](#when-an-actor-falls). `exit` in an actor stops the whole program.
 
-If an actor waits for an answer of another one, and that one calls the first actor back, nobody would ever answer. The program stops at this call:
+If an actor waits for an answer of another one, and that one calls the first actor back, nobody would ever answer. The program stops at this call at once:
 
 ```ruby
 actor Ping
@@ -223,6 +223,62 @@ puts try sum([counter.async.add(1), counter.async.add(1)])    # => 3
 - Before `gets` in the code of a file the messages that were sent are done too.
 
 For now everything runs in one thread. An actor takes its messages when somebody needs it: at `await`, at an ordinary call, when the queue is full and at the end. So `async` does not make a program faster yet.
+
+## How long the caller waits
+
+A call of an actor waits for the answer for 5 seconds, and the time in the queue counts. After that the caller gets a `panic`. `within` says another time:
+
+```ruby
+actor Report
+  def build : Int
+    42
+  end
+end
+
+report = Report.spawn
+puts report.within(30.seconds).build                  # => 42
+puts report.within(30.seconds).async.build.await      # => 42
+```
+
+A `rescue` around the call catches it the same way as a [fall](#when-an-actor-falls), but the error is `ActorTimeout`:
+
+```ruby
+shared Trays : Table(String, Int)
+
+actor Printer
+  printed : Int = 0
+
+  def print(pages : Int) : Int
+    while (Trays["paper"] ?? 0) < pages
+    end
+    self.printed += pages
+  end
+
+  def printed : Int
+    printed
+  end
+end
+
+printer = Printer.spawn
+text = begin
+  printer.within(1.seconds).print(50).to_s
+rescue e : ActorTimeout
+  e.message
+end
+puts text                    # => Printer did not answer in 1 second
+
+Trays["paper"] = 100
+puts printer.printed         # => 50
+```
+
+- The actor does not fall. It goes on with the message from the same place when somebody needs it again, and the next messages wait for that. So here `printed` is already 50.
+- `rescue ActorDown` does not catch `ActorTimeout`, and the other way round. `rescue Error` and `rescue` at the end of a line catch both. To pass it on, write `raises ActorTimeout` or `raises Error`.
+- With `async` the time goes from `await`. An answer that is ready always comes. After an `ActorTimeout` you can call `await` again.
+- If the queue is full for all this time, the message is not sent, and its `await` gives `ActorTimeout`.
+- `spawn` has no limit. While an actor is starting inside the call, or `finally` runs after an error, the caller waits for the end of that.
+- `gets` and other long operations of the language end first, and only then the caller gets the error.
+- The end of a program does not wait for an actor that has not answered in time. Its messages go to the log: `[error] async failed name="Printer.print" error="the program has ended before the answer"`.
+- `within` takes a [`Duration`](../api/Int.md#seconds--duration) of at least a second. An actor cannot have its own `within`.
 
 ## When an actor falls
 
@@ -410,4 +466,4 @@ end    # panic: division by zero
 
 ## What is not there yet
 
-For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There are no timeouts and no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
+For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.

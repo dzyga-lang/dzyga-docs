@@ -4,7 +4,7 @@
 
 A signed integer, 64 bits: from `-9223372036854775808` to `9223372036854775807`. On overflow, `panic`.
 
-**Methods:** [`abs`](#abs--int) · [`to_f`](#to_f--float)
+**Methods:** [`abs`](#abs--int) · [`seconds`](#seconds--duration) · [`to_f`](#to_f--float)
 
 ## Operators
 
@@ -99,6 +99,19 @@ The number without its sign.
 ```ruby
 -2.abs  # => 2
 ```
+
+### `seconds → Duration`
+
+A length of time. `Duration` is a struct with one field, `seconds : Int`. It can be compared:
+
+```ruby
+pause = 90.seconds
+puts pause.seconds                          # => 90
+puts pause == Duration.new(seconds: 90)     # => true
+puts pause > 30.seconds                     # => true
+```
+
+For now it is needed only for [`within`](../language/actors.md#how-long-the-caller-waits) of an actor. Your own `seconds` in `extend Int` and your own type `Duration` are more important than these.
 
 ### `to_f → Float`
 
