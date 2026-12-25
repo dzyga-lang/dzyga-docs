@@ -20,7 +20,7 @@ puts visits             # => Counter
 ```
 
 - `Counter.spawn(...)` starts an actor and gives a reference to it. The fields are written as in `new` of a class. An actor has no `new`.
-- A call from outside is a message: the caller waits for the answer. Named arguments, default values, `raises` and `try` work as with a class.
+- A call from outside is a message: the caller waits for the answer. To go on without waiting, use [`async`](#not-waiting-async). Named arguments, default values, `raises` and `try` work as with a class.
 - Its own methods call each other as usual: `add(1)` or `self.add(1)` inside the actor is not a message.
 - There can be `private`, `lazy`, constants, `def self.`, nested types and [decorators](decorators.md). There is no inheritance and no `writable`.
 
@@ -72,7 +72,7 @@ puts basket.items       # => ["tea"]
 - If one array is in a message twice, it is one array in the copy too.
 - Data that many actors need can lie in a [shared table](shared-tables.md).
 - A method of an actor cannot take a block or `borrow`: neither can be copied. Blocks inside its methods work as usual.
-- A lambda in a message is not supported yet and stops the program with a `panic`.
+- A lambda or a `Future` in a message is not supported yet and stops the program with a `panic`.
 
 ## Errors
 
@@ -128,6 +128,101 @@ end
 
 Ping.spawn.start(Pong.spawn)      # panic: actor `Ping` is busy
 ```
+
+## Not waiting: `async`
+
+`acc.async.name(...)` sends the message and goes on at once. It gives a `Future`, and `await` waits for the answer:
+
+```ruby
+error NotFound
+end
+
+actor Users
+  names : Array(String) = ["Anya", "Oleh"]
+
+  def find(id : Int) : String raises NotFound
+    names[id] ?? raise NotFound
+  end
+
+  def add(name : String)
+    puts "added #{name}"
+    names << name
+  end
+end
+
+users = Users.spawn
+
+first = users.async.find(0)
+second = users.async.find(1)
+puts try first.await         # => Anya
+puts try second.await        # => Oleh
+
+users.async.add("Ira")       # nobody needs the answer
+puts "sent"                  # => sent
+puts try users.find(2)
+```
+
+```text
+Anya
+Oleh
+sent
+added Ira
+Ira
+```
+
+- Arguments are copied when the message is sent.
+- An actor takes its messages one by one, in the order they were sent. An ordinary call goes after them.
+- `await` can be called again, it gives the same answer.
+- `!` goes after the answer: `users.async.find(1).await!`.
+- An actor can send a message to itself: `self.async.step` runs after the current one.
+- An actor cannot have its own method, field or constant `async`.
+
+### Errors
+
+Everything that can go wrong comes to `await`: errors from `raises`, a broken `requires`, a [fall](#when-an-actor-falls) of the actor. So `try` and `rescue` stand there and not at `async`:
+
+```ruby
+actor Calc
+  def div(n : Int) : Int
+    10 / n
+  end
+end
+
+calc = Calc.spawn
+answer = calc.async.div(0)
+puts (answer.await rescue -1)    # => -1
+```
+
+If nobody calls `await`, the error goes to the log, and the sender works on: `[error] async failed name="Account.withdraw" error="NotEnoughMoney" at="main.dzg:3:5"`. If the actor falls, there is only the usual record `actor down`. It starts again and takes the next messages.
+
+### The type
+
+The type is `Future(T)`, where `T` is what the method gives. It does not say which errors there can be, so with a written type `await` can raise any error:
+
+```ruby
+actor Counter
+  n : Int = 0
+
+  def add(by : Int) : Int
+    self.n += by
+  end
+end
+
+def sum(answers : Array(Future(Int))) : Int raises Error
+  try answers.map { |answer| try answer.await }.sum
+end
+
+counter = Counter.spawn
+puts try sum([counter.async.add(1), counter.async.add(1)])    # => 3
+```
+
+### The queue
+
+- The queue of an actor holds 1000 messages. If it is full, the sender waits, with `async` too.
+- When the code of a file ends, the program waits until the actors have taken all messages. So does each part of a test and each input of the console. After a `panic`, an error or `exit` it does not wait.
+- Before `gets` in the code of a file the messages that were sent are done too.
+
+For now everything runs in one thread. An actor takes its messages when somebody needs it: at `await`, at an ordinary call, when the queue is full and at the end. So `async` does not make a program faster yet.
 
 ## When an actor falls
 
@@ -315,4 +410,4 @@ end    # panic: division by zero
 
 ## What is not there yet
 
-For now the caller always waits, so actors do not work at the same time. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There is no `async`, no timeouts, no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
+For now actors do not work at the same time: everything runs in one thread. [`parallel_map`](../api/Enumerable.md#parallel_maplimit-n--element----array) runs its blocks one after another too. There are no timeouts and no `supervisor` with its own limit. `on_stop` and `include` in an actor, `extend` and `factory` for it and `stub` of its methods answer `not supported yet`, and `dzyga build` does not compile actors.
