@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
+**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
 
 ### `puts(...) → nil`
 
@@ -76,6 +76,22 @@ y  # => 11
 ```
 
 This prints `a.dzg:2:5: x * 2 = 10`.
+
+### `Log.info(text, name: value) → nil`
+
+Writes one line to the error stream: the level, the text and the values with their names.
+
+```ruby
+Log.info("paid", sum: 100, by: "Anya")
+Log.warn("no money")
+```
+
+This prints `[info] paid sum=100 by="Anya"` and `[warn] no money`.
+
+- Levels: `Log.debug`, `Log.info`, `Log.warn` and `Log.error`. All of them are printed.
+- Values look like in `dbg`. A line break is written as `\n`, so a record is always one line.
+- In a test the record goes to its report.
+- `Log` is only a name with these methods, it cannot be put into a variable. Your own class or module `Log` hides it.
 
 ### `loop { ... } → break value`
 

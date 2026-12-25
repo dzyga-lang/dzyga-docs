@@ -27,6 +27,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [`@memoized`](docs/language/decorators.md#memoized) remembers the result of a method for its arguments
 - [Macros](docs/language/macros.md): `macro` gives new code with `quote` before the program starts, `$x` inserts pieces, `compile_error` stops with your own text. `sql"id = #{id}"` calls a macro with the parts of a string, `File.read!` reads a file of the project
 - `lines` of a string
+- [`Log.info("paid", sum: 100)`](docs/api/functions.md#loginfotext-name-value--nil), `debug`, `warn` and `error` write to the error stream
 - [`Dynamic`](docs/language/types.md#dynamic) as a type and `.as(Int)` to say what the value is, `.to(Array(Int))` to check and copy a collection
 - [`send` and `respond_to?`](docs/language/types.md#calling-a-method-by-name) in dynamic files
 - ⚠️ `borrow` in a dynamic file is an error
