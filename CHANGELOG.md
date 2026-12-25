@@ -31,6 +31,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [Tags, `timeout:` and `serial:`](docs/language/tests.md#tags-time-and-serial) of tests, [`around`](docs/language/tests.md#around) and [`test_setup`](docs/language/tests.md#test_setup) with common code for all tests
 - [`stub Http.get(url : String) : String`](docs/language/tests.md#stub) replaces a function until the end of the test and remembers its calls
 - [`include` and macros in `describe`](docs/language/tests.md#mixins-and-macros-in-groups), `let` in a mixin, [`shared_examples`](docs/language/tests.md#shared_examples) and [`matcher` with `should`](docs/language/tests.md#matcher-and-should)
+- ⚠️ [`dzyga test` runs examples from comments](docs/language/tests.md#examples-in-comments): code with an indent above a method is a test, `# => 20` and `# => raises NotFound` check its result. Put code that must not run between ` ``` ` lines
 - [`factory`, `build(User, :admin)` and `build_list(User, 3)`](docs/language/tests.md#factories) make ready objects for tests
 - [A type as an argument of a macro](docs/language/macros.md#where-to-call): `list_of :tags, Array(String)`
 - `lines` of a string

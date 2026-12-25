@@ -398,3 +398,45 @@ end
 - A subclass needs its own factory. A class with types in parentheses, `Stack(T)`, cannot have one yet
 
 `factory` is written directly in a file, usually in `tests/factories.dzg`, and works in all files of the project.
+
+## Examples in comments
+
+A comment right above a method can show how to call it. `dzyga test` runs this code, so it never gets old:
+
+```ruby
+error NotEnoughMoney
+  need : Int
+end
+
+class Account
+  balance : Int = 0
+
+  # Takes money from the account.
+  #
+  #   acc = Account.new(balance: 100)
+  #   try acc.withdraw(80)   # => 20
+  #   try acc.withdraw(500)  # => raises NotEnoughMoney
+  def withdraw(sum : Int) : Int raises NotEnoughMoney
+    raise NotEnoughMoney.new(need: sum - balance) if sum > balance
+    balance -= sum
+  end
+end
+```
+
+The report has a test for each example:
+
+```
+✓ doc Account.withdraw
+
+Tests: 1, all passed
+```
+
+- Code is a line with two more spaces after `# `. An empty `#` line stands before it. After a line of text another example starts, with its own variables
+- `# => 20` compares the value of the command with this text. The value looks the same as in `dbg`: a string is in quotes, `20.0` is not `20`
+- `# => raises NotEnoughMoney` waits for this error, and then the example goes on
+- Nothing may stand between the comment and the declaration except `@name` lines. An empty line there makes it an ordinary comment
+- An example sees what a test in the same file sees: write `Http.join`, not `join`. `test_setup` works for it too
+- A mistake in an example fails only this example. `dzyga run`, `build` and `check` do not look at it
+- Code between ` ``` ` lines is not run. Examples of `private` methods are not run either
+
+Comments work for functions, methods, classes, structs, mixins, enums, errors, modules, constants, macros and decorators.
