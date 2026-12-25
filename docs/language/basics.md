@@ -98,7 +98,26 @@ n > 3 ? "more" : "less"  # => "more"
 puts "five" if n == 5    # => five
 ```
 
-`if` returns a value. Without `else`, it is `nil` when the condition is false. Spaces are needed around `?` and `:`.
+`unless` is the same as `if` with `!` around the whole condition:
+
+```ruby
+ready = false
+busy = false
+puts "wait" unless ready        # => wait
+
+text = unless ready || busy
+  "start"
+else
+  "later"
+end
+text                            # => "start"
+
+unless ready then 1 else 2 end  # => 1
+```
+
+It can have `else`, but not `elsif`: write `if !(...)` for that.
+
+`if` and `unless` return a value. Without `else`, it is `nil` when the body does not run. Spaces are needed around `?` and `:`.
 
 ## Loops
 

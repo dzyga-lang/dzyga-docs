@@ -26,7 +26,6 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 | `x \|\|= 1` | `x ??= 1` |
 | `user&.name` | `user?.name`, on `nil` the whole chain is skipped |
 | `and`, `or`, `not` | `&&`, `\|\|`, `!` |
-| `unless x` | `if !x` |
 | `until x` | `while !x` |
 | `case x when 1, 2` | `case x` and `in 1 \| 2` |
 | `else` in `case` | `in _` |
@@ -82,6 +81,6 @@ name ?? "guest"        # => "Anya"
 
 ## What is the same
 
-Interpolation `#{}`, `if` at the end of a line, `?:`, blocks `{ }` and `do ... end`, `&:name`, `*args`, `first, *rest = items`, `[*a, *b]`, ranges `1..5`, `1...5` and `..5`, bitwise operators, `x || raise Invalid`, `private` on its own line, `super`, operators with `def +(other)`.
+Interpolation `#{}`, `if` and `unless` at the end of a line, `unless` with `else`, `?:`, blocks `{ }` and `do ... end`, `&:name`, `*args`, `first, *rest = items`, `[*a, *b]`, ranges `1..5`, `1...5` and `..5`, bitwise operators, `x || raise Invalid`, `private` on its own line, `super`, operators with `def +(other)`.
 
 There are currently no regular expressions, `include`, `require`, `method_missing`, `send` or `eval`.

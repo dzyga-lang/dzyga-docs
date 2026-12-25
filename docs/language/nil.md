@@ -47,7 +47,7 @@ line : String? = nil
 line.size  # error: `line` is `String?`, it can be `nil`
 ```
 
-After a check the variable has the type without `?`. The check can be `if x`, `x != nil`, `x == nil` with an early exit, `while x`, and the same with `!`, `&&` and `||`:
+After a check the variable has the type without `?`. The check can be `if x`, `x != nil`, `x == nil` with an early exit, `return unless x`, `while x`, and the same with `!`, `&&` and `||`:
 
 ```ruby
 def greet(name : String?) : String

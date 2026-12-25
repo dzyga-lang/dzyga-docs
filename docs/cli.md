@@ -81,7 +81,7 @@ This is the first part of the compiler. For now it understands:
 
 - `Int`, `Float` and `Bool` with all their operators, `to_f`, `to_i`, `floor`, `round` and `abs`;
 - functions, the type of every parameter must be written;
-- `if`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
+- `if`, `unless`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
 - `puts` and `panic`, strings only right inside them;
 - `struct` with fields of these types, of other such structs and of their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==` and printing. Your own `to_s`, `hash` and setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;

@@ -18,6 +18,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- [`unless`](docs/language/basics.md#conditions) is `if` with the opposite condition: `puts 1 unless ready`, with a body and `else`, on one line and after a pattern of `in`. After `return unless user` the variable `user` is not `nil`. ⚠️ The word is reserved now: a variable, a parameter, a field and a function of a file can no longer be called `unless`
 - [Settings](docs/language/config.md): `config App` with typed fields, `env("NAME", default: 5)`, `secret`, values `on :staging`, `.env` files, mixins with `prefix:`. All errors are shown before the program starts
 - [Environments](docs/language/config.md#environments): `DZYGA_ENV`, `Dzyga.env`, `environments` in the `Spinfile`. `ENV["NAME"]` reads any variable
 - ⚠️ `env(...)` as the value of a field in a mixin is always a variable of the system, even if the program has its own function `env`

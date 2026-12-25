@@ -70,7 +70,7 @@ fib(10)  # => 55
 | `Point(x: 0, y:)` | the field `x` is 0, `y` goes into a variable |
 | `d : Dog` | an object of class `Dog` or its subclass |
 
-Patterns can be nested, and a condition goes after `if`. A long branch starts on a new line, without `then`:
+Patterns can be nested, and a condition goes after `if` or `unless`. A long branch starts on a new line, without `then`:
 
 ```ruby
 struct Point
@@ -118,7 +118,7 @@ end                                   # error: `100` has no branch, add `in 100`
 
 ## Conditions
 
-A condition after `if`, and everything it calls, must change nothing: no output, no writes to fields, no changes of somebody else's collection, no errors and no calls of lambdas.
+A condition after `if` or `unless`, and everything it calls, must change nothing: no output, no writes to fields, no changes of somebody else's collection, no errors and no calls of lambdas.
 
 ```ruby
 def check(n : Int) : Bool
