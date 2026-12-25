@@ -15,6 +15,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - ⚠️ [Arrays, `Hash` and `Set` remember the type of their elements](docs/language/types.md#collections-from-a-dynamic-file): a dynamic file cannot put a string into `Array(Int)`, and its own `[1, 2]` does not fit `Array(Int)` without `.to`
 - `dzyga build` compiles a project with dynamic files if the program never gets to them
 - [`dzyga expand file.dzg`](docs/cli.md#dzyga-expand) shows the code after macros
+- [`dzyga test --tag db --skip slow`](docs/cli.md#dzyga-test) chooses tests by tags
 - `dzyga run --watch` watches files that macros read
 
 ### Language
@@ -27,6 +28,7 @@ Newest first. There are no released versions yet, so the changes are grouped by 
 - [`@memoized`](docs/language/decorators.md#memoized) remembers the result of a method for its arguments
 - [Macros](docs/language/macros.md): `macro` gives new code with `quote` before the program starts, `$x` inserts pieces, `compile_error` stops with your own text. `sql"id = #{id}"` calls a macro with the parts of a string, `File.read!` reads a file of the project
 - [`include Json`, `to_json` and `JSON.parse!(text, Array(Order))`](docs/api/JSON.md). ⚠️ Numbers, strings, arrays and `Hash` have `to_json` now, so an extension cannot add its own one
+- [Tags, `timeout:` and `serial:`](docs/language/tests.md#tags-time-and-serial) of tests, [`around`](docs/language/tests.md#around) and [`test_setup`](docs/language/tests.md#test_setup) with common code for all tests
 - [A type as an argument of a macro](docs/language/macros.md#where-to-call): `list_of :tags, Array(String)`
 - `lines` of a string
 - [`Log.info("paid", sum: 100)`](docs/api/functions.md#loginfotext-name-value--nil), `debug`, `warn` and `error` write to the error stream

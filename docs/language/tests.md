@@ -57,7 +57,7 @@ Tests: 3, all passed
 | `let acc = ...` | a value for the tests of the group. A nested group can replace it |
 | `before do`, `after do` | code before and after every test of the group |
 
-Every test starts from scratch and does not see changes made by others. Commands of the file outside tests are not executed. A test that does not finish in 10 seconds fails.
+Every test starts from scratch and does not see changes made by others. Commands of the file outside tests are not executed. A test that does not finish in 10 seconds fails, [`timeout:`](#tags-time-and-serial) changes the limit.
 
 ## `assert`
 
@@ -90,4 +90,101 @@ e = assert_raises(NotFound) { try find(8) }
 e.id  # => 8
 ```
 
-There are no stubs (`stub`), tags or custom time limits for a test yet.
+## Tags, time and `serial`
+
+They are written after the name of a test or a group:
+
+```ruby
+describe "orders", tags: [:db], timeout: 60 do
+  it "saves an order" do
+    assert true
+  end
+
+  it "counts a big report", tags: [:slow], serial: true do
+    assert true
+  end
+end
+```
+
+```text
+orders
+  ✓ saves an order
+  ✓ counts a big report
+
+Tests: 2, all passed
+```
+
+| Argument | What it does |
+|---|---|
+| `tags: [:db]` | tags for [`dzyga test --tag db`](../cli.md#dzyga-test). A test also has all the tags of its groups |
+| `timeout: 0.5` | how many seconds the test has. The value closest to the test wins |
+| `serial: true` | no other test runs at the same time. Such tests run after the others |
+
+The values are literals: `timeout: LIMIT` is an error.
+
+## `around`
+
+Code around each test of the group. `example.run` runs `before`, the test and `after`:
+
+```ruby
+describe "orders" do
+  around do |example|
+    puts "begin"
+    example.run
+    puts "rollback"
+  end
+
+  before do
+    puts "before"
+  end
+
+  it "saves an order" do
+    puts "test"
+  end
+end
+```
+
+```text
+orders
+  ✓ saves an order
+    | begin
+    | before
+    | test
+    | rollback
+
+Tests: 1, all passed
+```
+
+The code after `example.run` works even if the test has failed. `example.run` must be called exactly once, also in a block: `rollback { example.run }`. An outer `around` runs outside an inner one.
+
+`before`, `after` and `around` can be only for tests with a tag: `before tag: :db do`, `around tag: :db do |example|`.
+
+## `test_setup`
+
+Common settings for all tests of the program. There is only one, usually in `tests/setup.dzg`:
+
+```ruby
+test_setup do
+  timeout 5
+
+  before_worker do |number|
+    puts "database shop_test_#{number}"
+  end
+
+  around tag: :db do |example|
+    puts "begin"
+    example.run
+    puts "rollback"
+  end
+end
+
+test "saves", tags: [:db] do
+  assert true
+end
+```
+
+`before`, `after` and `around` work as if all the tests were in one group. The time limit is `timeout 5`, without it a test has 10 seconds.
+
+Tests run in several processes. `before_worker` runs once in each of them before the first test, `number` starts from 1. It prints to the error stream and has 60 seconds. If it fails, no tests are run.
+
+There are no stubs (`stub`) yet.
