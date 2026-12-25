@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
+**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error)
 
 ### `puts(...) → nil`
 
@@ -76,6 +76,38 @@ y  # => 11
 ```
 
 This prints `a.dzg:2:5: x * 2 = 10`.
+
+### `debugger`
+
+Stops the program at this place and waits for your code, like the [console](../cli.md#dzyga-console). The code sees the same variables, fields and private methods as the line with `debugger`.
+
+```ruby
+def discount(price : Int) : Int
+  percent = 15
+  debugger if price > 100
+  price - price * percent / 100
+end
+
+puts discount(200)
+```
+
+```
+a.dzg:3: debugger if price > 100
+debug 1> price * percent
+=> 3000
+debug 2> percent = 20
+=> 20
+debug 3> continue
+160
+```
+
+- `continue` or Ctrl+D goes on to the next `debugger`, `exit` ends the program.
+- Changes of variables, fields and objects stay. A variable keeps its type: `percent = "a"` is an error. New variables live until `continue`.
+- An error or a `panic` in the typed code is printed, and the program stays where it is.
+- `return`, `break`, `next` and declarations do not work there. `call` of a [decorator](../language/decorators.md) is `not supported yet`.
+- The place, the prompt and the values go to the error stream. If the input is empty, the program does not stop.
+- In `dzyga test` a test that reaches `debugger` fails, `dzyga build` does not compile it.
+- It is a separate command, not a value: `x = debugger` is an error, and a variable cannot have this name.
 
 ### `Log.info(text, name: value) → nil`
 

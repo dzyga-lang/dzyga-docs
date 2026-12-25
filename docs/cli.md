@@ -30,6 +30,8 @@ The program gets everything after the file name in [`ARGS`](api/functions.md#arg
 
 If there is a `Spinfile` next to the file or above it, the program sees the other files of the [project](language/project.md).
 
+To stop the program in the middle and look at its variables, write [`debugger`](api/functions.md#debugger) in the code.
+
 ## `dzyga run --watch`
 
 ```bash
@@ -211,5 +213,6 @@ dzyga 2> twice(4)
 - A function, class or constant can be declared again.
 - In a project directory all project names are visible, but the commands in its files are not executed.
 - `doc Account.withdraw` shows the same as [`dzyga doc`](#dzyga-doc). A comment entered right before a declaration becomes its description.
+- A function with [`debugger`](api/functions.md#debugger) stops here too, Ctrl+D then goes on with it.
 - To leave: `exit`, Ctrl+D on an empty prompt, or Ctrl+C.
 - There are no arrow keys or history yet. You get them with `rlwrap` if it is installed: `rlwrap dzyga console`.
