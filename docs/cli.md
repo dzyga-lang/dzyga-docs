@@ -302,7 +302,7 @@ File:     account.dzg:12
 
 - Examples are the ones that [`dzyga test` runs](language/tests.md#examples-in-comments)
 - A method of a parent or a mixin is found too, `Admin.name` can show `User.name`
-- `private` is not shown. Write `internal` before `def`, `class`, `struct`, `module`, `mixin` or `enum` to hide something that is not `private`. It changes nothing in how the program works
+- `private` is not shown. Write `internal` before `def`, `class`, `struct`, `module`, `mixin` or `enum` to hide something that is not `private`. [Other spins](language/spins.md#only-for-the-spin-itself-internal) do not see it either
 - An error in another file does not get in the way, it goes to the error stream
 - There are no descriptions of built-in types yet
 

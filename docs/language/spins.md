@@ -55,6 +55,60 @@ A complete project: [programs/shop](https://github.com/dzyga-lang/dzyga/tree/mai
 - A spin can need other spins, they are in its own `Spinfile`. The program does not see them until it names them too: the error says which `spin` to add.
 - A program cannot have its own `Http` at the top if one of its spins has this name. Inside of a module it can, and then [`::Http`](objects.md#from-the-top-http) is the spin.
 
+## Only for the spin itself: `internal`
+
+`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor` or `def` leaves the name to the spin and its tests:
+
+```ruby
+module Http
+  mixin Page
+    abstract def text : String
+  end
+
+  internal class Parser
+    include Page
+
+    def text : String
+      "parsed"
+    end
+  end
+
+  def open : Page
+    Parser.new
+  end
+end
+
+puts Http.open.text # => parsed
+```
+
+Here everything is in one project, so `Http::Parser` works too. In a program that takes `Http` as a spin it is an error before the start, in a dynamic file too:
+
+```
+main.dzg:1:5: `Http::Parser` is `internal`, only the code of spin `http` can use it
+```
+
+- Only the name is closed. The program can call public methods of a `Parser` that it got as a `Page`.
+- `internal module` closes everything inside of it. This is how to close an `error` or a constant, `internal` does not stand before them. All parts of the module need `internal`.
+- An `internal` method of a public class cannot be called from another package, from a subclass too. A subclass cannot have its own method with this name. In a dynamic file the call raises `NoMethodError`.
+- Code from a macro belongs to the place of the call: a macro of the spin cannot use `internal` names of the spin in a class of the program.
+
+What is public in a module cannot name an `internal` type: not in parameters, the result, `raises`, fields, constants, the parent and mixins. The spin itself gets the error:
+
+```ruby
+module Http
+  internal class Parser
+  end
+
+  def open : Parser
+    Parser.new
+  end
+end # error: `Http::Parser` is `internal`, but function `open` is public
+```
+
+A public type is needed there, for example a mixin like `Page` above. Declarations outside of modules are not checked, other packages do not see them.
+
+`internal` also cannot stand before a method that is public in the parent or that a public mixin needs, before operators, `to_s` and `hash`.
+
 ## One spin for everyone
 
 A spin that several others need is in the program once. These are errors in a `Spinfile`:
