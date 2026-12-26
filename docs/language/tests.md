@@ -215,7 +215,7 @@ test "shows the weather" do
 end
 ```
 
-Any call gets the new code: from another file, without the name of the module, through `!`. The real function and its decorators do not run. `after` still sees the replacement, the next test does not. A second `stub` of the same function replaces the first one.
+Any call gets the new code: from another file, without the name of the module. The real function and its decorators do not run. `after` still sees the replacement, the next test does not. A second `stub` of the same function replaces the first one.
 
 - Parameters, types and the result are the same as in the real function, otherwise it is an error before the run. Default values are not written, the real ones work. After `raises` there can only be errors of the real function
 - The body sees variables of the test and `let`, and `return` leaves the body

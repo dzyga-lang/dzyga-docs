@@ -96,7 +96,7 @@ This is the first part of the compiler. For now it understands:
 - `struct` with fields of these types, `enum`s, tuples, symbols, ranges, arrays, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
 - [classes](#classes): fields, methods, inheritance and `super`, your own `new`, `invariant`, types in parentheses;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
-- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
+- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=` and checks;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`, `invariant`;
 - constants with values of these types and `nil`, but not with objects of classes, only in the file you run;
