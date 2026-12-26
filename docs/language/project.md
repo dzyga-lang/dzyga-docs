@@ -35,4 +35,4 @@ dzyga test           # tests of the whole project
 
 A complete project: [examples/project](https://github.com/dzyga-lang/dzyga/tree/main/examples/project).
 
-Code for several projects goes to a [spin](spins.md).
+Code for several projects goes to a [spin](spins.md). Slow parts can be written [in Rust](rust.md), `rust "rust"` in the `Spinfile` names the crate.

@@ -1,6 +1,6 @@
 # Spins
 
-[Documentation](../../README.md) · previous: [A project with several files](project.md)
+[Documentation](../../README.md) · previous: [A project with several files](project.md) · next: [Functions in Rust](rust.md)
 
 A spin is a library: a directory with its own `Spinfile`. For now a spin is taken only from a directory on the same machine, there are no versions and no downloads yet.
 
