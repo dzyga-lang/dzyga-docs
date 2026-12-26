@@ -29,6 +29,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- ⚠️ There is no word `try` any more: an [error of a call](docs/language/errors.md#declare-and-raise) goes further by itself. Inside a function it is still caught with `rescue` or named in `raises`. To update a program, remove `try` everywhere, the error at the word says so too. A function or a field can now be called `try`
 - ⚠️ [Every error has a name and can be caught](docs/language/errors.md#errors-in-the-code): `rescue ZeroDivisionError`, `rescue IndexError`, `rescue MathError` for a group. `1 / 0`, `[1][5]`, `panic "text"`, a call with `!` and a broken contract were a `panic` that nothing could catch. Now `rescue Error` and `x = f() rescue 0` catch them too, so an old program can go on where it used to stop. Name the errors you expect
 - ⚠️ A message about an error that nobody caught has its name instead of `panic`: `a.dzg:1:6: ZeroDivisionError: division by zero`. The exit code is the same. If an actor falls, the one who waited for it stops with `ActorDown: Calc is down: division by zero`
 - [Your own error with the parent `CodeError`](docs/language/errors.md#errors-in-the-code) needs no `raises`. `ActorError` is the parent of `ActorDown` and `ActorTimeout`, and `rescue` for them works in any function above the call
