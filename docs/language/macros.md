@@ -244,11 +244,11 @@ puts twice(4)        # => 8
 puts Spec.half(4)    # => 2
 ```
 
-- `use` is only about macros: functions, types and constants of the module keep their full names. Inside of the module its macros need no name before them.
+- `use` is only about macros and [decorators](decorators.md#decorators-in-a-module): functions, types and constants of the module keep their full names. Inside of the module its macros need no name before them.
 - `use` works for one file, also above its line. Every file that needs it has its own.
 - Your own name goes first: a macro, a function, a method or a variable `twice` hides the one from `use`. `Spec.twice(4)` still works.
 - If two modules after `use` have a macro with one name, the short name is an error. Write the full one.
-- `use` with a module that has no macros is an error, and so is `use` in a module, a class, a function or a test.
+- `use` with a module that has no macros and no decorators is an error, and so is `use` in a module, a class, a function or a test.
 - `describe`, `context`, `it`, `before`, `after`, `around`, `let`, `should`, `shared_examples`, `it_behaves_like`, `matcher` and `factory` can be macros only in a module. In a file with `use Spec` they are macros of `Spec`, in the other files they are still words of [tests](tests.md).
 - `internal macro` is only for the spin itself, see [`internal`](spins.md#only-for-the-spin-itself-internal).
 

@@ -28,7 +28,7 @@ puts add(1, 2)
 
 Every call goes through the decorator, `super` and `add!(1, 2)` too. Calls look the same as without it. There can be several decorators, the lowest one is the closest to the method.
 
-A decorator is declared directly in a file and is visible in the whole project.
+A decorator directly in a file is visible in the whole project. A [decorator in a module](#decorators-in-a-module) has a full name, `@Web.logged`.
 
 ## What `call` can do
 
@@ -132,6 +132,53 @@ open: 1
 
 The fields live in an object of a class, so such a decorator cannot stand above a function, `def self.` or a method of a struct. They are not seen in `puts page` and `==`.
 
+## Decorators in a module
+
+A decorator in a module is written with its full name. It works in any file, also for a decorator of a [spin](spins.md). `use Web` directly in a file makes the short names of the module's decorators and [macros](macros.md#macros-in-a-module) visible in this file:
+
+```ruby
+module Web
+  decorator logged
+    around do |call|
+      log(call.name)
+      call.run
+    end
+  end
+
+  def log(text : String)
+    puts "web: #{text}"
+  end
+end
+
+use Web
+
+@logged
+def hello
+  puts "hello"
+end
+
+@Web.logged
+def bye
+  puts "bye"
+end
+
+hello
+bye
+```
+
+```text
+web: hello
+hello
+web: bye
+bye
+```
+
+- Inside of the module, its types and nested modules `@logged` needs no `use`.
+- Your own decorator goes first: `@logged` from the modules around or from a file of the project hides the one from `use`. A method, a function or a macro `logged` does not matter.
+- If two modules after `use` have a decorator with one name, `@get` is an error. Write `@Web.get`.
+- Names in `around`, in fields and in default values are the names of the module: `log` is always `Web.log`, whatever the program has. Arguments like `LIMIT` in `@Web.retry(LIMIT)` are the names of the place with `@`.
+- `internal decorator` is only for the spin itself, see [`internal`](spins.md#only-for-the-spin-itself-internal).
+
 ## `@memoized`
 
 A ready decorator: the result is remembered for each list of arguments and lives as long as the object.
@@ -167,4 +214,4 @@ For one value without arguments there is [`lazy`](objects.md#fields).
 
 ## Not yet
 
-`decorator` inside a module. `dzyga build` does not compile fields of a decorator, `call.args` and `@memoized`.
+`decorator` in a class or a mixin. `dzyga build` does not compile fields of a decorator, `call.args` and `@memoized`.

@@ -69,11 +69,13 @@ describe Account do
 end
 ```
 
+[Decorators](decorators.md#decorators-in-a-module) work the same way: `@Web.get("/")`, and `@get("/")` after `use Web`.
+
 A spin can use macros of another spin, `use` in its files is not visible in the program.
 
 ## Only for the spin itself: `internal`
 
-`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `def` or `macro` leaves the name to the spin and its tests:
+`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `def`, `macro` or `decorator` leaves the name to the spin and its tests:
 
 ```ruby
 module Http
@@ -107,7 +109,8 @@ main.dzg:1:5: `Http::Parser` is `internal`, only the code of spin `http` can use
 - `internal module` closes everything inside of it. This is how to close an `error` or a constant, `internal` does not stand before them. All parts of the module need `internal`.
 - An `internal` method of a public class cannot be called from another package, from a subclass too. A subclass cannot have its own method with this name. In a dynamic file the call raises `NoMethodError`.
 - Code from a macro belongs to the place of the call: a macro of the spin cannot use `internal` functions and types of the spin in a program.
-- `internal macro` in a module is for the spin itself, and other macros of the spin can call it in `quote` wherever they are used.
+- `internal macro` and `internal decorator` in a module are for the spin itself, and macros of the spin can use them in `quote` wherever they are called.
+- The code of a decorator belongs to the spin that declares it: `around` can use `internal` names of its spin.
 
 What is public in a module cannot name an `internal` type: not in parameters, the result, `raises`, fields, constants, the parent and mixins. The spin itself gets the error:
 

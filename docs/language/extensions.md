@@ -90,7 +90,7 @@ use TimeUnits
 puts 5.weeks                   # => 35
 ```
 
-One name can belong to extensions of several types, then `use` takes them all. `use` with the name of a module takes [its macros](macros.md#macros-in-a-module). Without `use` the call is an error, and it tells what to write.
+One name can belong to extensions of several types, then `use` takes them all. `use` with the name of a module takes [its macros](macros.md#macros-in-a-module) and [decorators](decorators.md#decorators-in-a-module). Without `use` the call is an error, and it tells what to write.
 
 An extension cannot replace anything: a method that the type, its parent or its child already has is an error, and so are two visible extensions with the same method.
 
