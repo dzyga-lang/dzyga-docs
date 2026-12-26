@@ -134,6 +134,8 @@ An array belongs to one variable, its memory is freed when the function ends. A 
 
 `borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
 
+A function with a block can get one array under two names: `f(a, a) { ... }`. If it gives both to a call with `borrow mut`, the program stops with `BorrowError`, as in `dzyga run`. A method of an element that gets its own array as `borrow mut` is `not supported yet`: `x[0].grow(y)`.
+
 ### Strings and memory
 
 You do not free strings. When the program has made enough new ones, a garbage collector finds the strings that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:

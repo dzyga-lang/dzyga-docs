@@ -192,7 +192,8 @@ copy(a, a)                         # error: this call uses `a` twice and changes
 - `borrow` protects the array and the structs in it. An object of a class, a hash or an array inside it can be changed.
 - A block can use a borrowed array, a lambda cannot: it can live longer than the call.
 - The block of a call cannot use an array that this call changes: `fill(a) { a.size }` is an error.
-- Two names of one array are not noticed: after `b = a` the call `copy(a, b)` runs.
+- Two names of one array are found when the call runs: after `b = a` the call `copy(a, b)` raises [`BorrowError`](errors.md#errors-in-the-code), and `copy` does not start. It is the same for a `Hash` and a `Set`.
+- Only parameters with `borrow` are compared. A parameter without `borrow`, an array in a field of another argument, `self` in `extend Array` and a variable that a block uses are not. A slice is a new array.
 
 ### Structs, hashes and sets
 

@@ -232,6 +232,7 @@ there is no element with index 5, the array size is 2
 | `RequiresError`, `EnsuresError`, `InvariantError` | a broken `requires`, `ensures`, `invariant` |
 | `ChangedWhileReadError` | an array, a `Hash` or a `Set` is changed while a loop goes over it |
 | `ReadOnlyError` | a field of an error or of another value that cannot be changed is written |
+| `BorrowError` | one array, `Hash` or `Set` is given to a call twice, and the call changes it: [`borrow mut`](types.md#borrowed-arrays) |
 | `EmptyError` | `first!`, `last!`, `min!`, `max!` of an empty collection |
 | `ParseError` | `to_i!` and `to_f!` of a text that is not a number, a variable in `ENV[...]` that is not UTF-8 text |
 | `PanicError` | `panic "text"` and any other call with `!` |
