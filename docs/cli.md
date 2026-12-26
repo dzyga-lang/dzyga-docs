@@ -61,6 +61,7 @@ dzyga run --watch file.dzg args
 | tests | nothing, the program goes on |
 | commands of the file you run, constants, `shared`, settings, `supervisor Root`, `Spinfile`, `.env` | the program runs again |
 | fields of a `class` or a `struct`, a parent, `invariant`, a mixin, an `enum`, a macro | the program runs again |
+| [marks](language/decorators.md#marks) in a class that is already there: a new or a removed line with `@`, its arguments, the order, `mark` of the decorator, an heir that now overrides a marked method | the program runs again |
 | parameters, the result or `raises` of a function, a removed or renamed one | the program runs again |
 
 - A call that has already started ends with the old code, and so does a message of an actor. A lambda keeps the code it was made from. So the body of a long loop is better in its own function.
