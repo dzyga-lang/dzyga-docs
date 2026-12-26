@@ -91,13 +91,13 @@ This is the first part of the compiler. For now it understands:
 - `if`, `unless`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
 - [`enum`, `case` and `in` branches](language/matching.md#in-a-compiled-program), tuples, symbols and ranges as values;
 - `puts`, `panic`, `to_s` of all these values;
-- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
+- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, arrays, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
 - [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with values of these types and `nil`, only in the file you run;
-- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `join`, `for` and printing;
+- arrays of these types and their `T?`, also inside each other: `[1, 2]`, `[]`, `[0, *items]`, reading and writing by index, slices, `<<`, `==`, `size`, `empty?`, `join`, `for`, `first, *rest = items`, `*parts` and printing;
 - [blocks](language/functions.md#in-a-compiled-program): own functions with `&block`, `loop`, `break`, `next` and `return` from a block, `map`, `select`, `sort` and other methods of arrays and ranges.
 
 For anything else the answer is `not supported yet`.
@@ -132,15 +132,34 @@ largest(squares)  # => 16
 
 A function cannot change an array it only reads, keep it, or get the same array twice if it changes it. `run`, `test`, `check` and `build` report the same errors, see [Borrowed arrays](language/types.md#borrowed-arrays).
 
-An array belongs to one variable, its memory is freed when the function ends. A new array from `map` or `select` belongs to the variable that got it or to the next call in a chain. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function without a block are not supported yet. Neither are `last`, `sort_in_place`, slices and `==`.
-
 `borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
 
-A function with a block can get one array under two names: `f(a, a) { ... }`. If it gives both to a call with `borrow mut`, the program stops with `BorrowError`, as in `dzyga run`. A method of an element that gets its own array as `borrow mut` is `not supported yet`: `x[0].grow(y)`.
+### Arrays with several names
+
+A second name, a field, a constant, another array, a parameter without `borrow` and the result of a function all keep the same array, as in `dzyga run`:
+
+```ruby
+struct Bag
+  items : Array(Int)
+end
+
+items = [3, 1, 2]
+bag = Bag.new(items: items)
+bag.items << 4
+items  # => [3, 1, 2, 4]
+```
+
+An array with one owner is the fastest: it is freed as soon as its variable goes away or gets another array. An array that somebody else can keep goes to the garbage collector, together with [strings](#strings-and-memory). `borrow` does not count as an owner, so for code that runs often write it in parameters.
+
+`not supported yet`:
+
+- `last`, `sort_in_place`, `hash` and your own methods from `extend Array`;
+- `*items` in a call, if its elements can get into ordinary parameters: `add(*items)`. For `*parts` of a function and in `puts` it works;
+- `puts(*items, x)` with values of different types.
 
 ### Strings and memory
 
-You do not free strings. When the program has made enough new ones, a garbage collector finds the strings that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
+You do not free strings. When the program has made enough new ones, a garbage collector finds the strings and arrays that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
 
 ```ruby
 size = 0

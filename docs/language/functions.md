@@ -117,8 +117,7 @@ The code of the block goes right into the place of the call, so `each` is as fas
 
 - lambdas, also as a block: `map(&double)`;
 - `partition`, `group_by` and `parallel_map`;
-- `map` that gives arrays or `nil`;
-- a second name for an array from a block: `kept = part` inside `each_slice`;
+- `map` that gives `nil`;
 - `rescue` in a block and a block that raises an error;
 - a function that calls itself with a block. Its code would never end;
 - very many calls with blocks inside each other: the code would be too big.
