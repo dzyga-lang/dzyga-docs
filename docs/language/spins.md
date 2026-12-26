@@ -44,7 +44,7 @@ A complete project: [programs/shop](https://github.com/dzyga-lang/dzyga/tree/mai
 ## Writing a spin
 
 - `spin "http"` is `module Http`, `spin "http_client"` is `module HttpClient`. The name has small letters, digits and `_`, a letter comes after each `_`. Names of the language, such as `string`, are taken.
-- The module can be split over several files. Outside of it a file can only have an `extend` without a name, tests and what they need. A function, a class or a command there is an error.
+- The module can be split over several files. Outside of it a file can only have an `extend` without a name, tests and what they need, `use` and calls of macros that make only these. A function, a class or a command there is an error.
 - Tests of a spin run in its own directory: `dzyga test`. They are not a part of the program that uses the spin.
 - A command such as `puts` in a file of a spin is an error for the program that uses it. Keep a demo in a directory with its own `Spinfile`.
 
@@ -55,9 +55,25 @@ A complete project: [programs/shop](https://github.com/dzyga-lang/dzyga/tree/mai
 - A spin can need other spins, they are in its own `Spinfile`. The program does not see them until it names them too: the error says which `spin` to add.
 - A program cannot have its own `Http` at the top if one of its spins has this name. Inside of a module it can, and then [`::Http`](objects.md#from-the-top-http) is the spin.
 
+## Macros of a spin
+
+[Macros in the module](macros.md#macros-in-a-module) of a spin are called as `Spec.it "works" do`. After `use Spec` in a file of the program the short name works there too:
+
+```
+use Spec
+
+describe Account do
+  it "takes money" do
+    assert Account.new.balance == 0
+  end
+end
+```
+
+A spin can use macros of another spin, `use` in its files is not visible in the program.
+
 ## Only for the spin itself: `internal`
 
-`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor` or `def` leaves the name to the spin and its tests:
+`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `def` or `macro` leaves the name to the spin and its tests:
 
 ```ruby
 module Http
@@ -90,7 +106,8 @@ main.dzg:1:5: `Http::Parser` is `internal`, only the code of spin `http` can use
 - Only the name is closed. The program can call public methods of a `Parser` that it got as a `Page`.
 - `internal module` closes everything inside of it. This is how to close an `error` or a constant, `internal` does not stand before them. All parts of the module need `internal`.
 - An `internal` method of a public class cannot be called from another package, from a subclass too. A subclass cannot have its own method with this name. In a dynamic file the call raises `NoMethodError`.
-- Code from a macro belongs to the place of the call: a macro of the spin cannot use `internal` names of the spin in a class of the program.
+- Code from a macro belongs to the place of the call: a macro of the spin cannot use `internal` functions and types of the spin in a program.
+- `internal macro` in a module is for the spin itself, and other macros of the spin can call it in `quote` wherever they are used.
 
 What is public in a module cannot name an `internal` type: not in parameters, the result, `raises`, fields, constants, the parent and mixins. The spin itself gets the error:
 
