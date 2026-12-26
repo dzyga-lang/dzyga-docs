@@ -28,6 +28,8 @@ puts add(1, 2)
 
 Every call goes through the decorator, `super` too. Calls look the same as without it. There can be several decorators, the lowest one is the closest to the method.
 
+A decorator can also only say something about a method, see [marks](#marks).
+
 A decorator directly in a file is visible in the whole project. A [decorator in a module](#decorators-in-a-module) has a full name, `@Web.logged`.
 
 ## What `call` can do
@@ -179,6 +181,77 @@ bye
 - Names in `around`, in fields and in default values are the names of the module: `log` is always `Web.log`, whatever the program has. Arguments like `LIMIT` in `@Web.retry(LIMIT)` are the names of the place with `@`.
 - `internal decorator` is only for the spin itself, see [`internal`](spins.md#only-for-the-spin-itself-internal).
 
+## Marks
+
+A decorator with `mark` instead of `around` does not change the call. It says something about the method, for example its path on a site. `marks(object, Type)` gives everything that was said about the methods of the object:
+
+```ruby
+class Route
+  path : String
+  handler : String -> String
+end
+
+decorator get(path : String)
+  mark do |method|
+    Route.new(path: path, handler: method)
+  end
+end
+
+class Site
+  greeting : String
+
+  @get("/hello")
+  def hello(name : String) : String
+    "#{greeting}, #{name}"
+  end
+
+  @get("/bye")
+  def bye(name : String) : String
+    "Bye, #{name}"
+  end
+end
+
+for route in marks(Site.new(greeting: "Hi"), Route)
+  puts "#{route.path}: #{route.handler.call("Anya")}"
+end
+```
+
+```text
+/hello: Hi, Anya
+/bye: Bye, Anya
+```
+
+- The last expression of `mark` is the mark. It can be any value except `nil`.
+- `method` is a lambda that calls the method of this object, through its `around` and `requires` too. `method.name` is the name of the method.
+- `mark` runs in `marks`, every time again. A call of the method does not run it.
+- `marks` gives only the marks of this type, of its heirs and of classes with this mixin. No marks is an empty array.
+- The order: methods of the class from top to bottom, then of its mixins, then of the parent. A method that an heir overrides has only the marks of the heir.
+
+The method is checked before the start, on the line with `@`:
+
+```ruby
+class Route
+  handler : String -> String
+end
+
+decorator get
+  mark do |method|
+    Route.new(handler: method)
+  end
+end
+
+class Site
+  @get
+  def page(id : Int) : String
+    "page #{id}"
+  end
+end                            # error: `@get` cannot be here
+```
+
+A parameter with a default value counts too. A method with `&block`, `*rest`, `borrow` or `forall` cannot be a lambda, only its name can be taken.
+
+Marks can be put on methods of classes and mixins, but not on `private` ones: `marks` gives the method to everybody. A decorator with `mark` has no fields. A small router: [`router.dzg`](https://github.com/dzyga-lang/dzyga/blob/main/programs/router.dzg).
+
 ## `@memoized`
 
 A ready decorator: the result is remembered for each list of arguments and lives as long as the object.
@@ -214,4 +287,4 @@ For one value without arguments there is [`lazy`](objects.md#fields).
 
 ## Not yet
 
-`decorator` in a class or a mixin. `dzyga build` does not compile fields of a decorator, `call.args` and `@memoized`.
+`decorator` in a class or a mixin. Marks on functions, `def self.` and methods of structs, actors and extensions. `dzyga build` does not compile `marks`, fields of a decorator, `call.args` and `@memoized`.

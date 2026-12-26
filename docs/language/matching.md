@@ -142,7 +142,7 @@ A branch cannot take apart an array (`in [a, b]`) or a tuple (`in (a, b)`) yet.
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles everything on this page if the values are numbers, `Bool`, strings, symbols, ranges, arrays, structs, tuples, other `enum`s and `T?` of these. It works the same as in `dzyga run`.
+[`dzyga build`](../cli.md#dzyga-build) compiles everything on this page if the values are numbers, `Bool`, strings, symbols, ranges, arrays, structs, objects, tuples, `enum`s and `T?` of these. An `enum` can contain itself: `node(left : Tree, right : Tree)`. It works the same as in `dzyga run`.
 
 ```ruby
 enum Shape
@@ -161,8 +161,7 @@ puts Shape.square(1.5)         # => square(side: 1.5)
 
 `not supported yet`:
 
-- an `enum` that contains itself, also through a struct, a tuple or `T?`: `node(left : Tree, right : Tree)`. Through an array it is fine: `node(kids : Array(Tree))`;
-- hashes and objects of classes in a variant or in a tuple, and a class in a branch;
+- hashes in a variant or in a tuple;
 - `hash` of these values.
 
-A value of an `enum` takes the place of the data of all its variants together.
+A value of an `enum` takes the place of the data of all its variants together. The data of a variant that can contain the same `enum` lies apart, in the memory of the garbage collector.

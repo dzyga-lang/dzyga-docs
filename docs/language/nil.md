@@ -108,7 +108,7 @@ A variable cannot get its type from `nil` alone, write it: `x : Int? = nil`. A c
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool`, `String`, a symbol, a range, an array, a `struct`, an `enum` or a tuple that can be compiled itself. Everything on this page works with them as in `dzyga run`. `User?` of a class and `!` after a call with `raises` are `not supported yet`, and so is `last` of an array.
+[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool`, `String`, a symbol, a range, an array, a `struct`, a class, an `enum` or a tuple that can be compiled itself. Everything on this page works with them as in `dzyga run`. A call with `raises` is `not supported yet`.
 
 Two rare cases are `not supported yet` too:
 

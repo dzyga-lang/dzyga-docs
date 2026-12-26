@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string-raises-inputerror) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error) · [`Kernel`](#full-names-kernel)
+**Functions:** [`puts`](#puts--nil) · [`gets`](#gets--string-raises-inputerror) · [`ARGS`](#args--arraystring) · [`exit`](#exitcode--0) · [`panic`](#panictext) · [`dbg`](#dbgx--x) · [`debugger`](#debugger) · [`Log`](#loginfotext-name-value--nil) · [`loop`](#loop-----break-value) · [`assert`](#assert-condition) · [`assert_raises`](#assert_raisestype------error) · [`marks`](#marksobject-type--arraytype) · [`Kernel`](#full-names-kernel)
 
 ### `puts(...) → nil`
 
@@ -174,6 +174,10 @@ assert 1 + 1 == 3  # error: assert failed
 
 Checks that the block raised one of these errors, and returns it. Example: [Tests](../language/tests.md#assert_raises).
 
+### `marks(object, Type) → Array(Type)`
+
+All marks of this type that decorators put on the methods of the object. Example: [Marks](../language/decorators.md#marks).
+
 ## Full names: `Kernel`
 
 Your own `puts` in a module or a class hides the built-in one there. `Kernel.puts` is always the built-in one.
@@ -201,6 +205,7 @@ b
 | `Kernel.exit` | [`exit`](#exitcode--0) |
 | `Kernel.loop` | [`loop`](#loop-----break-value) |
 | `Kernel.dbg` | [`dbg`](#dbgx--x) |
+| `Kernel.marks` | [`marks`](#marksobject-type--arraytype) |
 
 - Words of the language, such as `panic`, `raise`, `assert` and `debugger`, have no full name: `Kernel.raise` is an error.
 - The name `Kernel` is taken: you cannot declare your own, extend it, replace its functions with `stub` or put it into a variable.
