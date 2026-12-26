@@ -56,6 +56,13 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - [`Kernel.puts`](docs/api/functions.md#full-names-kernel) is the full name of the built-in `puts`, also where your own `puts` hides it. The same for `gets`, `exit`, `loop` and `dbg`. ⚠️ The name `Kernel` is taken now. ⚠️ A `puts` of your own that starts with a call of itself is an error before the start: it could never end
 - [`type : Type(T)`](docs/language/generics.md#a-type-as-an-argument): a function can take a type and pass it on to `JSON.parse`, as in `load(text, User)`. ⚠️ The name `Type` is taken now, a program cannot have its own
 - [`"\r"`](docs/language/basics.md#strings) in strings is a carriage return, so `text.gsub("\r\n", "\n")` works. Inside an array such a string is printed as `"a\rb"`
+- In a macro `$x` is whole after a line that goes on, inside `{ |v| ... }` and when it ends with `do ... end`. ⚠️ `2 *` with `$x` on the next line and the argument `2 + 3` gave 7, now it gives 10
+- ⚠️ `requires`, `ensures` and `invariant` check a `lazy` field of the same class too: if its value changes something, it is an error before the start
+- A value by default can use the type of the call: `z : Box(T) = Box(T).new(v: x)`. A function with `requires` or `ensures` and with `T` only in its result works as without them
+- `a.sum.round` works for an empty `Array(Float)`, before it stopped `dzyga run`
+- A lot of `after` timers no longer slow down every call of an actor, and an actor in a field of its owner no longer keeps the owner in memory
+- `dzyga build` compiles `==` and `!=` of `Int?` and `Float`
+- `dzyga fmt` no longer puts an empty line before `#!`
 - The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`
 - ⚠️ A symbol in the place of an `enum` with a type in parentheses needs that type: in `one(:none)` with `o : Option(T)` nothing says what `T` is, write `one(Option(Int).none)`. If another argument says it, as in `get(:none, 5)`, the symbol is enough
 - `dzyga build` no longer fails when a stopped build has left its temporary folder
