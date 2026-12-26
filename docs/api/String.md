@@ -125,9 +125,8 @@ Whether `part` is in the string. Letter case matters.
 The index of the character where `part` starts for the first time, or `nil`.
 
 ```ruby
-"key=a=b".index("=")   # => 3
-"abc".index("x")       # => nil
-"key=a=b".index!("=")  # => 3
+"key=a=b".index("=")  # => 3
+"abc".index("x")      # => nil
 ```
 
 ### `lines → Array(String)`
@@ -201,9 +200,12 @@ Replaces only the first `from` with `to`.
 A number with a fractional part, or `nil` if the string is not a number.
 
 ```ruby
-"1.5".to_f  # => 1.5
-".5".to_f   # => nil
+"1.5".to_f   # => 1.5
+".5".to_f    # => nil
+"1.5".to_f!  # => 1.5
 ```
+
+`to_f!` gives `Float` and raises `ParseError` if the string is not a number.
 
 ### `to_i → Int?`
 
@@ -216,6 +218,8 @@ An integer, or `nil` if the whole string is not an integer. Spaces and `_` also 
 " 42 ".to_i   # => nil
 "42".to_i!    # => 42
 ```
+
+`to_i!` gives `Int` and raises `ParseError` if the string is not an integer.
 
 ### `upcase → String`
 

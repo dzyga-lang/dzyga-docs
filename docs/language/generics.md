@@ -19,11 +19,11 @@ end
 
 numbers = Stack(Int).new
 numbers.push(3)
-puts numbers.top!              # 3
+puts numbers.top               # 3
 
 prices = Stack(Float).new
 prices.push(1)
-puts prices.top!               # 1.0
+puts prices.top                # 1.0
 
 numbers.push("a")              # error: argument `item` of `push`: expected `Int`, but this is `String`
 ```
@@ -129,8 +129,8 @@ def pick(type : Type(T), a : T) : T forall T
   a
 end
 
-puts load!("{\"id\": 5}", User).id       # 5
-puts load!("[1, 2]", Array(Int))         # [1, 2]
+puts load("{\"id\": 5}", User).id        # 5
+puts load("[1, 2]", Array(Int))          # [1, 2]
 puts pick(Float, 1)                      # 1.0
 
 pick(Int, "a")                           # error: `Int`
@@ -145,7 +145,7 @@ def load_all(text : String, type : Type(T)) : Array(T) raises JsonError forall T
   JSON.parse(text, Array(T))
 end
 
-puts load_all!("[1, 2]", Int)            # [1, 2]
+puts load_all("[1, 2]", Int)             # [1, 2]
 
 def show(type : Type(T)) forall T
   puts type

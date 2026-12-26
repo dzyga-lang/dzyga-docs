@@ -86,13 +86,13 @@ read("[1, 2")
 line 1, column 6: expected `,` or `]`, the text ends here
 ```
 
-`JSON.parse!` raises `PanicError` instead, it needs no `raises`:
+The type can be any one that has JSON:
 
 ```ruby
-puts JSON.parse!("[1, 2]", Array(Int))                   # => [1, 2]
-puts JSON.parse!("{\"a\": true}", Hash(String, Bool))    # => {"a" => true}
-puts JSON.parse!("2", Float)                             # => 2.0
-JSON.parse!("2.5", Int)                                  # PanicError: JsonError: expected Int, got a fractional number
+puts JSON.parse("[1, 2]", Array(Int))                    # => [1, 2]
+puts JSON.parse("{\"a\": true}", Hash(String, Bool))     # => {"a" => true}
+puts JSON.parse("2", Float)                              # => 2.0
+JSON.parse("2.5", Int)                                   # JsonError: expected Int, got a fractional number
 ```
 
 The type can come from a parameter [`Type(T)`](../language/generics.md#a-type-as-an-argument), so a function of your own can read any type:
@@ -102,8 +102,8 @@ def load(text : String, type : Type(T)) : T raises JsonError forall T
   JSON.parse(text, type)
 end
 
-puts load!("[1, 2]", Array(Int))                         # => [1, 2]
-load!("[]", Set(Int))                                    # error: there is no JSON for `Set(Int)`
+puts load("[1, 2]", Array(Int))                          # => [1, 2]
+load("[]", Set(Int))                                     # error: there is no JSON for `Set(Int)`
 ```
 
 - an object is created as with `new`, with setters and default values, but only after the whole text has been checked

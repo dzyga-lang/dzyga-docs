@@ -173,7 +173,6 @@ Ira
 - Arguments are copied when the message is sent.
 - An actor takes its messages one by one, in the order they were sent. An ordinary call goes after them.
 - `await` can be called again, it gives the same answer.
-- `!` goes after the answer: `users.async.find(1).await!`.
 - An actor can send a message to itself: `self.async.step` runs after the current one.
 - An actor cannot have its own method, field or constant `async`.
 

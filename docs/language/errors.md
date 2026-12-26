@@ -235,7 +235,7 @@ there is no element with index 5, the array size is 2
 | `BorrowError` | one array, `Hash` or `Set` is given to a call twice, and the call changes it: [`borrow mut`](types.md#borrowed-arrays) |
 | `EmptyError` | `first!`, `last!`, `min!`, `max!` of an empty collection |
 | `ParseError` | `to_i!` and `to_f!` of a text that is not a number, a variable in `ENV[...]` that is not UTF-8 text |
-| `PanicError` | `panic "text"` and any other call with `!` |
+| `PanicError` | `panic "text"` |
 | `MatchError` | `case` or `def` has no branch for the value |
 | `RecursionError` | more than 10,000 calls inside each other, or data nested too deep |
 | `NoValueError` | a constant or a field is read before it has a value |
@@ -281,4 +281,23 @@ half(4)  # => 2
 half(3)  # PanicError: an even number is needed
 ```
 
-`!` after a name turns an error from `raises` into a `PanicError`: `find!(1)`, then `raises` is not needed. `rescue NotFound` does not catch it any more, `rescue PanicError` does.
+It also turns `nil` or an error from `raises` into a mistake in the code. `raises` is not needed then, `rescue NotFound` does not catch it any more, `rescue PanicError` does:
+
+```ruby
+port = "80".to_i ?? panic("the port is not a number")
+port  # => 80
+
+error NotFound
+end
+
+def load(id : Int) : String raises NotFound
+  raise NotFound if id > 1
+  "Anya"
+end
+
+def name : String
+  load(1) rescue panic("no user 1")
+end
+
+name  # => "Anya"
+```

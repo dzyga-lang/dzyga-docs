@@ -9,7 +9,7 @@
 | `x?.name` | if `x` is `nil`, skips the whole chain and gives `nil` |
 | `x ?? y` | `y` if `x` is `nil`. `false` stays |
 | `x ??= y` | writes `y` if `x` is `nil` now |
-| `find!(1)` | the value, or a `PanicError` if it is `nil` |
+| `x ?? panic("text")` | the value, or a [`PanicError`](errors.md#panic) if `x` is `nil` |
 
 ```ruby
 class User
@@ -30,11 +30,44 @@ port ??= 8080
 port ??= 3000
 port                           # => 8080
 
-find!(1).name                  # => "Anya"
-find!(2)                       # PanicError: `find!` got `nil`
+find(2) ?? panic("no user 2")  # PanicError: no user 2
 ```
 
-`!` works with any function or method whose result can be `nil`: `[3, 4].first!`, `"42".to_i!`. You cannot declare your own name with `!`.
+### Names with `!`
+
+Some methods of the library have a pair with `!`, for places where there is always a value. It has no `?` in its type and raises an [error in the code](errors.md#errors-in-the-code) instead of `nil`:
+
+| Method | Error if there is no value |
+|---|---|
+| `first!`, `max!`, `min!` of everything with [`each`](../api/Enumerable.md), except `Hash`, and `last!` of an array | `EmptyError` |
+| `to_i!` and `to_f!` of a string | `ParseError` |
+
+```ruby
+[3, 4].first! + 1              # => 4
+"42".to_i! + 1                 # => 43
+"4x".to_i!                     # ParseError: `to_i!` needs a text with `Int`, found "4x"
+```
+
+`!` is an ordinary part of a name, so your own functions and methods can have it too. It does not come by itself: for `port!` write `def port!`. By custom such a name raises an error in the code instead of `nil`, but the language does not check this:
+
+```ruby
+PORTS = {"web" => 80, "db" => 5432}
+
+def port(name : String) : Int?
+  PORTS[name]
+end
+
+def port!(name : String) : Int
+  port(name) ?? panic("no port for #{name}")
+end
+
+port("ftp")                    # => nil
+port!("web")                   # => 80
+port!("ftp")                   # PanicError: no port for ftp
+```
+
+- Variables, parameters, fields, constants, macros, decorators and `rust def` cannot have `!` in their names, and there is no setter `x!=`.
+- `f!=1` is always a comparison, `f != 1`.
 
 The value after `??` must have the type of the left side: `count ?? "none"` is an error if `count` is `Int?`. For text write `count?.to_s ?? "none"`.
 

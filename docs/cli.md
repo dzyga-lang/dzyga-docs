@@ -200,7 +200,7 @@ dzyga check            # the whole project, from any of its directories
 
 Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are. In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) all of them are checked.
 
-If everything is fine, it lists all calls with `!` outside tests. These are the places where the program stops if the value turns out to be `nil`:
+If everything is fine, it lists all calls of names with `!` outside tests. By custom these are the places that raise an [error in the code](language/errors.md#errors-in-the-code) if there is no value:
 
 ```
 shop.dzg:12:9: first!

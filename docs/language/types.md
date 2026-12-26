@@ -283,11 +283,11 @@ then an ordinary file uses it like this:
 ```
 sum = add(1, 2).as(Int)
 puts sum + 1                       # 4
-puts add!(1, 2)                    # 3
+puts add(1, 2)                     # 3
 ```
 
 - Everything that comes from there is `Dynamic`, even if a type is written: results of functions, fields, constants. `User.new` still gives a `User`.
-- Any error can come from a call, so a function needs `raises Error`, `rescue` or `!` for it. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them becomes a `PanicError`.
+- Any error can come from a call, so a function needs `raises Error` or `rescue` for it. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them becomes a `PanicError`.
 - When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `TypeError` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
 - If a class from a dynamic file inherits an ordinary one, the results of its methods are checked against the parent.
 - `dzyga build` cannot compile code from dynamic files yet.
@@ -309,7 +309,7 @@ DZYGA
 ```
 
 - The other arguments and the block go to the method: `calc.send(:add, 1, b: 5)`. A field can be read too.
-- `send(:to_i!)` works as `to_i!`.
+- A name can have `!`: `send(:to_i!)` works as `to_i!`.
 - `private` methods stay closed: only `self.send(:secret)` inside the class can call them.
 - Operators and setters are not found by name.
 - In an ordinary file both are errors, but a class can have its own method `send`.
