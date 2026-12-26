@@ -192,9 +192,14 @@ Tests run in several processes. `before_worker` runs once in each of them before
 Replaces a function of a module or a `def self.` of a class until the end of the test:
 
 ```ruby
+error NoNetwork < CodeError
+  url : String
+  message : String = "no network in tests: #{url}"
+end
+
 module Http
   def get(url : String) : String
-    panic "no network in tests: #{url}"
+    raise NoNetwork.new(url:)
   end
 end
 

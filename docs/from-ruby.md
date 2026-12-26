@@ -32,7 +32,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 | `yield x` | `block.call(x)` and `&block : Int -> Int` in the signature |
 | `-> { 5 }`, `-> x { x }` | `->() { 5 }`, `->(x : Int) { x }` |
 | `lambda.(1)`, `lambda[1]` | `lambda.call(1)` |
-| `raise "text"` | `panic "text"` or your own `error` |
+| `raise "text"` | `raise` with your own `error` |
 | `class NotFound < StandardError` | `error NotFound` |
 | `class Timeout < HttpError` for errors | `error Timeout < HttpError` |
 | `rescue NotFound => e` | `rescue e : NotFound` |

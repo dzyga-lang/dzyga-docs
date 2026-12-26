@@ -281,23 +281,18 @@ half(4)  # => 2
 half(3)  # PanicError: an even number is needed
 ```
 
-It also turns `nil` or an error from `raises` into a mistake in the code. `raises` is not needed then, `rescue NotFound` does not catch it any more, `rescue PanicError` does:
+If there is no value, it is better to raise your own error: it has a name, and the signature shows it.
 
 ```ruby
-port = "80".to_i ?? panic("the port is not a number")
-port  # => 80
-
-error NotFound
+error NoPort
+  text : String
+  message : String = "`#{text}` is not a port"
 end
 
-def load(id : Int) : String raises NotFound
-  raise NotFound if id > 1
-  "Anya"
+def port(text : String) : Int raises NoPort
+  text.to_i ?? raise NoPort.new(text:)
 end
 
-def name : String
-  load(1) rescue panic("no user 1")
-end
-
-name  # => "Anya"
+port("80")   # => 80
+port("web")  # NoPort: `web` is not a port
 ```
