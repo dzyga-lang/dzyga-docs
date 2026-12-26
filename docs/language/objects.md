@@ -27,6 +27,7 @@ puts clicks  # => Clicks: 5
 - `new` is created for you, the fields are passed by name. A field without a default value is required.
 - An object is passed by reference: `clicks` and `same` are one counter.
 - Without its own `to_s` an object is printed as `Counter(name: "Clicks", count: 5)`.
+- A field can be called `to_s` too, but only a `String`: `to_s : Int` is an error before the start.
 
 ## Fields
 

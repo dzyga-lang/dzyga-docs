@@ -92,6 +92,11 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - An error in a piece that a macro inserts several times is shown once
 - `dzyga --help`, `dzyga --version` and errors no longer crash when nobody reads them, as in `dzyga --help | head -1`
 - `dzyga lsp` checks files on their own after the `Spinfile` next to them is gone, and answers `"id": 1e999` with an error instead of a wrong `id`
+- ⚠️ [A field `to_s`](docs/language/objects.md) can only be a `String`. With another type `x.to_s` crashed `dzyga` where only the parent of `x` was known
+- ⚠️ [`x.hash`](docs/api/Hash.md#keys) where the type of `x` is a parent, a mixin or `T` is always the built-in `hash` or `def hash`. Before it read a field `hash` of the heir, and a `String` there crashed `dzyga`
+- ⚠️ [A spin](docs/language/spins.md) cannot have any name of the language: `json`, `parse_error`. `spin "json"` hid the built-in `Json`
+- ⚠️ [`dzyga check main.dzg`](docs/cli.md#dzyga-check) shows an error at a command in another file of the project, as `dzyga run main.dzg` does
+- ⚠️ [A macro](docs/language/macros.md#errors) stops with an error after 10 000 000 steps in one call. Before an endless loop there hung every command
 
 ## 0.2.0, 2026-12-25
 
