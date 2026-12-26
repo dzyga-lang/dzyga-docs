@@ -61,6 +61,7 @@ dzyga run --watch file.dzg args
 | fields of an actor | actors of this type start again with the values from `spawn`, then `on_start` runs |
 | tests | nothing, the program goes on |
 | commands of the file you run, constants, `shared`, settings, `supervisor Root`, `Spinfile`, `.env` | the program runs again |
+| the body of [`on_error`](language/errors.md#errors-that-nobody-caught-on_error) | the next error gets the new code. A new or a removed `on_error` runs the program again |
 | fields of a `class` or a `struct`, a parent, `invariant`, a mixin, an `enum`, a macro | the program runs again |
 | [marks](language/decorators.md#marks) in a class that is already there: a new or a removed line with `@`, its arguments, the order, `mark` of the decorator, an heir that now overrides a marked method | the program runs again |
 | parameters, the result or `raises` of a function, a removed or renamed one | the program runs again |

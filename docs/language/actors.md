@@ -372,7 +372,7 @@ end
 puts (half(Calc.spawn) rescue 7)    # => 7
 ```
 
-Every fall is written to the [log](../api/functions.md#loginfotext-name-value--nil), even a caught one: `[error] actor down name="Calc" error="division by zero" at="main.dzg:3:5"`.
+Every fall is written to the [log](../api/functions.md#loginfotext-name-value--nil), even a caught one: `[error] actor down name="Calc" error="division by zero" at="main.dzg:3:5"`. To send it somewhere, write [`on_error`](errors.md#errors-that-nobody-caught-on_error).
 
 ## Starting again
 
@@ -654,6 +654,49 @@ puts letters.map { |letter| letter.await }    # => [1, 1, 2, 2]
 - Each one has its own state. **For now everything runs in one thread, so a `pool` does not make a program faster.** It helps when one of its actors is busy or has fallen. Do not rely on which one answers: this will change with threads.
 - It is an ordinary `actor` where every field has a default value or `lazy`, without `def self.`.
 - `m = Mailer` is an error, because the name is not one actor. `Mailer.spawn` starts one more that is not in the pool.
+
+### Its own `on_error`
+
+[`on_error`](errors.md#errors-that-nobody-caught-on_error) in a file gets all errors that nobody caught. `on_error Billing do` in `supervisor Root` takes the errors of one actor to another place, and then the common one does not get them:
+
+```ruby
+single actor Metrics
+  def average(sum : Int, count : Int) : Int
+    sum / count
+  end
+end
+
+single actor Billing
+  def pay(sum : Int, parts : Int) : Int
+    sum / parts
+  end
+end
+
+on_error do |e, place, actor|
+  puts "common: #{actor ?? "-"}"
+end
+
+supervisor Root
+  child Metrics
+  child Billing
+
+  on_error Billing do |e|
+    puts "call somebody: #{e.message}"
+  end
+end
+
+Metrics.average(10, 0) rescue 0
+Billing.pay(10, 0) rescue 0
+```
+
+```text
+common: Metrics
+call somebody: division by zero
+```
+
+- Parameters, the body and the rules are the same. If you need both places, write a function and call it from both blocks.
+- Any actor of the program can stand there, not only one from `child`, no matter who started it. An actor has only one such block.
+- Without a common `on_error` the other errors go only to the log.
 
 ### `Root.spawn`
 

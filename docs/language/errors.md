@@ -7,7 +7,7 @@ There are two kinds of errors, and `rescue` catches both:
 - expected ones: your own `error`, `raise`, `raises` in the signature. The compiler checks that nobody forgets them;
 - [errors in the code](#errors-in-the-code): a division by zero, a wrong index, `panic`. They have names too, but nobody has to write them in `raises`.
 
-If nobody catches an error, the program stops, shows its name and place, and exits with code 1.
+If nobody catches an error, the program stops, shows its name and place, and exits with code 1. [`on_error`](#errors-that-nobody-caught-on_error) can send it to somebody first.
 
 ## Declare and raise
 
@@ -296,3 +296,86 @@ end
 port("80")   # => 80
 port("web")  # NoPort: `web` is not a port
 ```
+
+## Errors that nobody caught: `on_error`
+
+One block for the whole application gets every error that no `rescue` has caught. Here you send it to a chat or to a service that collects errors:
+
+```ruby
+single actor Reporter
+  def send(text : String)
+    puts "report: #{text}"
+  end
+end
+
+on_error do |e, place, actor|
+  # `place` is `main.dzg:15:5`.
+  from = actor ?? "the program"
+  Reporter.async.send("#{from}: #{e.message}")
+end
+
+actor Prices
+  def per_item(sum : Int, items : Int) : Int
+    sum / items
+  end
+end
+
+prices = Prices.spawn
+puts (prices.per_item(100, 0) rescue 0)
+puts prices.per_item(100, 4)
+```
+
+```text
+0
+25
+report: Prices: division by zero
+```
+
+- `e` is the error itself, `place` is a `String` with the file, line and column, `actor` is a `String?` with the name of the actor. Write as many parameters as you need, or none.
+- It gets an error that stops the program, a [fall of an actor](actors.md#when-an-actor-falls), an error of [`async`](actors.md#not-waiting-async) that nobody waited for, and errors from `after`, `every`, `on`, `on_start` and `on_stop`. A fall comes even if the caller caught `ActorDown`: the actor has fallen anyway.
+- It does not get errors that `rescue` caught, a failed `assert` or test, `exit` and Ctrl+C.
+- It only tells: the actor starts again, and the program stops as without it.
+- It stands directly in a file, any file of the project, and there is only one. It works from the first command, even if it is written below. A [spin](spins.md) cannot have it.
+- The body is like a function: it sees constants, functions and actors, but not variables of the file.
+
+To tell errors apart, raise the error again:
+
+```ruby
+error NotFound
+  id : Int
+end
+
+on_error do |e|
+  begin
+    raise e
+  rescue found : NotFound
+    puts "no #{found.id}"
+  rescue Error
+    puts "something else"
+  end
+end
+
+actor Shop
+  def find(id : Int) : Int raises NotFound
+    raise NotFound.new(id:)
+  end
+end
+
+shop = Shop.spawn
+shop.async.find(7)
+```
+
+```text
+no 7
+```
+
+What else to know:
+
+- The [log](../api/functions.md#loginfotext-name-value--nil) gets its record first, always. An error in `on_error` itself goes only to the log, `on_error failed`, and does not call it again.
+- The log hides values of `secret` settings, and `e.message` has them as they are.
+- The program waits for `on_error`, so send long work with `async`. These messages are done even if the program stops because of an error.
+- When the program stops, `on_error` has 5 seconds for everything. Then it is stopped.
+- Up to 100 errors wait for it. The rest are only counted: `on_error skipped count=50`.
+- `dzyga build` does not compile it yet.
+
+An actor can have [its own `on_error`](actors.md#its-own-on_error) in `supervisor Root`.
