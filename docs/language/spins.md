@@ -279,6 +279,7 @@ end
 `dzyga patch http Http::Client#read_body` makes such a file with the code of the method as it is now. `Http::Client.open` is a `def self.`, and `Http.get` is a function of a module.
 
 - `original` calls the method of the spin with the same arguments and block. `original(1)` and `original() { |x| x + 1 }` give others.
+- A [mark](decorators.md#marks) above the method of the spin, such as `@get("/")`, has to be in the patch too: without it `marks` does not find the method.
 - The first line of the method, together with `private` and `raises`, stays as it is in the spin. New methods and fields cannot be added.
 - Names are looked up as in the code of the spin: `Socket` is `Http::Socket`, `private` and `internal` are visible, and names of your program are not. So a file with patches has nothing else, and all of them are for one spin.
 - Methods of classes, structs, actors and mixins and functions of modules can be patched, `rust def` too, in any spin of the program. For a method from a parent or a mixin write the patch of that type. Methods from `extend` and from macros and `def self.new` cannot be patched, and neither can types of the language.
