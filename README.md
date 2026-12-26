@@ -51,7 +51,7 @@ Welcome, Vera!
 | [Contracts](docs/language/contracts.md) | `requires`, `ensures`, `invariant`, `old` and `result` |
 | [Tests](docs/language/tests.md) | `test`, `describe`, `let`, `assert` |
 | [A project with several files](docs/language/project.md) | `Spinfile`, which names are visible |
-| [Spins](docs/language/spins.md) | libraries from other directories |
+| [Spins](docs/language/spins.md) | libraries from other directories and from git |
 | [Functions in Rust](docs/language/rust.md) | calls of a Rust crate: `rust def` |
 
 ## Reference

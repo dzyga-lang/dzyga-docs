@@ -2,7 +2,7 @@
 
 [Documentation](../../README.md) · previous: [A project with several files](project.md) · next: [Functions in Rust](rust.md)
 
-A spin is a library: a directory with its own `Spinfile`. For now a spin is taken only from a directory on the same machine, there are no versions and no downloads yet.
+A spin is a library: a directory with its own `Spinfile`. A program takes it from a directory on the same machine or [from git](#spins-from-git).
 
 ```
 code/
@@ -62,6 +62,86 @@ A spin that several others need is in the program once. These are errors in a `S
 - there is no such directory, or it has no `Spinfile`
 - spins need each other in a circle: `a` → `b` → `a`
 - two directories have the same name of a spin, or one directory has two names
+
+`force: true` in the `Spinfile` of the program settles an argument about one name: everybody gets the spin from this command.
+
+## Spins from git
+
+```
+dzyga "0.1"
+spin "http", "~> 1.2", git: "https://github.com/dzyga-lang/http"
+```
+
+```bash
+dzyga install                                            # everything from the Spinfile
+dzyga install --update                                   # the newest versions that suit
+dzyga add money --git https://github.com/dzyga-lang/money   # a new spin
+```
+
+- `dzyga install` downloads spins with the installed `git` and writes `Spinfile.lock`: the exact version and the commit of each one. Keep this file in git: with it every machine gets the same files.
+- Only `install` and `add` use the network. If something is not installed, the other commands say `run dzyga install`.
+- `install` keeps the versions from `Spinfile.lock` while they suit the `Spinfile`. If one does not, only it and the spins that disagree with it change. A tag that was moved to another commit is an error.
+- An address starts with `https://`, `ssh://` or `file://`, or looks like `git@github.com:team/http`. A password or a token cannot be in it. Nobody is asked for a password: access has to be set up in `git` before.
+- The code of a spin is not run while it is installed. Git hooks, submodules and links do not get into it.
+- A spin from git cannot have [functions in Rust](rust.md) yet: building them runs its code. Take such a spin from a directory.
+- Downloaded spins are in `~/.cache/dzyga`. `XDG_CACHE_HOME` and `DZYGA_CACHE` change the place. The directory can be deleted, `dzyga install` downloads what is needed.
+
+### Versions
+
+A version is a tag of the repository: `v1.2.0`. Other tags and branches do not count.
+
+| In the `Spinfile` | Which versions |
+|---|---|
+| nothing | any, the newest one is taken |
+| `"1.2.0"` | only this one |
+| `"~> 1.2"` | from `1.2.0`, less than `2.0.0` |
+| `"~> 1.2.3"` | from `1.2.3`, less than `1.3.0` |
+| `">= 1.2, < 1.5"` | both conditions, there are also `>` and `<=` |
+
+`1.3.0-beta` is less than `1.3.0`, and it is taken only if the condition names it: `"1.3.0-beta"` or `"~> 1.3.0-beta"`.
+
+A program has one version of every spin. If two spins do not agree, `dzyga install` tries their older versions, and if that does not help, it shows who asks for what:
+
+```
+dzyga: no version of `http` suits everybody:
+  `billing` 1.0.0 asks for `~> 1.2`
+  `mailer` 1.0.0 asks for `~> 2.0`
+versions of `http`: 2.0.0, 1.2.0
+`billing` 1.1.0 is out, it asks for `~> 2.0`
+```
+
+The program can choose by itself, and then it is up to you to check that everything works:
+
+```
+spin "http", "2.0.0", git: "https://github.com/dzyga-lang/http", force: true
+```
+
+`force: true` works with `path:` too, for example to try a change in `http` before its release.
+
+### Your own spin in git
+
+A repository is one spin. Next to its `Spinfile` there is a description, `http.spinspec`:
+
+```
+name "http"
+version "1.2.0"
+dzyga "0.1"
+license "MIT"
+```
+
+The spins that it needs stay in the `Spinfile`. To release a version, write it here and make the tag `v1.2.0` with the same number. `dzyga check` finds mistakes in the description.
+
+### Dynamic spins
+
+Types in files with [`# dynamic`](types.md#dynamic-files) are not checked before the start. `dzyga install` finds such files in spins itself, shows a warning the first time and writes `dynamic yes` to `Spinfile.lock`. `dynamic through mocks` is a spin that needs a dynamic one. Tests of a spin do not count.
+
+To forbid dynamic spins, or all but a few, write in the `Spinfile` of the program:
+
+```
+allow_dynamic false, except: ["mocks"]
+```
+
+Your own `# dynamic` files are still allowed.
 
 ## Files and settings
 

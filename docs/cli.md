@@ -14,6 +14,8 @@
 | [`dzyga doc --json`](#dzyga-doc---json) | prints the same as JSON |
 | [`dzyga expand file.dzg`](#dzyga-expand) | shows the code after macros |
 | [`dzyga console`](#dzyga-console) | runs code line by line |
+| [`dzyga install`](#dzyga-install) | downloads the spins of the project |
+| [`dzyga add`](#dzyga-add) | adds a spin to the project |
 | [`dzyga lsp`](#dzyga-lsp) | a language server for editors |
 | `dzyga --version`, `-V` | shows the version |
 | `dzyga --help`, `-h` | shows the help |
@@ -407,6 +409,28 @@ The console waits until the input is finished, indents new lines itself and colo
 - A function with [`debugger`](api/functions.md#debugger) stops here too, Ctrl+D then goes on with it.
 - To leave: `exit` or Ctrl+D on an empty prompt.
 - In a simple terminal (`TERM=dumb`) these keys and colors do not work. There `*` in the prompt means that the input is not finished yet, Ctrl+D cancels it, and Ctrl+C closes the console.
+
+## `dzyga install`
+
+```bash
+dzyga install                # what the Spinfile names
+dzyga install --update       # new versions of everything
+dzyga install --update http  # only of these spins
+```
+
+- Downloads [spins from git](language/spins.md#spins-from-git) and writes their exact versions to `Spinfile.lock`. `git` must be installed.
+- Prints what has changed: `http 1.4.0 → 1.5.0`.
+- `--update http` leaves the other spins as they are, so it takes the newest `http` that suits them.
+- If something is wrong, `Spinfile.lock` stays as it was, and the exit code is 1.
+
+## `dzyga add`
+
+```bash
+dzyga add http --git https://github.com/dzyga-lang/http
+dzyga add http "~> 1.2" --git https://github.com/dzyga-lang/http
+```
+
+Writes a `spin` to the `Spinfile` and installs it. Without a version takes the newest one that suits the other spins: for `1.4.2` it writes `"~> 1.4"`, and for `0.4.2` it writes `"~> 0.4.2"`. If the spin cannot be installed, the `Spinfile` does not change.
 
 ## `dzyga lsp`
 

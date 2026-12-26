@@ -6,6 +6,8 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Tools
 
+- [`dzyga install`](docs/cli.md#dzyga-install) and [`dzyga add`](docs/cli.md#dzyga-add) download spins from git and write their exact versions to `Spinfile.lock`. The other commands do not use the network
+- `dzyga check` also checks the [description of a spin](docs/language/spins.md#your-own-spin-in-git), `http.spinspec`
 - [`dzyga lsp`](docs/cli.md#dzyga-lsp), a language server: errors while you type, go to definition by types, types and comments on hover. The [VS Code extension](docs/install.md#editor) starts it by itself
 - [`dzyga fmt`](docs/cli.md#dzyga-fmt) writes the code of a project in one style, `dzyga fmt --check` only names the files that differ. The [style](docs/cli.md#style) is set in the `Spinfile`. Editors format files through `dzyga lsp`
 - [`dzyga config --env staging`](docs/cli.md#dzyga-config) shows the settings of a program, their variables and where each value is from. Secrets are hidden
@@ -33,6 +35,8 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - `rescue Error` over code that cannot raise anything is not an error any more. ⚠️ A `rescue` of an heir below its group still is: `rescue ZeroDivisionError` after `rescue MathError`
 - [Functions in Rust](docs/language/rust.md): `rust def add(a : Int, b : Int) : Int` calls a function of the Rust crate that `rust "rust"` in the `Spinfile` names. `dzyga run`, `test` and `console` build the crate with `cargo` themselves. `Err` is a `RustError`, `panic!` is a `PanicError`. `dzyga build` cannot do it yet. ⚠️ The name `RustError` is taken now. ⚠️ `.dzg` files in `target` next to a `Cargo.toml` are no longer a part of a project
 - [Spins](docs/language/spins.md): `spin "http", path: "../http"` in the `Spinfile` adds the module `Http` from another directory. A spin has all its code in one module and can need other spins, a program sees only the spins from its own `Spinfile`.
+- [Spins from git](docs/language/spins.md#spins-from-git): `spin "http", "~> 1.2", git: "https://github.com/dzyga-lang/http"`. Versions are tags like `v1.2.0`, a program has one version of every spin, `force: true` lets the program choose it
+- [`allow_dynamic false`](docs/language/spins.md#dynamic-spins) in the `Spinfile` forbids spins with `# dynamic` files
 - [`::Http`](docs/language/objects.md#from-the-top-http) looks a name up from the top of the program and skips the names nearby. An error about a name that is hidden by a nearer one offers it
 - [`unless`](docs/language/basics.md#conditions) is `if` with the opposite condition: `puts 1 unless ready`, with a body and `else`, on one line and after a pattern of `in`. After `return unless user` the variable `user` is not `nil`. ⚠️ The word is reserved now: a variable, a parameter, a field and a function of a file can no longer be called `unless`
 - ⚠️ [`gets`](docs/api/functions.md#gets--string-raises-inputerror) raises `InputError` if a line is not UTF-8 text or the input cannot be read. Before it stopped the program. At the end of input it is still `nil`. An old program with `gets` does not start: write `try gets`, and in a function also `raises InputError`, or `gets rescue nil` if the reason does not matter. `gets!` and dynamic files need no changes
