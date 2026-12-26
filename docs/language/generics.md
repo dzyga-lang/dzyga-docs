@@ -92,7 +92,7 @@ end
 
 def convert(items : Array(T), &block : T -> U) : Array(U) forall T, U
   result : Array(U) = []
-  try items.each { |item| result << (try block.call(item)) }
+  items.each { |item| result << block.call(item) }
   result
 end
 
@@ -122,7 +122,7 @@ class User
 end
 
 def load(text : String, type : Type(T)) : T raises JsonError forall T
-  try JSON.parse(text, type)
+  JSON.parse(text, type)
 end
 
 def pick(type : Type(T), a : T) : T forall T
@@ -142,7 +142,7 @@ Inside the function the parameter is not a value. It can only be passed on: to a
 
 ```ruby
 def load_all(text : String, type : Type(T)) : Array(T) raises JsonError forall T
-  try JSON.parse(text, Array(T))
+  JSON.parse(text, Array(T))
 end
 
 puts load_all!("[1, 2]", Int)            # [1, 2]

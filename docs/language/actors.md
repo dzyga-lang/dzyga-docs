@@ -20,7 +20,7 @@ puts visits             # => Counter
 ```
 
 - `Counter.spawn(...)` starts an actor and gives a reference to it. The fields are written as in `new` of a class. An actor has no `new`.
-- A call from outside is a message: the caller waits for the answer. To go on without waiting, use [`async`](#not-waiting-async). Named arguments, default values, `raises` and `try` work as with a class.
+- A call from outside is a message: the caller waits for the answer. To go on without waiting, use [`async`](#not-waiting-async). Named arguments, default values, `raises` and `rescue` work as with a class.
 - Its own methods call each other as usual: `add(1)` or `self.add(1)` inside the actor is not a message.
 - There can be `private`, `lazy`, constants, `def self.`, nested types and [decorators](decorators.md). There is no inheritance and no `writable`.
 
@@ -94,11 +94,11 @@ end
 
 store = Store.spawn
 begin
-  try store.take(10)
+  store.take(10)
 rescue error : NotEnough
   puts "only #{error.left} left"
 end
-puts try store.take(1)
+puts store.take(1)
 ```
 
 ```text
@@ -154,12 +154,12 @@ users = Users.spawn
 
 first = users.async.find(0)
 second = users.async.find(1)
-puts try first.await         # => Anya
-puts try second.await        # => Oleh
+puts first.await         # => Anya
+puts second.await        # => Oleh
 
 users.async.add("Ira")       # nobody needs the answer
 puts "sent"                  # => sent
-puts try users.find(2)
+puts users.find(2)
 ```
 
 ```text
@@ -179,7 +179,7 @@ Ira
 
 ### Errors
 
-Everything that can go wrong comes to `await`: errors from `raises`, a broken `requires`, a [fall](#when-an-actor-falls) of the actor. So `try` and `rescue` stand there and not at `async`:
+Everything that can go wrong comes to `await`: errors from `raises`, a broken `requires`, a [fall](#when-an-actor-falls) of the actor. So `rescue` stands there and not at `async`:
 
 ```ruby
 actor Calc
@@ -209,11 +209,11 @@ actor Counter
 end
 
 def sum(answers : Array(Future(Int))) : Int raises Error
-  try answers.map { |answer| try answer.await }.sum
+  answers.map { |answer| answer.await }.sum
 end
 
 counter = Counter.spawn
-puts try sum([counter.async.add(1), counter.async.add(1)])    # => 3
+puts sum([counter.async.add(1), counter.async.add(1)])    # => 3
 ```
 
 ### The queue
@@ -357,7 +357,7 @@ puts text                       # => Calc is down: division by zero
 - An actor that catches the error itself does not fall.
 - Without a `rescue` the one who waits falls too. If it is the program, the program stops.
 - An error of the caller itself is not a fall and keeps its name: in an argument, in its own method, in a broken `requires`.
-- A call of an actor needs no `try` because of a fall. To pass the fall on as an error, write `raises ActorDown` or `raises Error`, then `try` is needed:
+- A fall does not have to be named in `raises`. To pass it on as an error, write `raises ActorDown` or `raises Error`:
 
 ```ruby
 actor Calc
@@ -367,7 +367,7 @@ actor Calc
 end
 
 def half(calc : Calc) : Int raises ActorDown
-  try calc.div(0)
+  calc.div(0)
 end
 
 puts (half(Calc.spawn) rescue 7)    # => 7

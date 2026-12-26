@@ -24,18 +24,18 @@ a
 Reads a line of input without the line break at the end. When the input has ended, `nil`.
 
 ```ruby
-line = try gets
+line = gets
 while line
   puts "read: #{line}"
-  line = try gets
+  line = gets
 end
 ```
 
-A line that is not UTF-8 text and a failure to read are an `InputError`, the reason is in its `message`. The rules are the same as for any function [with `raises`](../language/errors.md): write `try` or catch the error.
+A line that is not UTF-8 text and a failure to read are an `InputError`, the reason is in its `message`. The rules are the same as for any function [with `raises`](../language/errors.md): catch the error or name it in `raises`.
 
 ```ruby
 begin
-  name = try gets
+  name = gets
   puts "Hello, #{name ?? "nobody"}"
 rescue e : InputError
   puts "bad input: #{e.message}"
@@ -198,7 +198,7 @@ b
 | Full name | The same as |
 |---|---|
 | `Kernel.puts` | [`puts`](#puts--nil) |
-| `Kernel.gets` | [`gets`](#gets--string-raises-inputerror), also with `try` and `!` |
+| `Kernel.gets` | [`gets`](#gets--string-raises-inputerror), also with `!` |
 | `Kernel.exit` | [`exit`](#exitcode--0) |
 | `Kernel.loop` | [`loop`](#loop-----break-value) |
 | `Kernel.dbg` | [`dbg`](#dbgx--x) |

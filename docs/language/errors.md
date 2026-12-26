@@ -23,15 +23,15 @@ def find(id : Int) : String raises NotFound
 end
 
 def title(id : Int) : String raises NotFound
-  "Name: #{try find(id)}"
+  "Name: #{find(id)}"
 end
 
-try title(1)  # => "Name: user1"
+title(1)  # => "Name: user1"
 ```
 
 - Every error has a `message`, by default it is the name of the error.
 - `raises` goes in the signature and can list several errors: `raises NotFound, Invalid`.
-- `try` passes the error to whoever called the function.
+- An error of a call goes by itself to whoever called the function, nothing is written at the call.
 - `raise Timeout` is the same as `raise Timeout.new` if all fields have values.
 - Commands of a file, tests and the console need no `raises`: an error that nobody caught stops the program.
 
@@ -47,12 +47,12 @@ def find(id : Int) : String raises NotFound
 end
 
 def title(id : Int) : String
-  "Name: #{try find(id)}"
+  "Name: #{find(id)}"
 end  # error: `find` can raise `NotFound`, but `title` does not say so
 ```
 
-- A call that can raise needs `try` before it or `rescue` after it.
-- A `try` with nothing to raise on its right is an error, and so is a `rescue NotFound` over code that cannot raise it. `rescue Error` and names of errors in the code can be anywhere.
+- A function catches every error of its calls with `rescue` or names it in `raises`.
+- A `rescue NotFound` over code that cannot raise it is an error. `rescue Error` and names of errors in the code can be anywhere.
 - `raises Error` allows any error.
 - `to_s`, `==`, `hash`, `<=>`, `[]=` and setters cannot have `raises`. No error from `raises` can leave a `lazy` expression, a default value of a field or of a parameter: catch it there.
 - A method of a subclass cannot raise more than the method of its parent.
@@ -69,7 +69,7 @@ def check(age : Int) : String raises Invalid
   age < 150 ? "age #{age}" : raise Invalid
 end
 
-try check(30)                # => "age 30"
+check(30)                # => "age 30"
 check(200) rescue "invalid"  # => "invalid"
 ```
 
@@ -90,7 +90,7 @@ def load(id : Int) : String raises NotFound, Timeout
 end
 
 def report(id : Int)
-  puts try load(id)
+  puts load(id)
 rescue e : NotFound
   puts "no #{e.id}"
 rescue e : Error
@@ -118,10 +118,10 @@ guest
 ```
 
 - `rescue` branches are checked from top to bottom. `Error` catches any error, `rescue NotFound, Timeout` catches several, a parent catches [the whole group](#groups-of-errors).
-- After `rescue e : NotFound, Timeout` you can read `message` and the fields that both errors have. `raise e` raises the same error again.
+- After `rescue e : NotFound, Timeout` you can read `message` and the fields that both errors have. `raise e` raises the same error again and needs the same `raises` as the call it came from.
 - `finally` always runs, even after `return` and errors in the code.
 - `rescue` and `finally` can be written in a `def` and in a `do ... end` block, anywhere else you need `begin ... end`. `begin` returns a value.
-- `x = load(5) rescue "guest"` gives a value instead of the error, `try` is not needed.
+- `x = load(5) rescue "guest"` gives a value instead of the error.
 
 ## Groups of errors
 
@@ -148,7 +148,7 @@ def load(url : String) : String raises HttpError
 end
 
 def show(url : String)
-  puts try load(url)
+  puts load(url)
 rescue e : Timeout
   puts "waited #{e.seconds} seconds"
 rescue e : HttpError
@@ -175,7 +175,7 @@ failed: no answer from /old
 
 ## An error in a block
 
-If an error leaves a block, `try` is needed both inside it and before the call:
+An error that leaves a block ends the call with this block too and goes further:
 
 ```ruby
 error NotFound
@@ -186,7 +186,7 @@ def find(id : Int) : String raises NotFound
   "user#{id}"
 end
 
-try [1, 2].map { |id| try find(id) }        # => ["user1", "user2"]
+[1, 2].map { |id| find(id) }        # => ["user1", "user2"]
 [1, 5].map { |id| find(id) rescue "guest" } # => ["user1", "guest"]
 ```
 
@@ -243,7 +243,7 @@ there is no element with index 5, the array size is 2
 
 `ActorDown` and `ActorTimeout` have the parent `ActorError`, they are about [another actor](actors.md#when-an-actor-falls).
 
-- They need no `raises` and no `try`.
+- They need no `raises`. `raises CodeError` is allowed, but it changes nothing: the caller does not have to catch or name them either.
 - Your own error can have such a parent, then it needs no `raises` either:
 
 ```ruby
@@ -281,4 +281,4 @@ half(4)  # => 2
 half(3)  # PanicError: an even number is needed
 ```
 
-`!` after a name turns an error from `raises` into a `PanicError`: `find!(1)`, then `try` is not needed. `rescue NotFound` does not catch it any more, `rescue PanicError` does.
+`!` after a name turns an error from `raises` into a `PanicError`: `find!(1)`, then `raises` is not needed. `rescue NotFound` does not catch it any more, `rescue PanicError` does.

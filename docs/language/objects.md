@@ -141,7 +141,7 @@ Admin.new("Boss", password: "root", level: 5).level        # => 5
 - It replaces the ready `new`: `User.new(name: "Anya", hash: "x")` is an error before the start.
 - There is no object before `super`, so fields and methods cannot be used there. To work with the object after it, write `user = super(...)` and end with `user`.
 - `super` is written once, right in the body: not in an `if`, a block or `begin`. `return` is not allowed.
-- `new` can have `raises`, then the call needs `try`: `try Page.new(1)`.
+- `new` can have `raises`, then the errors of `Page.new(1)` are caught or named like those of any call.
 - A subclass takes the parameters of the parent's `new` and its own fields by name. It can have its own `new` with any parameters, `super(...)` in it takes the same as the ready one would.
 - [`invariant`](contracts.md#invariant) is checked when the whole `new` has finished.
 - A `struct`, an `error` and an actor cannot have their own `new`. `factory`, `JSON.parse`, and `private`, decorators, `&block`, `*rest` and `forall` at `new` are not supported yet.

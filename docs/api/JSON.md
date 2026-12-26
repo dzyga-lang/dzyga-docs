@@ -68,7 +68,7 @@ struct Order
 end
 
 def read(text : String)
-  puts try JSON.parse(text, Array(Order))
+  puts JSON.parse(text, Array(Order))
 rescue e : JsonError
   puts e.message
 end
@@ -86,7 +86,7 @@ read("[1, 2")
 line 1, column 6: expected `,` or `]`, the text ends here
 ```
 
-`JSON.parse!` raises `PanicError` instead, it needs no `try`:
+`JSON.parse!` raises `PanicError` instead, it needs no `raises`:
 
 ```ruby
 puts JSON.parse!("[1, 2]", Array(Int))                   # => [1, 2]
@@ -99,7 +99,7 @@ The type can come from a parameter [`Type(T)`](../language/generics.md#a-type-as
 
 ```ruby
 def load(text : String, type : Type(T)) : T raises JsonError forall T
-  try JSON.parse(text, type)
+  JSON.parse(text, type)
 end
 
 puts load!("[1, 2]", Array(Int))                         # => [1, 2]

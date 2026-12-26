@@ -121,7 +121,7 @@ find(2)?.size       # => nil
 
 ## Errors
 
-`raises` in the signature shows what can go wrong. `try` passes the error on, `rescue` catches it.
+`raises` in the signature shows what can go wrong. An error goes to the caller by itself, `rescue` catches it.
 
 ```ruby
 error NotFound
@@ -134,8 +134,8 @@ def load(id : Int) : String raises NotFound
 end
 
 begin
-  puts try load(1)
-  puts try load(7)
+  puts load(1)
+  puts load(7)
 rescue e : NotFound
   puts "not found: #{e.id}"
 end

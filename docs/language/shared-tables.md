@@ -75,7 +75,7 @@ puts Hits.update("home") { |old| (old ?? 0) + 1 }    # => 2
 
 - `old` is a copy of the value, or `nil` if there is no such key. Its type here is `Int?`.
 - The block runs once and gives the new value. `update` returns it.
-- If the block ends with an error, `break` or `return`, nothing is written and the error goes on. `next 5` gives the new value. If the block can raise an error, write `try` or `rescue`, as with `map`.
+- If the block ends with an error, `break` or `return`, nothing is written and the error goes on. `next 5` gives the new value.
 - In a `Table(String, String?)` the block can give `nil`: the key stays and its value is `nil`. Only `delete` removes a key.
 
 Everyone else waits for the table until the block ends. So the block cannot use shared tables, even this one, call or start other actors, wait for them, publish events or call `gets`. The functions that it calls cannot either:

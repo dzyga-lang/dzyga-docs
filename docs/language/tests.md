@@ -86,7 +86,7 @@ def find(id : Int) : String raises NotFound
   raise NotFound.new(id: id)
 end
 
-e = assert_raises(NotFound) { try find(8) }
+e = assert_raises(NotFound) { find(8) }
 e.id  # => 8
 ```
 
@@ -414,8 +414,8 @@ class Account
   # Takes money from the account.
   #
   #   acc = Account.new(balance: 100)
-  #   try acc.withdraw(80)   # => 20
-  #   try acc.withdraw(500)  # => raises NotEnoughMoney
+  #   acc.withdraw(80)   # => 20
+  #   acc.withdraw(500)  # => raises NotEnoughMoney
   def withdraw(sum : Int) : Int raises NotEnoughMoney
     raise NotEnoughMoney.new(need: sum - balance) if sum > balance
     balance -= sum

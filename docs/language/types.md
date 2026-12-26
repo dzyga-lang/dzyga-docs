@@ -132,7 +132,7 @@ class User
   name : String
 end
 def repeat(start : Int, &block : Int -> Int) : Int
-  try block.call(start)
+  block.call(start)
 end
 
 users = [User.new(name: "Anya")]
@@ -281,13 +281,13 @@ end
 then an ordinary file uses it like this:
 
 ```
-sum = (try add(1, 2)).as(Int)
+sum = add(1, 2).as(Int)
 puts sum + 1                       # 4
 puts add!(1, 2)                    # 3
 ```
 
 - Everything that comes from there is `Dynamic`, even if a type is written: results of functions, fields, constants. `User.new` still gives a `User`.
-- A call needs `try`, `rescue` or `!`, because any error can come from there. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them becomes a `PanicError`.
+- Any error can come from a call, so a function needs `raises Error`, `rescue` or `!` for it. `to_s`, `==`, `<=>`, `hash` and setters need none, an error in them becomes a `PanicError`.
 - When a dynamic file calls ordinary code, passes it a block or changes its fields, the values are checked at that moment. A wrong one is a `TypeError` with the name of the parameter: ``argument `n` of `half`: expected Int, got String "a"``.
 - If a class from a dynamic file inherits an ordinary one, the results of its methods are checked against the parent.
 - `dzyga build` cannot compile code from dynamic files yet.

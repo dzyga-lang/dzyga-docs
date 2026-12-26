@@ -6,7 +6,7 @@ A decorator wraps a function or a method: it runs something before and after it,
 decorator logged
   around do |call|
     puts "-> #{call.name}"
-    result = try call.run
+    result = call.run
     puts "<- #{call.name}"
     result
   end
@@ -34,7 +34,7 @@ A decorator is declared directly in a file and is visible in the whole project.
 
 | | |
 |---|---|
-| `try call.run` | runs the method with its arguments and gives its result, any number of times |
+| `call.run` | runs the method with its arguments and gives its result, any number of times |
 | `call.name` | the name of the method, a `String` |
 | `call.args` | values of all the parameters except `&block`, an `Array(Dynamic)` |
 
@@ -51,7 +51,7 @@ decorator retry(times : Int)
     attempt = 1
     while true
       begin
-        return try call.run
+        return call.run
       rescue e : Error
         raise e if attempt >= times
         attempt += 1
@@ -73,7 +73,7 @@ class Station
   end
 end
 
-puts try Station.new(failures: 2).temperature   # => 21
+puts Station.new(failures: 2).temperature   # => 21
 ```
 
 An argument in `@retry(times: 3)` is a literal, a constant or a collection of them.
@@ -85,7 +85,7 @@ An argument in `@retry(times: 3)` is a literal, a constant or a collection of th
 ```ruby
 decorator wrapped
   around do |call|
-    "[#{try call.run}]"
+    "[#{call.run}]"
   end
 end
 
@@ -108,7 +108,7 @@ decorator counted
   around do |call|
     count += 1
     puts "#{call.name}: #{count}"
-    try call.run
+    call.run
   end
 end
 

@@ -6,7 +6,7 @@ Methods of everything that goes over its elements. [`Array`](Array.md), [`Set`](
 
 **Methods:** [`all?`](#all--element----bool) · [`any?`](#any--element----bool) · [`count`](#count--element----int) · [`each_slice`](#each_slicen--part----self) · [`each_with_index`](#each_with_index--element-index----self) · [`find`](#find--element----t) · [`first`](#first--t) · [`flat_map`](#flat_map--element----array) · [`group_by`](#group_by--element----hash) · [`include?`](#includex--bool) · [`map`](#map--element----array) · [`max`](#max--t) · [`max_by`](#max_by--element----t) · [`min`](#min--t) · [`min_by`](#min_by--element----t) · [`none?`](#none--element----bool) · [`parallel_map`](#parallel_maplimit-n--element----array) · [`partition`](#partition--element----array-array) · [`reduce`](#reducestart--result-element----result) · [`reject`](#reject--element----array) · [`select`](#select--element----array) · [`sort`](#sort--array) · [`sort_by`](#sort_by--element----array) · [`sum`](#sum--number) · [`to_a`](#to_a--array)
 
-A method that collects elements gives an array, for a `Set` too. A block can use `next`, `break` and `return`, and instead of a block there can be `&:name`. Only [`parallel_map`](#parallel_maplimit-n--element----array) has stricter rules for its block. If the block can raise an error, `try` goes before the call.
+A method that collects elements gives an array, for a `Set` too. A block can use `next`, `break` and `return`, and instead of a block there can be `&:name`. Only [`parallel_map`](#parallel_maplimit-n--element----array) has stricter rules for its block. An error of the block ends the whole call and goes further.
 
 ## Own types
 
@@ -28,7 +28,7 @@ class Playlist
   end
 
   def each(&block : Song -> nil)
-    try songs.each { |song| try block.call(song) }
+    songs.each { |song| block.call(song) }
   end
 end
 
@@ -243,11 +243,11 @@ def download(url : String) : String raises NotFound
 end
 
 urls = ["/about", "/"]
-(try urls.parallel_map(limit: 10) { |url| try download(url) })                # => ["About us", "Welcome"]
+(urls.parallel_map(limit: 10) { |url| download(url) })                # => ["About us", "Welcome"]
 ["/", "/shop"].parallel_map(limit: 10) { |url| download(url) rescue "none" }  # => ["Welcome", "none"]
 ```
 
-The first error stops everything: new blocks do not start, the ready results are lost, and the error goes to the `try` or `rescue` of the call.
+The first error stops everything: new blocks do not start, the ready results are lost, and the error goes further from the call.
 
 Every call of the block gets its own copies of the element and of everything outside that it reads. Changes stay in the copy:
 

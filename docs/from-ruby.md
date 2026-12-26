@@ -6,7 +6,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 
 - Types of fields, arguments and results are required: `def add(a : Int, b : Int) : Int`.
 - `nil` is only possible in types with `?`: `String?`.
-- Errors are visible in the signature (`raises NotFound`) and at the call (`try load(1)`).
+- Errors are visible in the signature: `raises NotFound`. A function catches the errors of its calls or names them there.
 - Fields have no `@`. From outside a field is read-only, `writable` allows writing.
 - `new` is created for you and takes the fields by name. Instead of `initialize` write [`def self.new`](language/objects.md#your-own-new), `super(...)` in it creates the object.
 - Any function argument can be passed by name.
@@ -29,7 +29,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 | `until x` | `while !x` |
 | `case x when 1, 2` | `case x` and `in 1 \| 2` |
 | `else` in `case` | `in _` |
-| `yield x` | `try block.call(x)` and `&block : Int -> Int` in the signature |
+| `yield x` | `block.call(x)` and `&block : Int -> Int` in the signature |
 | `-> { 5 }`, `-> x { x }` | `->() { 5 }`, `->(x : Int) { x }` |
 | `lambda.(1)`, `lambda[1]` | `lambda.call(1)` |
 | `raise "text"` | `panic "text"` or your own `error` |
@@ -51,7 +51,7 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 
 ## Looks similar, works differently
 
-`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into an [error in the code](language/errors.md#errors-in-the-code), which needs no `try`:
+`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into an [error in the code](language/errors.md#errors-in-the-code), which needs no `raises`:
 
 ```ruby
 "42".to_i!   # => 42

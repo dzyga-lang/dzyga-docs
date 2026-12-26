@@ -89,7 +89,7 @@ pub fn half(text: &str) -> Result<i64, String> {
 rust def half(text : String) : Int raises RustError
 
 begin
-  puts try half("ten")
+  puts half("ten")
 rescue error : RustError
   puts error.message     # `ten` is not a number
 end

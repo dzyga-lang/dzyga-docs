@@ -29,7 +29,7 @@ BADGES = {"docs/api/Tuple.md": "type", "docs/api/Lambda.md": "type", "docs/api/f
 MENU_LINE = re.compile(r"^(\[(Documentation|Reference)\]\(|\*\*(Methods|Functions):\*\*).*\n\n?", re.M)
 
 KEYWORDS = set("""def end class struct enum module error if elsif else then while for in case begin rescue finally
-    raise raises try return break next do self super forall private writable lazy and test describe context it let before
+    raise raises return break next do self super forall private writable lazy and test describe context it let before
     after assert assert_raises loop""".split())
 TOKEN = re.compile(r"""(?P<comment>\#[^\n]*)|(?P<string>\"\"\".*?\"\"\"|"(?:\\.|\#\{[^}]*\}|[^"\\])*")
     |(?P<symbol>(?<![\w:)]):[a-z_]\w*[?!]?)|(?P<number>\b\d[\d_]*(?:\.\d+)?\b)

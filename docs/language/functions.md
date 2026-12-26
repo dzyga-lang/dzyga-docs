@@ -53,13 +53,13 @@ end
 - `next` ends one call of the block, `break` ends the whole iteration, `return` leaves the function around it. `break` and `next` can have a value.
 - `&:size` is the same as `{ |s| s.size }`.
 
-Your own function with a block. `Int -> Int` is the type of the block. `try` before `block.call` is required, because the block can raise an error:
+Your own function with a block. `Int -> Int` is the type of the block. An error of the block goes through the function by itself, it is not named in `raises`:
 
 ```ruby
 def repeat(times : Int, start : Int, &block : Int -> Int) : Int
   value = start
   for _ in 1..times
-    value = try block.call(value)
+    value = block.call(value)
   end
   value
 end
