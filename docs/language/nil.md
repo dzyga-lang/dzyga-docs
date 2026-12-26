@@ -9,12 +9,17 @@
 | `x?.name` | if `x` is `nil`, skips the whole chain and gives `nil` |
 | `x ?? y` | `y` if `x` is `nil`. `false` stays |
 | `x ??= y` | writes `y` if `x` is `nil` now |
-| `x ?? panic("text")` | the value, or a [`PanicError`](errors.md#panic) if `x` is `nil` |
+| `x ?? raise NotFound.new` | the value, or [your own error](errors.md#declare-and-raise) if `x` is `nil` |
 
 ```ruby
 class User
   name : String
   city : String? = nil
+end
+
+error NotFound
+  id : Int
+  message : String = "no user #{id}"
 end
 
 def find(id : Int) : User?
@@ -30,7 +35,7 @@ port ??= 8080
 port ??= 3000
 port                           # => 8080
 
-find(2) ?? panic("no user 2")  # PanicError: no user 2
+find(2) ?? raise NotFound.new(id: 2)  # NotFound: no user 2
 ```
 
 ### Names with `!`
@@ -48,22 +53,27 @@ Some methods of the library have a pair with `!`, for places where there is alwa
 "4x".to_i!                     # ParseError: `to_i!` needs a text with `Int`, found "4x"
 ```
 
-`!` is an ordinary part of a name, so your own functions and methods can have it too. It does not come by itself: for `port!` write `def port!`. By custom such a name raises an error in the code instead of `nil`, but the language does not check this:
+`!` is an ordinary part of a name, so your own functions and methods can have it too. It does not come by itself: for `port!` write `def port!`. By custom such a name raises an error in the code instead of `nil`, but the language does not check this. An error with the parent [`CodeError`](errors.md#errors-in-the-code) needs no `raises`:
 
 ```ruby
 PORTS = {"web" => 80, "db" => 5432}
+
+error NoPort < CodeError
+  name : String
+  message : String = "no port for #{name}"
+end
 
 def port(name : String) : Int?
   PORTS[name]
 end
 
 def port!(name : String) : Int
-  port(name) ?? panic("no port for #{name}")
+  port(name) ?? raise NoPort.new(name:)
 end
 
 port("ftp")                    # => nil
 port!("web")                   # => 80
-port!("ftp")                   # PanicError: no port for ftp
+port!("ftp")                   # NoPort: no port for ftp
 ```
 
 - Variables, parameters, fields, constants, macros, decorators and `rust def` cannot have `!` in their names, and there is no setter `x!=`.
