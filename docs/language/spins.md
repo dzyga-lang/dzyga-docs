@@ -106,7 +106,8 @@ main.dzg:1:5: `Http::Parser` is `internal`, only the code of spin `http` can use
 - Only the name is closed. The program can call public methods of a `Parser` that it got as a `Page`.
 - `internal module` closes everything inside of it. This is how to close an `error` or a constant, `internal` does not stand before them. All parts of the module need `internal`.
 - An `internal` method of a public class cannot be called from another package, from a subclass too. A subclass cannot have its own method with this name. In a dynamic file the call raises `NoMethodError`.
-- A [macro](macros.md#names-in-quote) of the spin can use its `internal` names in `quote`, wherever it is called. `internal macro` in a module is for the spin and its other macros.
+- Code from a macro belongs to the place of the call: a macro of the spin cannot use `internal` functions and types of the spin in a program.
+- `internal macro` in a module is for the spin itself, and other macros of the spin can call it in `quote` wherever they are used.
 
 What is public in a module cannot name an `internal` type: not in parameters, the result, `raises`, fields, constants, the parent and mixins. The spin itself gets the error:
 

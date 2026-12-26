@@ -282,7 +282,7 @@ Money.show(500)
 
 - Pieces in `$` belong to the call: `$name` and code of `$body` see the names of the program.
 - What `quote` declares stays in the program: `class Client` from a macro of a spin is a class of the program.
-- `quote` of a spin can use `internal` names of its spin, the program still cannot write them.
+- The code still belongs to the call: if `quote` of a spin uses an `internal` function or type of the spin, the call in the program is an error. Only an [`internal macro`](spins.md#only-for-the-spin-itself-internal) can be used there.
 - Methods of the class around the call are looked for after the names near the macro. `self.format(1)` always means the method.
 
 ## Errors
