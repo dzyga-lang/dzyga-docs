@@ -184,9 +184,9 @@ Some functions cannot be called like this, and the report says why: `- contract 
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and of methods of a `struct`. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, with blocks too: `requires items.all? { |i| i > 0 }`. There is no `rescue` yet.
+[`dzyga build`](../cli.md#dzyga-build) compiles `requires` and `ensures` of functions and methods and `invariant` of classes. A broken contract stops the compiled program with the same text and place as in `dzyga run`. In a condition it understands the same as in other code, with blocks too: `requires items.all? { |i| i > 0 }`. There is no `rescue` yet.
 
-`dzyga build` does not compile objects of classes and actors, so `invariant` does not work there.
+`dzyga build` does not compile actors yet.
 
 ### Only `requires`
 
@@ -196,7 +196,7 @@ dzyga build --only-requires file.dzg
 
 This program checks `requires`, but not `ensures` and `invariant`. Their conditions and `old(...)` are not computed at all, so they cost nothing. The option works for the whole program, and only `dzyga build` has it.
 
-- A mistake that `ensures` would find goes unnoticed: the program goes on with a wrong result.
+- A mistake that `ensures` or `invariant` would find goes unnoticed: the program goes on with a wrong result.
 - A mistake in the condition itself, like a wrong name or type, is still an error of the build.
 - Code in `ensures` that `dzyga build` cannot compile yet is not in the way.
 

@@ -27,6 +27,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - `dzyga build` compiles [blocks](docs/language/functions.md#in-a-compiled-program): functions with `&block`, `loop`, `break`, `next` and `return` from a block, `each`, `map`, `select`, `sum`, `sort` and other methods of arrays and ranges. `each` is as fast as `for`
 - `dzyga build` compiles [strings](docs/cli.md#strings-and-memory) in variables, fields, arrays and everywhere else, with their methods and `#{}`, `to_s` of a value, your own `to_s` of a `struct` and `join`. Memory of strings that nobody needs is used again
 - `dzyga build` compiles [arrays with several names](docs/cli.md#arrays-with-several-names): `b = a`, an array in a field, a constant, another array and as a result, parameters without `borrow`, slices, `==`, `*items` and `*parts`. Memory of arrays that nobody needs is used again, and an array with one owner is as fast as before
+- `dzyga build` compiles [classes](docs/cli.md#classes): objects, inheritance and `super`, your own `new`, getters and setters, `lazy` fields, `invariant`, classes with types in parentheses. Memory of objects that nobody needs is used again. Also `last` of an array and an `enum` that contains itself, `node(left : Tree, right : Tree)`
 
 ### Language
 
