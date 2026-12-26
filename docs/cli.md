@@ -16,6 +16,7 @@
 | [`dzyga console`](#dzyga-console) | runs code line by line |
 | [`dzyga install`](#dzyga-install) | downloads the spins of the project |
 | [`dzyga add`](#dzyga-add) | adds a spin to the project |
+| [`dzyga patch`](#dzyga-patch) | starts a fix of a method of a spin |
 | [`dzyga lsp`](#dzyga-lsp) | a language server for editors |
 | `dzyga --version`, `-V` | shows the version |
 | `dzyga --help`, `-h` | shows the help |
@@ -205,6 +206,12 @@ If everything is fine, it lists all calls with `!` outside tests. These are the 
 ```
 shop.dzg:12:9: first!
 shop.dzg:40:17: to_i!
+```
+
+After them are all [patches](language/spins.md#fix-a-method-of-a-spin) of the project, to see what to remove one day:
+
+```
+patches/http_client.dzg:3:3: patch Http::Client#read_body, until 1.4.0
 ```
 
 ### `dzyga check --docs`
@@ -445,6 +452,7 @@ dzyga install --update http  # only of these spins
 - Prints what has changed: `http 1.4.0 → 1.5.0`.
 - `--update http` leaves the other spins as they are, so it takes the newest `http` that suits them.
 - If something is wrong, `Spinfile.lock` stays as it was, and the exit code is 1.
+- Adds the code of methods with a new [`patch`](language/spins.md#fix-a-method-of-a-spin) and removes what has no patch any more. The code of a method that has changed stays old: only [`dzyga patch`](#dzyga-patch) accepts it.
 - In [a repository with several projects](language/spins.md#several-projects-in-one-repository) it works for all of them from any directory.
 
 ## `dzyga add`
@@ -455,6 +463,16 @@ dzyga add http "~> 1.2" --git https://github.com/dzyga-lang/http
 ```
 
 Writes a `spin` to the `Spinfile` and installs it. Without a version takes the newest one that suits the other spins: for `1.4.2` it writes `"~> 1.4"`, and for `0.4.2` it writes `"~> 0.4.2"`. If the spin cannot be installed, the `Spinfile` does not change.
+
+## `dzyga patch`
+
+```bash
+dzyga patch http Http::Client#read_body   # a method of an object
+dzyga patch http Http::Client.open        # `def self.open`
+dzyga patch http Http.get                 # a function of a module
+```
+
+Writes [a patch](language/spins.md#fix-a-method-of-a-spin) with the current code of the method to `patches/http_client.dzg`, and the code itself to `Spinfile.lock`. If the method already has a patch, the file stays as it is, and only `Spinfile.lock` gets the new code: this is how to say that the patch fits the new version of the spin. Does not use the network.
 
 ## `dzyga lsp`
 

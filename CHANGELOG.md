@@ -6,6 +6,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Tools
 
+- [`dzyga patch http Http::Client#read_body`](docs/cli.md#dzyga-patch) starts a fix of a method of a spin, `dzyga check` lists all patches
 - [`dzyga install`](docs/cli.md#dzyga-install) and [`dzyga add`](docs/cli.md#dzyga-add) download spins from git and write their exact versions to `Spinfile.lock`. The other commands do not use the network
 - `dzyga test`, `dzyga check` and `dzyga fmt` in the root of [a repository with several projects](docs/language/spins.md#several-projects-in-one-repository) go through all of them
 - `dzyga check` also checks the [description of a spin](docs/language/spins.md#your-own-spin-in-git), `http.spinspec`
@@ -29,6 +30,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- [`patch`](docs/language/spins.md#fix-a-method-of-a-spin) replaces a method of a spin, `original` calls the former one. If the method changes in a new version of the spin, or the version reaches `until: "1.4.0"`, the program does not start until you check the patch
 - ⚠️ There is no word `try` any more: an [error of a call](docs/language/errors.md#declare-and-raise) goes further by itself. Inside a function it is still caught with `rescue` or named in `raises`. To update a program, remove `try` everywhere, the error at the word says so too. A function or a field can now be called `try`
 - ⚠️ [Every error has a name and can be caught](docs/language/errors.md#errors-in-the-code): `rescue ZeroDivisionError`, `rescue IndexError`, `rescue MathError` for a group. `1 / 0`, `[1][5]`, `panic "text"`, a call with `!` and a broken contract were a `panic` that nothing could catch. Now `rescue Error` and `x = f() rescue 0` catch them too, so an old program can go on where it used to stop. Name the errors you expect
 - ⚠️ A message about an error that nobody caught has its name instead of `panic`: `a.dzg:1:6: ZeroDivisionError: division by zero`. The exit code is the same. If an actor falls, the one who waited for it stops with `ActorDown: Calc is down: division by zero`
