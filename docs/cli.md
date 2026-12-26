@@ -168,6 +168,8 @@ dzyga test --seed 7   # other random arguments for contracts
 
 The exit code is 0 if all tests passed and 1 if at least one failed. Tests run in parallel, each one has 10 seconds if it does not have [its own time](language/tests.md#tags-time-and-serial). `--tag` and `--skip` go before the file name and can be repeated: a test needs one of the `--tag` names and none of the `--skip` ones. A tag that no test has is an error. How to write them: [Tests](language/tests.md).
 
+In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) `dzyga test` runs the tests of all of them, with one report. If one project has an error, no tests run.
+
 It also looks for arguments that break [contracts](language/contracts.md#random-tests) of your functions. They have no tags, so with `--tag` this is not done. `--seed` takes a whole number from 0 and goes before the file name too.
 
 ## `dzyga check`
@@ -177,7 +179,7 @@ dzyga check file.dzg   # one file, or its whole project
 dzyga check            # the whole project, from any of its directories
 ```
 
-Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are.
+Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are. In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) all of them are checked.
 
 If everything is fine, it lists all calls with `!` outside tests. These are the places where the program stops if the value turns out to be `nil`:
 
@@ -228,6 +230,7 @@ end                           end
 - A type has a space on both sides of its colon, `def find(id:Int)` becomes `def find(id : Int)`. Names of arguments stay as they are: `find(id: 1)`
 - Columns that you aligned with spaces, like `then` in branches or comments at the ends of lines, stay aligned
 - A file with an error in the syntax is not changed, the others are
+- In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) `dzyga fmt` formats all of them
 
 | Exit code | When |
 |---|---|
@@ -422,6 +425,7 @@ dzyga install --update http  # only of these spins
 - Prints what has changed: `http 1.4.0 → 1.5.0`.
 - `--update http` leaves the other spins as they are, so it takes the newest `http` that suits them.
 - If something is wrong, `Spinfile.lock` stays as it was, and the exit code is 1.
+- In [a repository with several projects](language/spins.md#several-projects-in-one-repository) it works for all of them from any directory.
 
 ## `dzyga add`
 
