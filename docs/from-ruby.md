@@ -51,12 +51,12 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 
 ## Looks similar, works differently
 
-`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into an [error in the code](language/errors.md#errors-in-the-code), which needs no `raises`:
+`!` at the end of a name is a part of the name, as in Ruby. In the library it does not mean "changes the object itself": such a method gives a value or raises an [error in the code](language/errors.md#errors-in-the-code), and the one without `!` gives `nil`:
 
 ```ruby
 "42".to_i!   # => 42
 "abc".to_i   # => nil
-"abc".to_i!  # ParseError: `to_i!` got `nil`
+"abc".to_i!  # ParseError: `to_i!` needs a text with `Int`, found "abc"
 ```
 
 `to_i` does not guess a number from the start of a string:

@@ -131,6 +131,8 @@ The first element, `nil` for an empty array.
 [3, 4].first!  # => 3
 ```
 
+`first!` gives `T` and raises `EmptyError` for an empty array.
+
 `first(n)` gives an array of [the first `n` elements](Enumerable.md#firstn--array).
 
 ### `include?(x) → Bool`
@@ -157,8 +159,11 @@ An array inside the array is a `TypeError`.
 The last element, `nil` for an empty array.
 
 ```ruby
-[3, 4].last  # => 4
+[3, 4].last   # => 4
+[3, 4].last!  # => 4
 ```
+
+`last!` gives `T` and raises `EmptyError` for an empty array.
 
 ### `map { |element| ... } → Array`
 
@@ -178,13 +183,18 @@ The largest element by `<`, `nil` for an empty array. The first one if several a
 [3, 1, 2].max!  # => 3
 ```
 
+`max!` gives `T` and raises `EmptyError` for an empty array.
+
 ### `min → T?`
 
 The smallest element, `nil` for an empty array.
 
 ```ruby
-["b", "a"].min  # => "a"
+["b", "a"].min   # => "a"
+["b", "a"].min!  # => "a"
 ```
+
+`min!` gives `T` and raises `EmptyError` for an empty array.
 
 ### `select { |element| ... } → Array`
 

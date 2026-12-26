@@ -139,8 +139,11 @@ The first element for which the block says "yes", `nil` if there is none.
 The first element, `nil` if there are none.
 
 ```ruby
-Set[5, 6].first  # => 5
+Set[5, 6].first   # => 5
+Set[5, 6].first!  # => 5
 ```
+
+`first!` gives `T` and raises `EmptyError` if there are none. A `Hash` has no such method.
 
 ### `first(n) → Array`
 
@@ -193,6 +196,8 @@ The largest element by `<`, `nil` if there are none. The first one if several ar
 (1..4).max!    # => 4
 ```
 
+`max!` gives `T` and raises `EmptyError` if there are none. A `Hash` has no such method.
+
 ### `max_by { |element| ... } → T?`
 
 The element with the largest answer of the block.
@@ -207,7 +212,10 @@ The smallest element, `nil` if there are none.
 
 ```ruby
 ["b", "a"].min  # => "a"
+(1..4).min!     # => 1
 ```
+
+`min!` gives `T` and raises `EmptyError` if there are none. A `Hash` has no such method.
 
 ### `min_by { |element| ... } → T?`
 

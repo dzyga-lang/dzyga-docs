@@ -26,7 +26,7 @@ puts add(1, 2)
 3
 ```
 
-Every call goes through the decorator, `super` and `add!(1, 2)` too. Calls look the same as without it. There can be several decorators, the lowest one is the closest to the method.
+Every call goes through the decorator, `super` too. Calls look the same as without it. There can be several decorators, the lowest one is the closest to the method.
 
 A decorator can also only say something about a method, see [marks](#marks).
 

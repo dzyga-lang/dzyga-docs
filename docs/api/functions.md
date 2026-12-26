@@ -48,7 +48,6 @@ Hello, nobody
 
 - After a line that is not text the next `gets` reads the line after it. After a failure it tries to read again, so in a loop leave after a few errors.
 - `gets rescue nil` cannot tell a wrong line from the end of input: a loop until `nil` stops there.
-- `gets!` raises `PanicError` both after an error and at the end of input.
 - An own error can have the parent `InputError`.
 
 ### `ARGS → Array(String)`

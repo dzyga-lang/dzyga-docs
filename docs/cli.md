@@ -96,7 +96,7 @@ This is the first part of the compiler. For now it understands:
 - `struct` with fields of these types, `enum`s, tuples, symbols, ranges, arrays, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
 - [classes](#classes): fields, methods, inheritance and `super`, your own `new`, `invariant`, types in parentheses;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
-- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
+- [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=` and checks;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`, `invariant`;
 - constants with values of these types and `nil`, but not with objects of classes, only in the file you run;
@@ -238,7 +238,7 @@ dzyga check            # the whole project, from any of its directories
 
 Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are. In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) all of them are checked.
 
-If everything is fine, it lists all calls with `!` outside tests. These are the places where the program stops if the value turns out to be `nil`:
+If everything is fine, it lists all calls of names with `!` outside tests. By custom these are the places that raise an [error in the code](language/errors.md#errors-in-the-code) if there is no value:
 
 ```
 shop.dzg:12:9: first!
