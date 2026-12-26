@@ -90,7 +90,7 @@ price = Prices["a"] ?? 0
 Hits.update("a") { |old| price }
 ```
 
-- Usually this is an error before the program starts. In a lambda from a variable, in a passed `&block` and in a dynamic file it is a `panic`.
+- Usually this is an error before the program starts. In a lambda from a variable, in a passed `&block` and in a dynamic file it is a `CallError`.
 - Fields and methods of the actor whose method calls `update` can be used.
 - [The time of a call](actors.md#how-long-the-caller-waits) does not stop the block: `ActorTimeout` comes when the value is written. So a block must be short, and an endless loop in it stops only together with the program.
 

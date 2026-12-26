@@ -16,7 +16,7 @@ The operators are the same as for [`Int`](Int.md#operators), except `+%`, `-%` a
 
 ## Methods
 
-`floor`, `round` and `to_i` cause a `panic` if the result does not fit in an `Int`.
+`floor`, `round` and `to_i` raise `OverflowError` if the result does not fit in an `Int`.
 
 ### `abs → Float`
 

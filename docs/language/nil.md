@@ -9,7 +9,7 @@
 | `x?.name` | if `x` is `nil`, skips the whole chain and gives `nil` |
 | `x ?? y` | `y` if `x` is `nil`. `false` stays |
 | `x ??= y` | writes `y` if `x` is `nil` now |
-| `find!(1)` | the value, or a `panic` if it is `nil` |
+| `find!(1)` | the value, or a `PanicError` if it is `nil` |
 
 ```ruby
 class User
@@ -31,7 +31,7 @@ port ??= 3000
 port                           # => 8080
 
 find!(1).name                  # => "Anya"
-find!(2)                       # panic: find!
+find!(2)                       # PanicError: `find!` got `nil`
 ```
 
 `!` works with any function or method whose result can be `nil`: `[3, 4].first!`, `"42".to_i!`. You cannot declare your own name with `!`.
@@ -75,7 +75,7 @@ A variable cannot get its type from `nil` alone, write it: `x : Int? = nil`. A c
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool`, a symbol, a range, a `struct`, an `enum` or a tuple that can be compiled itself. Everything on this page works with them as in `dzyga run`. `String?`, `User?` of a class, `Array(Int)?` and `!` after a call with `raises` are `not supported yet`, and so is `last` of an array.
+[`dzyga build`](../cli.md#dzyga-build) compiles `T?` if `T` is `Int`, `Float`, `Bool`, `String`, a symbol, a range, a `struct`, an `enum` or a tuple that can be compiled itself. Everything on this page works with them as in `dzyga run`. `User?` of a class, `Array(Int)?` and `!` after a call with `raises` are `not supported yet`, and so is `last` of an array.
 
 Two rare cases are `not supported yet` too:
 

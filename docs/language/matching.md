@@ -134,7 +134,7 @@ end                                   # error: the condition of a branch must ch
 
 A function in a condition can fill an array that it created itself. If the check has to do more, put an ordinary `if` inside the branch.
 
-In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value without a branch is a `panic`.
+In a [dynamic file](types.md#dynamic-files) none of this is checked, and a value without a branch is a `MatchError`.
 
 ## Not supported yet
 
@@ -142,7 +142,7 @@ A branch cannot take apart an array (`in [a, b]`) or a tuple (`in (a, b)`) yet.
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles everything on this page if the values can be kept without a heap: numbers, `Bool`, symbols, ranges, structs, tuples, other `enum`s and `T?` of these. It works the same as in `dzyga run`.
+[`dzyga build`](../cli.md#dzyga-build) compiles everything on this page if the values are numbers, `Bool`, strings, symbols, ranges, structs, tuples, other `enum`s and `T?` of these. It works the same as in `dzyga run`.
 
 ```ruby
 enum Shape

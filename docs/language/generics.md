@@ -236,9 +236,9 @@ puts first_of(1.5, 2.5)                        # 1.5
 puts Pair(Int, Float).new(left: 1, right: 2.5) # Pair(left: 1, right: 2.5)
 ```
 
-`T` can be `Int`, `Float`, `Bool`, a symbol, a range, a `struct`, an `enum` or a tuple that can be compiled itself, and `T?` of these. `not supported yet`:
+`T` can be `Int`, `Float`, `Bool`, `String`, a symbol, a range, a `struct`, an `enum` or a tuple that can be compiled itself, and `T?` of these. `not supported yet`:
 
-- other types instead of `T`: `String`, `Array(Int)`, a class. The error shows the call or `new` that gives the type;
+- other types instead of `T`: `Array(Int)`, a class. The error shows the call or `new` that gives the type;
 - a `class` with types in parentheses;
 - methods from `extend Array`;
 - a function that calls itself with a bigger type each time: `f(Box(T).new(value: x))` in `f`. Its code would never end.

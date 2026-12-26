@@ -26,9 +26,9 @@ At the start of a line and after an operator, a range with no beginning needs pa
 
 ## Methods
 
-A range with no beginning only has `include?`, the other methods cause a `panic`.
+A range with no beginning only has `include?`, the other methods raise `CallError`.
 
-For a range with no end `size`, `sum`, `to_a`, `sort`, `max` and `min` cause a `panic`, while methods with a block go on until they are interrupted.
+For a range with no end `size`, `sum`, `to_a`, `sort`, `max` and `min` raise `CallError`, while methods with a block go on until they are interrupted.
 
 ### `each { |number| ... } → Range`
 
@@ -84,7 +84,7 @@ The sum of the numbers.
 
 ### `to_a → Array(Int)`
 
-An array of the numbers. More than 100,000,000 numbers is a `panic`.
+An array of the numbers. More than 100,000,000 numbers do not fit in memory: the program stops, and `rescue` does not catch that.
 
 ```ruby
 (1..3).to_a  # => [1, 2, 3]

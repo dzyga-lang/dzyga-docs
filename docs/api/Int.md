@@ -2,7 +2,7 @@
 
 [Reference](README.md)
 
-A signed integer, 64 bits: from `-9223372036854775808` to `9223372036854775807`. On overflow, `panic`.
+A signed integer, 64 bits: from `-9223372036854775808` to `9223372036854775807`. On overflow, `OverflowError`.
 
 **Methods:** [`abs`](#abs--int) · [`minutes`](#minutes--duration) · [`seconds`](#seconds--duration) · [`to_f`](#to_f--float)
 
@@ -10,7 +10,7 @@ A signed integer, 64 bits: from `-9223372036854775808` to `9223372036854775807`.
 
 ### `a + b, a - b, a * b → Int`
 
-Addition, subtraction, multiplication. If the other side is a `Float`, the result is a `Float` too. On overflow, `panic`.
+Addition, subtraction, multiplication. If the other side is a `Float`, the result is a `Float` too. On overflow, `OverflowError`.
 
 ```ruby
 2 + 3    # => 5
@@ -19,12 +19,12 @@ Addition, subtraction, multiplication. If the other side is a `Float`, the resul
 
 ### `a / b → Int`
 
-Division, rounded down. Division by an integer zero is a `panic`.
+Division, rounded down. Division by an integer zero is a `ZeroDivisionError`.
 
 ```ruby
 7 / 2   # => 3
 -7 / 2  # => -4
-1 / 0   # panic: zero
+1 / 0   # ZeroDivisionError: division by zero
 ```
 
 ### `a % b → Int`
@@ -58,12 +58,12 @@ Bitwise "and", "or", "exclusive or" and "not". Both sides are `Int`. Unlike in C
 
 ### `a << n, a >> n → Int`
 
-Shifts the bits to the left or to the right. `>>` keeps the sign. If the result of `<<` does not fit in an `Int` or `n` is negative, `panic`.
+Shifts the bits to the left or to the right. `>>` keeps the sign. If the result of `<<` does not fit in an `Int`, `OverflowError`. If `n` is negative, `MathError`.
 
 ```ruby
 1 << 10  # => 1024
 -5 >> 1  # => -3
-1 << 63  # panic: 1 << 63
+1 << 63  # OverflowError: `Int` overflow: 1 << 63
 ```
 
 ### `a == b → Bool`

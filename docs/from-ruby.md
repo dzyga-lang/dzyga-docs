@@ -51,12 +51,12 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 
 ## Looks similar, works differently
 
-`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into a `panic`:
+`!` at the end of a call does not mean "changes the object itself". It turns `nil` or an error into an [error in the code](language/errors.md#errors-in-the-code), which needs no `try`:
 
 ```ruby
 "42".to_i!   # => 42
 "abc".to_i   # => nil
-"abc".to_i!  # panic: to_i!
+"abc".to_i!  # ParseError: `to_i!` got `nil`
 ```
 
 `to_i` does not guess a number from the start of a string:
@@ -65,11 +65,11 @@ The syntax is similar, but this is a different language. Here is what a Ruby pro
 "42abc".to_i  # => nil
 ```
 
-An array does not grow when you write past the end, and reading past the end is a `panic`:
+An array does not grow when you write past the end, and reading past the end is an `IndexError`:
 
 ```ruby
 items = [1, 2]
-items[5] = 1  # panic: 5
+items[5] = 1  # IndexError: there is no element with index 5
 ```
 
 The result of `&&` and `||` is always `Bool`. For a default value there is `??`:

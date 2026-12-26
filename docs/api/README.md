@@ -25,7 +25,7 @@ Functions called without a dot (`puts`, `gets`, `exit` and others): [built-in fu
 
 ## How to read the pages
 
-`first → T?` means that the method `first` returns an element or `nil`. In the examples `# =>` shows the value, `# panic:` shows that the program stops.
+`first → T?` means that the method `first` returns an element or `nil`. In the examples `# =>` shows the value, `# IndexError:` or another name shows that the program stops with [this error](../language/errors.md#errors-in-the-code).
 
 There are few methods yet: the reference lists all of them. Methods that arrays, `Set` and ranges share are on the page [`Enumerable`](Enumerable.md).
 

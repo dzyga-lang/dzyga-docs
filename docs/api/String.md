@@ -17,7 +17,7 @@ first = "a"
 
 ### `text * count → String`
 
-The string repeated `count` times. The number goes second: `3 * "-"` is a `panic`. A negative or fractional number is a `panic` too.
+The string repeated `count` times. The number goes second: `3 * "-"` is a `TypeError`, and so is a fractional number. A negative number is a `CallError`.
 
 ```ruby
 "-" * 5   # => "-----"
@@ -26,17 +26,17 @@ The string repeated `count` times. The number goes second: `3 * "-"` is a `panic
 
 ### `text[i] → String`
 
-The character with this index, counted from zero. There is no type for a single character. If there is no such character or the index is negative, `panic`.
+The character with this index, counted from zero. There is no type for a single character. If there is no such character or the index is negative, `IndexError`.
 
 ```ruby
 "café"[3]  # => "é"
-"abc"[3]   # panic: 3
-"abc"[-1]  # panic: -1
+"abc"[3]   # IndexError: there is no character with index 3
+"abc"[-1]  # IndexError: there is no character with index -1
 ```
 
 ### `text[from..to] → String`
 
-A part of the string. The end can be past the last character, the start cannot. A string cannot be changed: `text[0] = "b"` is a `panic`.
+A part of the string. The end can be past the last character, the start cannot. A string cannot be changed: `text[0] = "b"` is a `TypeError`.
 
 ```ruby
 "hello"[1..3]  # => "ell"
