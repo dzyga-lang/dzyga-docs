@@ -75,7 +75,7 @@ A spin can use macros of another spin, `use` in its files is not visible in the 
 
 ## Only for the spin itself: `internal`
 
-`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `def`, `macro` or `decorator` leaves the name to the spin and its tests:
+`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `type`, `def`, `macro` or `decorator` leaves the name to the spin and its tests:
 
 ```ruby
 module Http
