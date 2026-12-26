@@ -75,6 +75,48 @@ struct Line
 end                            # error: struct `Line` has no method that mixin `Shape` needs: `def area : Int`
 ```
 
+### A more precise type
+
+The method or the field of the type can be more precise than `abstract def`. The mixin sees an `Animal`, and everybody who has a `DogOwner` sees a `Dog`:
+
+```ruby
+class Animal
+  name : String
+end
+
+class Dog < Animal
+  def bark : String
+    "woof"
+  end
+end
+
+mixin HasPet
+  abstract def pet : Animal
+
+  def about : String
+    "with #{pet.name}"
+  end
+end
+
+class Owner
+  include HasPet
+  pet : Animal
+end
+
+class DogOwner
+  include HasPet
+  pet : Dog
+end
+
+dog_owner = DogOwner.new(pet: Dog.new(name: "Rex"))
+puts dog_owner.pet.bark        # woof
+
+owners : Array(HasPet) = [Owner.new(pet: Animal.new(name: "Tom")), dog_owner]
+puts owners.map(&:about)       # ["with Tom", "with Rex"]
+```
+
+What is more precise: [Objects](objects.md#a-more-precise-result). With `abstract def pet=(value : Animal)` the field has to be exactly an `Animal`.
+
 ## Which method is called
 
 First the type itself, then its mixins from the last `include` to the first, then the parent. `super` goes the same way:
@@ -103,7 +145,7 @@ end
 puts User.new.hello            # dear base!
 ```
 
-A method that replaces another one must have the same parameters and result, as in a child class. `private` in a mixin closes a method from everybody else, the type with the mixin included.
+A method that replaces another one must have the same parameters and the same or a [more precise](objects.md#a-more-precise-result) result, as in a child class. If `super` in a mixin is not precise enough for its method, the error is at `include`. `private` in a mixin closes a method from everybody else, the type with the mixin included.
 
 ## A mixin as a type
 

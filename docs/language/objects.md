@@ -171,6 +171,71 @@ Dog.new(name: "Rex", tricks: 3).voice  # => "woof..."
 
 `super` without parentheses calls the parent's method with the same arguments, `super(...)` with other ones.
 
+### A more precise result
+
+A method of an heir has the same parameters as in the parent. Its result can be more precise: anything that the parent's method could return.
+
+```ruby
+class Animal
+  name : String
+
+  def copy : Animal
+    Animal.new(name: name)
+  end
+end
+
+class Dog < Animal
+  def copy : Dog
+    Dog.new(name: name)
+  end
+
+  def bark : String
+    "woof"
+  end
+end
+
+rex = Dog.new(name: "Rex")
+rex.copy.bark        # => "woof"
+pet : Animal = rex
+pet.copy             # => Dog(name: "Rex")
+pet.copy.bark        # error: `Animal` has no method `bark`
+```
+
+- `Dog` fits instead of `Animal` or `Animal?`, `nil` instead of `Animal?`, any type instead of `Dynamic`, `(Dog, Int)` instead of `(Animal, Int?)`.
+- `Int` does not fit instead of `Float`, and `Array(Dog)` instead of `Array(Animal)`.
+- `super` has the type from the parent: in `Dog` it is an `Animal`.
+- The same goes for operators, `def self.` and a getter for a field of the parent. A setter keeps the type of the field.
+
+### A field with its own type in every class
+
+An heir cannot change the type of a field: methods of the parent can write any `Animal` into it. If all classes are your own, take the type as a parameter:
+
+```ruby
+class Animal
+  name : String
+end
+
+class Dog < Animal
+  def bark : String
+    "woof"
+  end
+end
+
+class Owner(T)
+  pet : T
+end
+
+class DogOwner < Owner(Dog)
+  def call : String
+    "#{pet.name}: #{pet.bark}"
+  end
+end
+
+DogOwner.new(pet: Dog.new(name: "Rex")).call  # => "Rex: woof"
+```
+
+If classes with different pets have to be in one array, put [`abstract def pet : Animal` in a mixin](mixins.md#a-more-precise-type).
+
 ## Structs
 
 A `struct` is declared like a class, but it is copied when assigned or passed, and compared by its fields.
