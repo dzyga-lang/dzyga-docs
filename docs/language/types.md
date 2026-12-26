@@ -96,6 +96,34 @@ A change that would be lost is an error too: a field of a struct that a function
 
 Values that can be `nil` are checked too, see [`nil`](nil.md#checking-for-nil).
 
+## A second name: `type Rows = ...`
+
+`type` gives a long type a short name. It is the same type, so the full type and the name fit in place of each other. For a type that cannot be mixed up with another one write [`struct OrderId(Int)`](objects.md#one-value-inside-struct-orderidint).
+
+```ruby
+struct Row
+  price : Int
+end
+
+type Rows = Hash(String, Array(Row))
+type Pairs(T) = Array((T, T))
+type Rule = Row -> Bool
+
+def total(rows : Rows) : Int
+  rows.values.flat_map { |list| list }.map(&:price).sum
+end
+
+menu : Hash(String, Array(Row)) = {"tea" => [Row.new(price: 30)]}
+puts total(menu)  # 30
+total(5)          # error: expected `Rows`, that is `Hash(String, Array(Row))`, but this is `Int`
+```
+
+- `type` stands in a file, a module, a class, a struct or an actor. From outside it is `Shop::Rows`, `internal type` hides it from other packages.
+- The name of a class works in the code too: after `type Member = Shop::User` there are `Member.new(name: "Anya")` and `in m : Member`. A type can be passed on: `JSON.parse(text, Rows)`.
+- A name cannot be inside itself: `type Tree = Array(Tree)` is an error, `struct Tree(Array(Tree))` works.
+- There is no `type Id = Int | String`, use an [`enum`](matching.md#enum).
+- `type` is still an ordinary name in other places: `type = 5`, `type : String`.
+
 ## Collections
 
 All elements of an array have one type: `Array(Int)`. `Set(Int)` is the same, `Hash(String, Int)` has a type for keys and a type for values, and a tuple `(String, Int)` has one for each part. An empty collection needs a written type:

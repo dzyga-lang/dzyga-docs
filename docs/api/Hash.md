@@ -71,6 +71,22 @@ bad = {[1] => "a"}  # error: `Array(Int)` cannot be a key of `Hash` or a value o
 
 If your own type has `==`, `def hash : Int` is written together with it.
 
+A field can be called `hash` and have any type, keys do not look at it. It is read only where the type of the object has it. Through the parent, a mixin or `T` it is the built-in `hash`:
+
+```ruby
+class Page
+end
+
+class Saved < Page
+  hash : String = "a1b2"
+end
+
+saved = Saved.new
+page : Page = saved
+puts saved.hash          # => a1b2
+number : Int = page.hash  # the built-in one
+```
+
 ## Methods
 
 ### `delete(key) → V?`

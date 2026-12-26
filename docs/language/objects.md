@@ -27,6 +27,7 @@ puts clicks  # => Clicks: 5
 - `new` is created for you, the fields are passed by name. A field without a default value is required.
 - An object is passed by reference: `clicks` and `same` are one counter.
 - Without its own `to_s` an object is printed as `Counter(name: "Clicks", count: 5)`.
+- A field can be called `to_s` too, but only a `String`: `to_s : Int` is an error before the start.
 
 ## Fields
 
@@ -195,6 +196,64 @@ start == Point.new(x: 1, y: 2)    # => true
 ```
 
 `with` returns a copy where only the named fields are different.
+
+### One value inside: `struct OrderId(Int)`
+
+`struct OrderId(Int)` is a type of its own with one `Int` inside. The numbers of an order and of a user cannot be mixed up any more:
+
+```ruby
+struct OrderId(Int)
+struct UserId(Int)
+
+def link(id : OrderId) : String
+  "/orders/#{id}"
+end
+
+id = OrderId.new(5)
+puts id             # 5
+puts [id]           # [OrderId(5)]
+puts link(id)       # /orders/5
+puts id.value + 1   # 6
+```
+
+```ruby
+struct OrderId(Int)
+struct UserId(Int)
+def link(id : OrderId) : String
+  "/orders/#{id}"
+end
+
+link(5)              # error: expected `OrderId`, but this is `Int`, write `OrderId.new(...)`
+link(UserId.new(5))  # error: expected `OrderId`, but this is `UserId`
+OrderId.new(5) + 1   # error: `+` does not work with `OrderId` and `Int`
+```
+
+- The value is `value`. It never changes: make a new one with `OrderId.new(6)`.
+- `==`, `hash` and a key of a `Hash` work at once. Nothing else is taken from the type inside: `+`, `<=>` and methods are written in the body if they make sense.
+- In JSON it is just the value, `5`, and `include Json` is not needed.
+- In a branch: `in OrderId(0) then ...`, `in OrderId(n) then ...`.
+- Any type can be inside: `struct Tags(Array(String))`, `struct Owner(UserId)`, `struct Nick(String?)`.
+- After `dzyga build` it costs the same as the value itself.
+
+A body with a deeper indent is for methods, `include` and `invariant`. There are no other fields in it:
+
+```ruby
+struct Email(String)
+  invariant value.include?("@")
+
+  def domain : String
+    value.split("@")[1]
+  end
+
+  def self.parse(text : String) : Email
+    new(text.strip)
+  end
+end
+
+puts Email.parse(" anya@example.com ").domain  # example.com
+```
+
+`Email.new("anya")` is an [`InvariantError`](contracts.md), and so is such a text from `JSON.parse`. One name in parentheses can also be a [type parameter](generics.md): in `struct Box(T)` with a field `item : T` it is.
 
 ## Your own operators
 

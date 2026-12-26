@@ -238,6 +238,8 @@ dzyga check            # the whole project, from any of its directories
 
 Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are. In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) all of them are checked.
 
+Only one file of a project can have commands when it runs. So `dzyga check main.dzg`, like `dzyga run main.dzg`, shows an error at a command in another file. A file without commands and `dzyga check` without a file do not look at this.
+
 If everything is fine, it lists all calls of names with `!` outside tests. By custom these are the places that raise an [error in the code](language/errors.md#errors-in-the-code) if there is no value:
 
 ```

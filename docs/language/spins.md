@@ -43,7 +43,7 @@ A complete project: [programs/shop](https://github.com/dzyga-lang/dzyga/tree/mai
 
 ## Writing a spin
 
-- `spin "http"` is `module Http`, `spin "http_client"` is `module HttpClient`. The name has small letters, digits and `_`, a letter comes after each `_`. Names of the language, such as `string`, are taken.
+- `spin "http"` is `module Http`, `spin "http_client"` is `module HttpClient`. The name has small letters, digits and `_`, a letter comes after each `_`. Names of the language are taken: `string`, `json`, `parse_error`.
 - The module can be split over several files. Outside of it a file can only have an `extend` without a name, tests and what they need, `use` and calls of macros that make only these. A function, a class or a command there is an error.
 - Tests of a spin run in its own directory: `dzyga test`. They are not a part of the program that uses the spin.
 - A command such as `puts` in a file of a spin is an error for the program that uses it. Keep a demo in a directory with its own `Spinfile`.
@@ -75,7 +75,7 @@ A spin can use macros of another spin, `use` in its files is not visible in the 
 
 ## Only for the spin itself: `internal`
 
-`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `def`, `macro` or `decorator` leaves the name to the spin and its tests:
+`internal` before `class`, `struct`, `enum`, `mixin`, `module`, `actor`, `type`, `def`, `macro` or `decorator` leaves the name to the spin and its tests:
 
 ```ruby
 module Http

@@ -291,6 +291,8 @@ An error in the code from `quote` is shown at the call and names the macro, an e
 
 A macro can use other macros in its `quote`. If they never end, it is an error after 100 steps.
 
+The code before `quote` can take 10 000 000 steps in one call, every pass of a loop and every call is at least one. Then it is an error at the call: `loop { }` in a macro does not hang the command. The number is the same on any computer.
+
 ## Not yet
 
 Parameters of a block given to a macro, `*` and `&` in a call, calls in `extend` and in `enum`.
