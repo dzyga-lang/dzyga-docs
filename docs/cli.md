@@ -163,14 +163,14 @@ dzyga test file.dzg   # tests from one file
 dzyga test            # tests of the whole project, from any of its directories
 dzyga test --tag db   # only tests with this tag
 dzyga test --skip slow file.dzg   # all tests without this tag
-```
 dzyga test --seed 7   # other random arguments for contracts
+```
 
 The exit code is 0 if all tests passed and 1 if at least one failed. Tests run in parallel, each one has 10 seconds if it does not have [its own time](language/tests.md#tags-time-and-serial). `--tag` and `--skip` go before the file name and can be repeated: a test needs one of the `--tag` names and none of the `--skip` ones. A tag that no test has is an error. How to write them: [Tests](language/tests.md).
 
-## `dzyga check`
 It also looks for arguments that break [contracts](language/contracts.md#random-tests) of your functions. They have no tags, so with `--tag` this is not done. `--seed` takes a whole number from 0 and goes before the file name too.
 
+## `dzyga check`
 
 ```bash
 dzyga check file.dzg   # one file, or its whole project
