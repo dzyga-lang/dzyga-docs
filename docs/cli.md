@@ -378,7 +378,7 @@ y = twice(1 + 2)
 y = (1 + 2) * 2
 ```
 
-It is for reading, not for running: variables of a macro keep their names from `quote`, though in the program they never mix with yours.
+It is for reading, not for running: variables of a macro keep their names from `quote`, though in the program they never mix with yours. A name that `quote` takes from its module is printed in full: `::Money.format(500)`.
 
 ## `dzyga console`
 
@@ -401,6 +401,7 @@ The console waits until the input is finished, indents new lines itself and colo
 | Ctrl+D | closes the console on an empty prompt |
 
 - The last 1000 inputs are kept in `~/.dzyga_history`, one file for all projects. Do not type passwords into the code: they get there too. What you answer to `gets` does not.
+- `use Spec` works for all inputs after it.
 - Tab runs nothing. If there is a macro or an error to the left of the dot, it offers nothing.
 - If `NO_COLOR` is set, there are no colors.
 - A function, class or constant can be declared again.

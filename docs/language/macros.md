@@ -22,7 +22,7 @@ hi
 
 `quote ... end` is the code to put in place of the call, `$body` inserts a piece into it. The program is checked after that, as if the code was written by hand.
 
-A macro is declared directly in a file and is visible in the whole project, above the declaration too. A name after a dot is never a macro.
+A macro is declared directly in a file and is visible in the whole project, above the declaration too. It can also be in [a mixin](#macros-in-a-mixin) and in [a module](#macros-in-a-module). A name after a value and a dot is never a macro.
 
 ## Code before `quote`
 
@@ -90,7 +90,7 @@ puts square(y + 1)   # => 121
 puts y               # => 10
 ```
 
-Variables of a `quote` are its own: they do not touch the ones around the call and are not visible after it. Fields and methods are looked for where the code was put. `count += 1` changes the field, but `count = 0` creates a variable, for a field write `self.count = 0`.
+Variables of a `quote` are its own: they do not touch the ones around the call and are not visible after it. Fields and methods of a class are looked for where the code was put, other names [first where the macro is written](#names-in-quote). `count += 1` changes the field, but `count = 0` creates a variable, for a field write `self.count = 0`.
 
 ## Where to call
 
@@ -193,6 +193,98 @@ Settings.new(theme: "light").change_theme("dark")
 theme: light -> dark
 ```
 
+## Macros in a module
+
+A macro in a module is called by its full name. It works in any file, also for a macro of a [spin](spins.md):
+
+```ruby
+module Spec
+  macro describe(name, &body)
+    quote
+      $body
+    end
+  end
+
+  macro it(name, &body)
+    quote
+      test "#{$name}" do
+        $body
+      end
+    end
+  end
+
+  macro twice(x)
+    quote
+      $x * 2
+    end
+  end
+end
+
+puts Spec.twice(4)   # => 8
+```
+
+`use Spec` directly in a file makes all macros of the module visible in this file by their short names:
+
+```ruby
+module Spec
+  macro twice(x)
+    quote
+      $x * 2
+    end
+  end
+
+  def half(x : Int) : Int
+    x / 2
+  end
+end
+
+use Spec
+
+puts twice(4)        # => 8
+puts Spec.half(4)    # => 2
+```
+
+- `use` is only about macros: functions, types and constants of the module keep their full names. Inside of the module its macros need no name before them.
+- `use` works for one file, also above its line. Every file that needs it has its own.
+- Your own name goes first: a macro, a function, a method or a variable `twice` hides the one from `use`. `Spec.twice(4)` still works.
+- If two modules after `use` have a macro with one name, the short name is an error. Write the full one.
+- `use` with a module that has no macros is an error, and so is `use` in a module, a class, a function or a test.
+- `describe`, `context`, `it`, `before`, `after`, `around`, `let`, `should`, `shared_examples`, `it_behaves_like`, `matcher` and `factory` can be macros only in a module. In a file with `use Spec` they are macros of `Spec`, in the other files they are still words of [tests](tests.md).
+- `internal macro` is only for the spin itself, see [`internal`](spins.md#only-for-the-spin-itself-internal).
+
+## Names in `quote`
+
+A function, a type, a constant or a macro in `quote` is first looked for where the macro is written, and only then where it is called. So a program cannot break a spin by a name of its own:
+
+```ruby
+module Money
+  def format(cents : Int) : String
+    "#{cents / 100} UAH"
+  end
+
+  macro show(cents)
+    quote
+      puts format($cents)
+    end
+  end
+end
+
+def format(x : Int) : String
+  "my own"
+end
+
+Money.show(500)
+```
+
+```text
+5 UAH
+```
+
+- Pieces in `$` belong to the call: `$name` and code of `$body` see the names of the program.
+- What `quote` declares stays in the program: `class Client` from a macro of a spin is a class of the program.
+- `quote` of a spin can use `internal` names of its spin, the program still cannot write them.
+- Methods of the class around the call are looked for after the names near the macro. `self.format(1)` always means the method.
+
 ## Errors
 
 An error in the code from `quote` is shown at the call and names the macro, an error in a piece you gave is shown in that piece. A typo inside `quote` is found even if nobody calls the macro. [`dzyga expand file.dzg`](../cli.md#dzyga-expand) shows the code that macros have made.
@@ -201,4 +293,4 @@ A macro can use other macros in its `quote`. If they never end, it is an error a
 
 ## Not yet
 
-`macro` in a module, parameters of a block given to a macro, `*` and `&` in a call, calls in `extend` and in `enum`.
+Parameters of a block given to a macro, `*` and `&` in a call, calls in `extend` and in `enum`.
