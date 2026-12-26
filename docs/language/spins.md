@@ -136,6 +136,47 @@ A spin that several others need is in the program once. These are errors in a `S
 
 `force: true` in the `Spinfile` of the program settles an argument about one name: everybody gets the spin from this command.
 
+## Several projects in one repository
+
+Two programs and a spin for both of them:
+
+```
+shop/
+  Spinfile
+  Spinfile.lock
+  apps/
+    billing/
+      Spinfile
+      billing.dzg
+    cli/
+      Spinfile
+      main.dzg
+    web/
+      Spinfile
+      main.dzg
+```
+
+The `Spinfile` in the root names the others:
+
+```
+dzyga "0.1"
+members "apps/*"
+```
+
+`apps/web/Spinfile` names the neighbor like any other spin. Without this line `Billing` is not visible in `web`, even though it is in the next directory:
+
+```
+spin "billing", path: "../billing"
+```
+
+- `*` is any directory with a `Spinfile`, it stands for a whole name: `"apps/*"`, but not `"app-*"`. There can be several paths: `members "apps/*", "tools/cli"`. A path that finds nothing is an error, and so is a link.
+- A project that is not in the list is on its own, even if it is inside of the repository. A member cannot have own `members`.
+- Versions of [spins from git](#spins-from-git) are the same for everyone, they are in one `Spinfile.lock` in the root. `dzyga install` in any directory of the repository installs spins for all members, `dzyga add` writes to the `Spinfile` of the directory where you are.
+- `dzyga test`, `dzyga check` and `dzyga fmt` in the root go through the root and all members. In the directory of a member they are only about it.
+- `environments`, `allow_dynamic` and `force: true` can only be in the root, they work for everyone.
+- `format` from the root works for the members that do not have their own. `dzyga`, `rust`, `config` and `.env` files are own for everyone.
+- The spins that the root itself needs are not visible in the members.
+
 ## Spins from git
 
 ```
@@ -217,5 +258,5 @@ Your own `# dynamic` files are still allowed.
 ## Files and settings
 
 - [`File.read!`](macros.md#reading-a-file) in a macro takes a file from the project or the spin where the macro is called.
-- `on :staging` in a `config` of a spin is checked by [`environments`](config.md#environments) of the spin.
+- `on :staging` in a `config` of a spin is checked by [`environments`](config.md#environments) of the spin, and for [a member of a repository](#several-projects-in-one-repository) by the list from its root.
 - `.env` files are taken only from the program.

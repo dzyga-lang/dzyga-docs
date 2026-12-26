@@ -91,13 +91,13 @@ This is the first part of the compiler. For now it understands:
 - `if`, `unless`, `?:`, `while`, `for` over a range, `break`, `next`, `return`;
 - [`enum`, `case` and `in` branches](language/matching.md#in-a-compiled-program), tuples, symbols and ranges as values;
 - `puts`, `panic`, `to_s` of all these values;
-- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
+- `struct` with fields of these types, `enum`s, tuples, symbols, ranges, arrays, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
 - [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
 - [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
 - constants with values of these types and `nil`, only in the file you run;
-- arrays of these types and their `T?`: `[1, 2]`, `[]`, reading and writing by index, `<<`, `size`, `empty?`, `join`, `for` and printing;
+- arrays of these types and their `T?`, also inside each other: `[1, 2]`, `[]`, `[0, *items]`, reading and writing by index, slices, `<<`, `==`, `size`, `empty?`, `join`, `for`, `first, *rest = items`, `*parts` and printing;
 - [blocks](language/functions.md#in-a-compiled-program): own functions with `&block`, `loop`, `break`, `next` and `return` from a block, `map`, `select`, `sort` and other methods of arrays and ranges.
 
 For anything else the answer is `not supported yet`.
@@ -132,15 +132,34 @@ largest(squares)  # => 16
 
 A function cannot change an array it only reads, keep it, or get the same array twice if it changes it. `run`, `test`, `check` and `build` report the same errors, see [Borrowed arrays](language/types.md#borrowed-arrays).
 
-An array belongs to one variable, its memory is freed when the function ends. A new array from `map` or `select` belongs to the variable that got it or to the next call in a chain. So a second name (`b = a`) and an array in a field, in a constant, in another array or as a result of a function without a block are not supported yet. Neither are `last`, `sort_in_place`, slices and `==`.
-
 `borrow` with a `struct`, a `Hash` or a `Set` works in `dzyga run`, here it is `not supported yet`.
 
-A function with a block can get one array under two names: `f(a, a) { ... }`. If it gives both to a call with `borrow mut`, the program stops with `BorrowError`, as in `dzyga run`. A method of an element that gets its own array as `borrow mut` is `not supported yet`: `x[0].grow(y)`.
+### Arrays with several names
+
+A second name, a field, a constant, another array, a parameter without `borrow` and the result of a function all keep the same array, as in `dzyga run`:
+
+```ruby
+struct Bag
+  items : Array(Int)
+end
+
+items = [3, 1, 2]
+bag = Bag.new(items: items)
+bag.items << 4
+items  # => [3, 1, 2, 4]
+```
+
+An array with one owner is the fastest: it is freed as soon as its variable goes away or gets another array. An array that somebody else can keep goes to the garbage collector, together with [strings](#strings-and-memory). `borrow` does not count as an owner, so for code that runs often write it in parameters.
+
+`not supported yet`:
+
+- `last`, `sort_in_place`, `hash` and your own methods from `extend Array`;
+- `*items` in a call, if its elements can get into ordinary parameters: `add(*items)`. For `*parts` of a function and in `puts` it works;
+- `puts(*items, x)` with values of different types.
 
 ### Strings and memory
 
-You do not free strings. When the program has made enough new ones, a garbage collector finds the strings that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
+You do not free strings. When the program has made enough new ones, a garbage collector finds the strings and arrays that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
 
 ```ruby
 size = 0
@@ -168,6 +187,8 @@ dzyga test --seed 7   # other random arguments for contracts
 
 The exit code is 0 if all tests passed and 1 if at least one failed. Tests run in parallel, each one has 10 seconds if it does not have [its own time](language/tests.md#tags-time-and-serial). `--tag` and `--skip` go before the file name and can be repeated: a test needs one of the `--tag` names and none of the `--skip` ones. A tag that no test has is an error. How to write them: [Tests](language/tests.md).
 
+In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) `dzyga test` runs the tests of all of them, with one report. If one project has an error, no tests run.
+
 It also looks for arguments that break [contracts](language/contracts.md#random-tests) of your functions. They have no tags, so with `--tag` this is not done. `--seed` takes a whole number from 0 and goes before the file name too.
 
 ## `dzyga check`
@@ -177,7 +198,7 @@ dzyga check file.dzg   # one file, or its whole project
 dzyga check            # the whole project, from any of its directories
 ```
 
-Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are.
+Finds the same errors as `dzyga run`, in names and in [types](language/types.md), but runs nothing. Tests are checked too. The exit code is 0 if there are no errors and 1 if there are. In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) all of them are checked.
 
 If everything is fine, it lists all calls with `!` outside tests. These are the places where the program stops if the value turns out to be `nil`:
 
@@ -228,6 +249,7 @@ end                           end
 - A type has a space on both sides of its colon, `def find(id:Int)` becomes `def find(id : Int)`. Names of arguments stay as they are: `find(id: 1)`
 - Columns that you aligned with spaces, like `then` in branches or comments at the ends of lines, stay aligned
 - A file with an error in the syntax is not changed, the others are
+- In the root of [a repository with several projects](language/spins.md#several-projects-in-one-repository) `dzyga fmt` formats all of them
 
 | Exit code | When |
 |---|---|
@@ -423,6 +445,7 @@ dzyga install --update http  # only of these spins
 - Prints what has changed: `http 1.4.0 → 1.5.0`.
 - `--update http` leaves the other spins as they are, so it takes the newest `http` that suits them.
 - If something is wrong, `Spinfile.lock` stays as it was, and the exit code is 1.
+- In [a repository with several projects](language/spins.md#several-projects-in-one-repository) it works for all of them from any directory.
 
 ## `dzyga add`
 

@@ -7,6 +7,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 ### Tools
 
 - [`dzyga install`](docs/cli.md#dzyga-install) and [`dzyga add`](docs/cli.md#dzyga-add) download spins from git and write their exact versions to `Spinfile.lock`. The other commands do not use the network
+- `dzyga test`, `dzyga check` and `dzyga fmt` in the root of [a repository with several projects](docs/language/spins.md#several-projects-in-one-repository) go through all of them
 - `dzyga check` also checks the [description of a spin](docs/language/spins.md#your-own-spin-in-git), `http.spinspec`
 - [`dzyga lsp`](docs/cli.md#dzyga-lsp), a language server: errors while you type, go to definition by types, types and comments on hover. The [VS Code extension](docs/install.md#editor) starts it by itself
 - [`dzyga fmt`](docs/cli.md#dzyga-fmt) writes the code of a project in one style, `dzyga fmt --check` only names the files that differ. The [style](docs/cli.md#style) is set in the `Spinfile`. Editors format files through `dzyga lsp`
@@ -24,6 +25,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - `dzyga build` compiles [`enum`, `case` and `in` branches](docs/language/matching.md#in-a-compiled-program), tuples, symbols and ranges in variables
 - `dzyga build` compiles [blocks](docs/language/functions.md#in-a-compiled-program): functions with `&block`, `loop`, `break`, `next` and `return` from a block, `each`, `map`, `select`, `sum`, `sort` and other methods of arrays and ranges. `each` is as fast as `for`
 - `dzyga build` compiles [strings](docs/cli.md#strings-and-memory) in variables, fields, arrays and everywhere else, with their methods and `#{}`, `to_s` of a value, your own `to_s` of a `struct` and `join`. Memory of strings that nobody needs is used again
+- `dzyga build` compiles [arrays with several names](docs/cli.md#arrays-with-several-names): `b = a`, an array in a field, a constant, another array and as a result, parameters without `borrow`, slices, `==`, `*items` and `*parts`. Memory of arrays that nobody needs is used again, and an array with one owner is as fast as before
 
 ### Language
 
@@ -39,6 +41,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - ⚠️ [Functions, types, constants and macros in `quote`](docs/language/macros.md#names-in-quote) are first looked for where the macro is written, and only then where it is called. A macro of a mixin in a module now calls the function of this module, and not the one with the same name near the call.
 - [`internal`](docs/language/spins.md#only-for-the-spin-itself-internal) before a class, a function and others leaves them to the spin: in a program that uses it such a name is an error before the start. ⚠️ A public declaration in a module cannot name an `internal` type, also in a program without spins, and `internal` cannot stand before a method that is public in the parent or that a mixin needs, `to_s`, `hash` and operators
 - [Spins from git](docs/language/spins.md#spins-from-git): `spin "http", "~> 1.2", git: "https://github.com/dzyga-lang/http"`. Versions are tags like `v1.2.0`, a program has one version of every spin, `force: true` lets the program choose it
+- [`members "apps/*"`](docs/language/spins.md#several-projects-in-one-repository) in the `Spinfile` of the root joins several projects of one repository: one `Spinfile.lock` and one version of every spin for all of them
 - [`allow_dynamic false`](docs/language/spins.md#dynamic-spins) in the `Spinfile` forbids spins with `# dynamic` files
 - [`::Http`](docs/language/objects.md#from-the-top-http) looks a name up from the top of the program and skips the names nearby. An error about a name that is hidden by a nearer one offers it
 - [`unless`](docs/language/basics.md#conditions) is `if` with the opposite condition: `puts 1 unless ready`, with a body and `else`, on one line and after a pattern of `in`. After `return unless user` the variable `user` is not `nil`. ⚠️ The word is reserved now: a variable, a parameter, a field and a function of a file can no longer be called `unless`
