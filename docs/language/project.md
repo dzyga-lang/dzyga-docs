@@ -21,7 +21,7 @@ A `Spinfile` can contain the language version, the list of [environments](config
 dzyga "0.1"
 ```
 
-This is the version of the language, not of the command: `dzyga` 0.2.0 also needs `"0.1"` here.
+This is the version of the language, not of the command: `dzyga` 0.3.0 also needs `"0.1"` here.
 
 ```bash
 dzyga run main.dzg   # run

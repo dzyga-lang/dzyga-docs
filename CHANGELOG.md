@@ -2,7 +2,9 @@
 
 Newest first. ⚠️ marks changes that may stop an old program from starting or make it work differently. How to update: [Installation](docs/install.md#update).
 
-## Not released yet
+## 0.3.0, 2026-12-26
+
+The language version in a `Spinfile` is still `dzyga "0.1"`.
 
 ### Tools
 

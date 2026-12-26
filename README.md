@@ -17,7 +17,7 @@ Welcome, Boris!
 Welcome, Vera!
 ```
 
-> The language is at an early stage, the latest version is [0.2.0](CHANGELOG.md). Programs are run by an interpreter, only programs with numbers, structs and arrays can be [compiled](docs/cli.md#dzyga-build). [Types](docs/language/types.md) are checked before the run, but not everywhere yet. More: [what works now](#what-works-now).
+> The language is at an early stage, the latest version is [0.3.0](CHANGELOG.md). Programs are run by an interpreter, `dzyga build` [compiles](docs/cli.md#dzyga-build) only a part of the language yet: no `Hash`, `rescue` or actors. [Types](docs/language/types.md) are checked before the run, but not everywhere yet. More: [what works now](#what-works-now).
 
 ## Installation
 
