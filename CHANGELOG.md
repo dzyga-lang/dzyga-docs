@@ -31,6 +31,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- [`type Rows = Hash(String, Array(Row))`](docs/language/types.md#a-second-name-type-rows--) is a second name of a type, `type Pairs(T) = Array((T, T))` has parameters. Errors show both names
 - [`struct OrderId(Int)`](docs/language/objects.md#one-value-inside-struct-orderidint) is a type of its own around one value: `OrderId` does not fit where `UserId` or `Int` is needed. It prints as the value, is the value in JSON and costs nothing after `dzyga build`. ⚠️ `struct Pair(A, B)` with an empty body is an error now
 - ⚠️ [`!` is a part of a name](docs/language/nil.md#names-with-) and does not come by itself any more. `def find!` can be written, but without it there is no `find!`, even if there is `find`. To update a program: `find!(1)` becomes `find(1) ?? panic("no user 1")` if the result can be `nil`, and just `find(1)` if there is `raises`. `JSON.parse!` and `gets!` are gone too, the error says what to write. `first!`, `last!`, `max!`, `min!`, `to_i!` and `to_f!` stay as methods of the library: they raise `EmptyError` and `ParseError`, and `[nil].first!` is now `nil`
 - [`patch`](docs/language/spins.md#fix-a-method-of-a-spin) replaces a method of a spin, `original` calls the former one. If the method changes in a new version of the spin, or the version reaches `until: "1.4.0"`, the program does not start until you check the patch
