@@ -176,6 +176,7 @@ spin "billing", path: "../billing"
 - A project that is not in the list is on its own, even if it is inside of the repository. A member cannot have own `members`.
 - Versions of [spins from git](#spins-from-git) are the same for everyone, they are in one `Spinfile.lock` in the root. `dzyga install` in any directory of the repository installs spins for all members, `dzyga add` writes to the `Spinfile` of the directory where you are.
 - `dzyga test`, `dzyga check` and `dzyga fmt` in the root go through the root and all members. In the directory of a member they are only about it.
+- [Patches](#fix-a-method-of-a-spin) lie in the root too, for example in `patches/`, and every member with this spin gets them.
 - `environments`, `allow_dynamic` and `force: true` can only be in the root, they work for everyone.
 - `format` from the root works for the members that do not have their own. `dzyga`, `rust`, `config` and `.env` files are own for everyone.
 - The spins that the root itself needs are not visible in the members.
@@ -257,6 +258,42 @@ allow_dynamic false, except: ["mocks"]
 ```
 
 Your own `# dynamic` files are still allowed.
+
+## Fix a method of a spin
+
+A spin has a mistake, and there is no new version yet. `patch` replaces its method, and everyone calls the new one, the code of the spin too:
+
+```
+# patches/http_client.dzg
+# Does not close the socket after a timeout, fixed in 1.4.0
+patch Http::Client, until: "1.4.0"
+  private def read_body(socket : Socket) : String raises Timeout
+    original
+  rescue e : Timeout
+    socket.close
+    raise e
+  end
+end
+```
+
+`dzyga patch http Http::Client#read_body` makes such a file with the code of the method as it is now. `Http::Client.open` is a `def self.`, and `Http.get` is a function of a module.
+
+- `original` calls the method of the spin with the same arguments and block. `original(1)` and `original() { |x| x + 1 }` give others.
+- The first line of the method, together with `private` and `raises`, stays as it is in the spin. New methods and fields cannot be added.
+- Names are looked up as in the code of the spin: `Socket` is `Http::Socket`, `private` and `internal` are visible, and names of your program are not. So a file with patches has nothing else, and all of them are for one spin.
+- Methods of classes, structs, actors and mixins and functions of modules can be patched, `rust def` too, in any spin of the program. For a method from a parent or a mixin write the patch of that type. Methods from `extend` and from macros and `def self.new` cannot be patched, and neither can types of the language.
+- Only a program can have patches, a spin cannot.
+
+The code of the method is written to `Spinfile.lock`, and the program does not start if the patch may not fit any more:
+
+| The method in the spin | What happens |
+|---|---|
+| is the same | the patch works. Spaces and comments do not count |
+| has changed | an error with the old and the new code. Check the patch, and then `dzyga patch http Http::Client#read_body` remembers the new code |
+| the version is already `until` | an error asks to remove the patch |
+| is gone or has another name | an error at the patch |
+
+`until` can be left out. For a spin from a directory the version is taken from [its description](#your-own-spin-in-git). If a patch was written by hand, `dzyga install` adds the method to `Spinfile.lock`. `dzyga check` lists all patches.
 
 ## Files and settings
 
