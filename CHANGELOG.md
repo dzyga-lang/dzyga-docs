@@ -69,6 +69,12 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 - The compiler no longer crashes on a function with `requires` or a decorator after a class with `include Comparable` or a repeated `def`
 - ⚠️ A symbol in the place of an `enum` with a type in parentheses needs that type: in `one(:none)` with `o : Option(T)` nothing says what `T` is, write `one(Option(Int).none)`. If another argument says it, as in `get(:none, 5)`, the symbol is enough
 - `dzyga build` no longer fails when a stopped build has left its temporary folder
+- ⚠️ `x = if a then "text" else 5 end` as the last line of a block is an error before the start, as everywhere else: the branches have different types. Before it was let through
+- ⚠️ `invariant` that uses a shared table is an error before the start if the block of `update` creates the object or calls a method of one made in the same function. Before it was found only while the program worked
+- `for x in items` that changes its own `x` no longer spoils what is known about `x` outside: after `return unless x` and such a loop `x` is still not `nil`
+- An error in a piece that a macro inserts several times is shown once
+- `dzyga --help`, `dzyga --version` and errors no longer crash when nobody reads them, as in `dzyga --help | head -1`
+- `dzyga lsp` checks files on their own after the `Spinfile` next to them is gone, and answers `"id": 1e999` with an error instead of a wrong `id`
 
 ## 0.2.0, 2026-12-25
 
