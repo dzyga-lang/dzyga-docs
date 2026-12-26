@@ -99,7 +99,7 @@ range.cut(9)                    # InvariantError: contract of `Range2` is broken
 - A write to a `writable` field from outside and an object from `JSON.parse` are checked too.
 - `order.items << x` changes the array past the methods of the object: `invariant` sees it only after the next call.
 - A subclass keeps the invariants of its parent. The `requires` and `ensures` of a method it overrides are not kept, but `super` checks them.
-- A `struct`, an `error`, a `mixin` and an `extend` cannot have an `invariant`.
+- A `struct` with fields, an `error`, a `mixin` and an `extend` cannot have an `invariant`. A [struct of one value](objects.md#one-value-inside-struct-orderidint) can.
 
 ## In an actor
 

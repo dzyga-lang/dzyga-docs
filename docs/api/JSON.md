@@ -8,7 +8,7 @@ Turns values into JSON and reads them back into the type you name.
 
 ## Which types have JSON
 
-`Int`, `Float`, `Bool`, `String`, an `enum` without data, a class or a struct with `include Json`, `Array` and `Hash(String, ...)` of them, and any of these with `?`.
+`Int`, `Float`, `Bool`, `String`, an `enum` without data, a class or a struct with `include Json`, a [struct of one value](../language/objects.md#one-value-inside-struct-orderidint) like `struct OrderId(Int)`, `Array` and `Hash(String, ...)` of them, and any of these with `?`.
 
 `include Json` checks the fields before the program starts:
 

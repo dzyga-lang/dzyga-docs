@@ -31,6 +31,7 @@ Newest first. ⚠️ marks changes that may stop an old program from starting or
 
 ### Language
 
+- [`struct OrderId(Int)`](docs/language/objects.md#one-value-inside-struct-orderidint) is a type of its own around one value: `OrderId` does not fit where `UserId` or `Int` is needed. It prints as the value, is the value in JSON and costs nothing after `dzyga build`. ⚠️ `struct Pair(A, B)` with an empty body is an error now
 - ⚠️ [`!` is a part of a name](docs/language/nil.md#names-with-) and does not come by itself any more. `def find!` can be written, but without it there is no `find!`, even if there is `find`. To update a program: `find!(1)` becomes `find(1) ?? panic("no user 1")` if the result can be `nil`, and just `find(1)` if there is `raises`. `JSON.parse!` and `gets!` are gone too, the error says what to write. `first!`, `last!`, `max!`, `min!`, `to_i!` and `to_f!` stay as methods of the library: they raise `EmptyError` and `ParseError`, and `[nil].first!` is now `nil`
 - [`patch`](docs/language/spins.md#fix-a-method-of-a-spin) replaces a method of a spin, `original` calls the former one. If the method changes in a new version of the spin, or the version reaches `until: "1.4.0"`, the program does not start until you check the patch
 - ⚠️ There is no word `try` any more: an [error of a call](docs/language/errors.md#declare-and-raise) goes further by itself. Inside a function it is still caught with `rescue` or named in `raises`. To update a program, remove `try` everywhere, the error at the word says so too. A function or a field can now be called `try`
