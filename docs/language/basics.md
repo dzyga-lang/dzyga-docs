@@ -47,7 +47,7 @@ Methods and bitwise operators: [`Int`](../api/Int.md), [`Float`](../api/Float.md
 
 ## Strings
 
-Only in double quotes. `#{}` inserts a value, `+` does not join strings. `\n`, `\t`, `\"`, `\\` and `\#` work.
+Only in double quotes. `#{}` inserts a value, `+` does not join strings. `\n`, `\r`, `\t`, `\"`, `\\` and `\#` work.
 
 ```ruby
 name = "Anya"
