@@ -98,7 +98,7 @@ More: [lambda](../api/Lambda.md).
 
 ## In a compiled program
 
-[`dzyga build`](../cli.md#dzyga-build) compiles functions and methods of a `struct` with `&block`, `loop`, `break`, `next`, `return` from a block, and these methods of arrays and ranges: `each`, `map`, `select`, `reject`, `find`, `any?`, `all?`, `none?`, `count`, `include?`, `first`, `to_a`, `flat_map`, `reduce`, `sum`, `each_with_index`, `each_slice`, `sort`, `sort_by`, `max`, `min`, `max_by`, `min_by`. They work the same as in `dzyga run`.
+[`dzyga build`](../cli.md#dzyga-build) compiles functions and methods of a `struct` or a class with `&block`, `loop`, `break`, `next`, `return` from a block, and these methods of arrays and ranges: `each`, `map`, `select`, `reject`, `find`, `any?`, `all?`, `none?`, `count`, `include?`, `first`, `last`, `to_a`, `flat_map`, `reduce`, `sum`, `each_with_index`, `each_slice`, `sort`, `sort_by`, `max`, `min`, `max_by`, `min_by`. They work the same as in `dzyga run`.
 
 ```ruby
 prices = [12, 5, 30]

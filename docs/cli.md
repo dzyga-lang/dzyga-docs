@@ -4,7 +4,7 @@
 |---|---|
 | [`dzyga run file.dzg`](#dzyga-run) | runs a program |
 | [`dzyga run --watch file.dzg`](#dzyga-run---watch) | puts every change into the running program or runs it again |
-| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, strings, structs, `enum`s, arrays and blocks into machine code |
+| [`dzyga build file.dzg`](#dzyga-build) | compiles a program with numbers, strings, structs, classes, `enum`s, arrays and blocks into machine code |
 | [`dzyga test`](#dzyga-test) | runs tests |
 | [`dzyga check`](#dzyga-check) | looks for errors without running the program |
 | [`dzyga fmt`](#dzyga-fmt) | writes the code in one style |
@@ -93,11 +93,12 @@ This is the first part of the compiler. For now it understands:
 - [`enum`, `case` and `in` branches](language/matching.md#in-a-compiled-program), tuples, symbols and ranges as values;
 - `puts`, `panic`, `to_s` of all these values;
 - `struct` with fields of these types, `enum`s, tuples, symbols, ranges, arrays, other such structs and their `T?`: `new`, default values, methods, `def self.`, `with`, operators, `==`, printing and your own `to_s`. `hash` and your own setters are not supported yet;
+- [classes](#classes): fields, methods, inheritance and `super`, your own `new`, `invariant`, types in parentheses;
 - methods from [`extend`](language/extensions.md) for these types, without `include`;
 - [`T?` and `nil`](language/nil.md#in-a-compiled-program) for all these types: `?.`, `??`, `??=`, checks and `!` after a call;
 - [`forall`, a `struct` and an `enum` with types in parentheses](language/generics.md#in-a-compiled-program) for the same types;
-- [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`;
-- constants with values of these types and `nil`, only in the file you run;
+- [contracts](language/contracts.md#in-a-compiled-program): `requires` and `ensures` with `old` and `result`, `invariant`;
+- constants with values of these types and `nil`, but not with objects of classes, only in the file you run;
 - arrays of these types and their `T?`, also inside each other: `[1, 2]`, `[]`, `[0, *items]`, reading and writing by index, slices, `<<`, `==`, `size`, `empty?`, `join`, `for`, `first, *rest = items`, `*parts` and printing;
 - [blocks](language/functions.md#in-a-compiled-program): own functions with `&block`, `loop`, `break`, `next` and `return` from a block, `map`, `select`, `sort` and other methods of arrays and ranges.
 
@@ -154,13 +155,48 @@ An array with one owner is the fastest: it is freed as soon as its variable goes
 
 `not supported yet`:
 
-- `last`, `sort_in_place`, `hash` and your own methods from `extend Array`;
+- `partition`, `group_by`, `sort_in_place`, `hash` and your own methods from `extend Array`;
 - `*items` in a call, if its elements can get into ordinary parameters: `add(*items)`. For `*parts` of a function and in `puts` it works;
 - `puts(*items, x)` with values of different types.
 
+### Classes
+
+An object works as in `dzyga run`: all names see one object, and a method is chosen by the class that `new` was called for.
+
+```ruby
+class Shape
+  name : String
+
+  def area : Float
+    0.0
+  end
+end
+
+class Square < Shape
+  side : Float
+
+  def area : Float
+    side * side
+  end
+end
+
+shape : Shape = Square.new(name: "square", side: 1.5)
+shape.area  # => 2.25
+```
+
+The compiler knows all the classes of the program. If no subclass changes a method, the call is direct, as with a function. Otherwise the program looks at the class of the object first.
+
+Memory of objects that nobody needs is used again, even if two objects keep each other.
+
+`not supported yet`:
+
+- `include` and `@memoized`;
+- `hash` of an object;
+- a call with a block, if a subclass changes the method or the class has an `invariant`.
+
 ### Strings and memory
 
-You do not free strings. When the program has made enough new ones, a garbage collector finds the strings and arrays that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
+You do not free strings. When the program has made enough new ones, a garbage collector finds the strings, arrays and objects that nothing can reach any more, and their memory is used again. So this loop does not need more memory when it runs longer:
 
 ```ruby
 size = 0
